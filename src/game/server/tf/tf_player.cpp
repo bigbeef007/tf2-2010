@@ -3632,9 +3632,6 @@ void CTFPlayer::Spawn()
 		m_bRespawning = false;
 		m_Shared.RemoveAllCond(); // Remove conc'd, burning, rotting, hallucinating, etc.
 
-		// add team glows for a period of time after we respawn
-		m_Shared.AddCond( TF_COND_TEAM_GLOWS, tf_spawn_glows_duration.GetInt() );
-
 		UpdateSkin( GetTeamNumber() );
 
 		// Prevent firing for a second so players don't blow their faces off
