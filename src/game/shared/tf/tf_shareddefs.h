@@ -509,11 +509,6 @@ enum ETFWeaponType
 	TF_WEAPON_PASSTIME_GUN,
 	TF_WEAPON_CHARGED_SMG,
 	TF_WEAPON_BREAKABLE_SIGN,
-	TF_WEAPON_ROCKETPACK,
-	TF_WEAPON_SLAP,
-	TF_WEAPON_JAR_GAS,
-	TF_WEAPON_GRENADE_JAR_GAS,
-	TF_WEAPON_FLAME_BALL,
 
 
 	//
@@ -574,8 +569,6 @@ enum ProjectileType_t
 	TF_PROJECTILE_GRAPPLINGHOOK,
 	TF_PROJECTILE_SENTRY_ROCKET,
 	TF_PROJECTILE_BREAD_MONSTER,
-	TF_PROJECTILE_JAR_GAS,
-	TF_PROJECTILE_FLAME_BALL,	
 
 	// Add new entries here!
 
@@ -810,18 +803,15 @@ enum ETFCond
 	TF_COND_GRAPPLED_TO_PLAYER               = 120,
 	TF_COND_GRAPPLED_BY_PLAYER               = 121,
 	TF_COND_PARACHUTE_DEPLOYED               = 122, // activated at least once while player's been airborne, but not does mean it's active now (see TF_COND_PARACHUTE_ACTIVE)
-	TF_COND_GAS                              = 123,
-	TF_COND_BURNING_PYRO                     = 124,
-	TF_COND_ROCKETPACK                       = 125,
 	// Players who lose their footing have lessened friction and don't re-stick to the ground unless they're below a
 	// tf_movement_lost_footing_restick speed
-	TF_COND_LOST_FOOTING                     = 126,
+	TF_COND_LOST_FOOTING                     = 123,
 	// When in the air, slide up/along surfaces with momentum as if caught up in a... blast of air of some sort.
 	// Reduces air control as well.  See tf_movement_aircurrent convars.  Removed upon touching ground.
-	TF_COND_AIR_CURRENT                      = 127,
-	TF_COND_HALLOWEEN_HELL_HEAL              = 128,
-	TF_COND_POWERUPMODE_DOMINANT			 = 129,
-	TF_COND_IMMUNE_TO_PUSHBACK				 = 130,
+	TF_COND_AIR_CURRENT                      = 124,
+	TF_COND_HALLOWEEN_HELL_HEAL              = 125,
+	TF_COND_POWERUPMODE_DOMINANT			 = 126,
+	TF_COND_IMMUNE_TO_PUSHBACK				 = 127,
 		//
 	// ADD NEW ITEMS HERE TO AVOID BREAKING DEMOS
 	//
@@ -965,7 +955,6 @@ enum taunt_attack_t
 	TAUNTATK_PYRO_SCORCHSHOT,
 	TAUNTATK_ALLCLASS_GUITAR_RIFF,
 	TAUNTATK_MEDIC_HEROIC_TAUNT,
-	TAUNTATK_PYRO_GASBLAST,
 	TAUNTATK_ENGINEER_TRICKSHOT,
 
 	//
@@ -1256,11 +1245,7 @@ enum ETFDmgCustom
 	TF_DMG_CUSTOM_KART,
 	TF_DMG_CUSTOM_GIANT_HAMMER,
 	TF_DMG_CUSTOM_RUNE_REFLECT,
-	TF_DMG_CUSTOM_DRAGONS_FURY_IGNITE,
-	TF_DMG_CUSTOM_DRAGONS_FURY_BONUS_BURNING,
-	TF_DMG_CUSTOM_SLAP_KILL,
 	TF_DMG_CUSTOM_CROC,
-	TF_DMG_CUSTOM_TAUNTATK_GASBLAST,
 	TF_DMG_CUSTOM_AXTINGUISHER_BOOSTED,
 	TF_DMG_CUSTOM_KRAMPUS_MELEE,
 	TF_DMG_CUSTOM_KRAMPUS_RANGED,
@@ -1290,7 +1275,6 @@ inline bool IsTauntDmg( int iType )
 			iType == TF_DMG_CUSTOM_TAUNTATK_ARMAGEDDON ||
 			iType == TF_DMG_CUSTOM_TAUNTATK_ALLCLASS_GUITAR_RIFF || 
 			iType == TF_DMG_CUSTOM_TAUNTATK_ENGINEER_ARM_KILL ||
-			iType == TF_DMG_CUSTOM_TAUNTATK_GASBLAST ||
 			iType == TF_DMG_CUSTOM_TAUNTATK_TRICKSHOT );
 }
 inline bool IsDOTDmg( int iType )
@@ -1882,7 +1866,6 @@ enum EAttackBonusEffects_t
 	kBonusEffect_DoubleDonk,
 	kBonusEffect_WaterBalloonSploosh,
 	kBonusEffect_None = 4, // Must be 4.  Yep.
-	kBonusEffect_DragonsFury,
 	kBonusEffect_Stomp,
 
 	kBonusEffect_Count, // Must be 2nd to last

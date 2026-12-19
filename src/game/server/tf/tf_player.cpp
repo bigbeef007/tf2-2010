@@ -125,7 +125,6 @@
 #include "tf_revive.h"
 #include "tf_logic_halloween_2014.h"
 #include "tf_logic_player_destruction.h"
-#include "tf_weapon_slap.h"
 #include "func_croc.h"
 #include "tf_weapon_bonesaw.h"
 #include "pointhurt.h"
@@ -285,8 +284,6 @@ extern ConVar mp_spectators_restricted;
 extern ConVar mp_teams_unbalance_limit;
 extern ConVar tf_tournament_classchange_allowed;
 extern ConVar tf_tournament_classchange_ready_allowed;
-extern ConVar tf_rocketpack_impact_push_min;
-extern ConVar tf_rocketpack_impact_push_max;
 #if defined( _DEBUG ) || defined( STAGING_ONLY )
 extern ConVar mp_developer;
 extern ConVar bot_mimic;
@@ -2767,7 +2764,6 @@ void CTFPlayer::PrecacheTFPlayer()
 	PrecacheParticleSystem( "drg_pomson_muzzleflash" );
 	PrecacheParticleSystem( "drg_pomson_impact" );
 	PrecacheParticleSystem( "drg_pomson_impact_drain" );
-	PrecacheParticleSystem( "dragons_fury_effect" );
 
 	PrecacheParticleSystem( "dxhr_arm_muzzleflash" );
 
@@ -3686,11 +3682,6 @@ void CTFPlayer::Regenerate( bool bRefillHealthAndAmmo /*= true*/ )
 		if ( m_Shared.InCond( TF_COND_MAD_MILK ) )
 		{
 			m_Shared.RemoveCond( TF_COND_MAD_MILK );
-		}
-
-		if ( m_Shared.InCond( TF_COND_GAS ) )
-		{
-			m_Shared.RemoveCond( TF_COND_GAS );
 		}
 
 		if ( m_Shared.InCond( TF_COND_BLEEDING ) )
@@ -8474,18 +8465,23 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 
 	if ( ( info.GetDamageType() & DMG_FALL ) )
 	{
-		float flOriginalVelocity = m_Local.m_flFallVelocity;
-
 		bool bHitEnemy = false;
 
 		// Are we transferring falling damage to someone else?
-		if ( GetGroundEntity() && GetGroundEntity()->IsPlayer() && m_Shared.CanFallStomp() )
+		int iHeadStomp = 0;
+		CALL_ATTRIB_HOOK_INT( iHeadStomp, boots_falling_stomp );
+
+		if ( iHeadStomp && GetGroundEntity() && GetGroundEntity()->IsPlayer() )
 		{
 			// Did we land on a guy from the enemy team?
 			CTFPlayer *pOther = ToTFPlayer( GetGroundEntity() );
 			if ( pOther && pOther->GetTeamNumber() != GetTeamNumber() )
 			{
-				float flStompDamage = 10.0f + info.GetDamage() * 3.f;
+				float flStompDamage = info.GetDamage();
+				if ( iHeadStomp )
+				{
+					flStompDamage = 10.0f + flStompDamage * 3.0f;
+				}
 
 				CTakeDamageInfo infoInner( this, this, GetEquippedWearableForLoadoutSlot( LOADOUT_POSITION_SECONDARY ), flStompDamage, DMG_FALL, TF_DMG_CUSTOM_BOOTS_STOMP );
 				pOther->TakeDamage( infoInner );
@@ -8507,55 +8503,6 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 		}
 */
 
-		// Apply an impact effect (intensity determined by velocity)
-		if ( m_Shared.InCond( TF_COND_ROCKETPACK ) )
-		{
-			int iImpactPushback = 0;
-			CALL_ATTRIB_HOOK_INT( iImpactPushback, falling_impact_radius_pushback );
-			if ( iImpactPushback )
-			{
-				float flPushAmount = RemapValClamped( flOriginalVelocity, 100.f, 1000.f, tf_rocketpack_impact_push_min.GetFloat(), tf_rocketpack_impact_push_max.GetFloat() );
-				float flPushRadius = RemapValClamped( flOriginalVelocity, 100.f, 1000.f, 150.f, 220.f );
-			
-				// Stun, too?
-				int iImpactStun = 0;
-				CALL_ATTRIB_HOOK_INT( iImpactStun, falling_impact_radius_stun );
-				if ( iImpactStun && flOriginalVelocity >= 100.f )
-				{
-					float flStunTime = RemapValClamped( flOriginalVelocity, 100.f, 1000.f, 1.5f, 3.f );
-					m_Shared.ApplyRocketPackStun( ( bHitEnemy ) ? 5.f : flStunTime );
-				}
-				
-				TFGameRules()->PushAllPlayersAway( GetAbsOrigin(), flPushRadius, flPushAmount, GetEnemyTeam( GetTeamNumber() ) );
-
-				m_Local.m_flFallVelocity = 0.f;
-
-				// Extinguish teammates
-				CUtlVector< CTFPlayer * > vecPlayers;
-				CollectPlayers( &vecPlayers, GetTeamNumber(), COLLECT_ONLY_LIVING_PLAYERS );
-				FOR_EACH_VEC( vecPlayers, i )
-				{
-					CTFPlayer *pPlayer = vecPlayers[i];
-					if ( !pPlayer )
-						continue;
-
-					if ( !pPlayer->m_Shared.InCond( TF_COND_BURNING ) )
-						continue;
-
-					if ( ( pPlayer->GetAbsOrigin() - GetAbsOrigin() ).LengthSqr() > ( flPushRadius * flPushRadius ) )
-						continue;
-
-					if ( !FVisible( pPlayer, MASK_OPAQUE ) )
-						continue;
-
-					pPlayer->m_Shared.RemoveCond( TF_COND_BURNING );
-					pPlayer->EmitSound( "TFPlayer.FlameOut" );
-					CTF_GameStats.Event_PlayerAwardBonusPoints( this, pPlayer, 10 );
-				}
-			}
-
-			info.SetDamage( Max( info.GetDamage() * 0.25f, 1.f ) );
-		}
 	}
 
 	// Ignore damagers on our team, to prevent capturing rocket jumping, etc.
@@ -9170,14 +9117,14 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 		}
 	}
 
-	if ( pWeapon && ( ( pWeapon->GetWeaponID() == TF_WEAPON_BAT_FISH ) || ( pWeapon->GetWeaponID() == TF_WEAPON_SLAP ) ) )
+	if ( pWeapon && ( ( pWeapon->GetWeaponID() == TF_WEAPON_BAT_FISH ) ) )
 	{
 		bool bDisguised = m_Shared.InCond( TF_COND_DISGUISED ) && pTFAttacker && ( m_Shared.GetDisguiseTeam() == pTFAttacker->GetTeamNumber() );
 		bool bFish = ( pWeapon->GetWeaponID() == TF_WEAPON_BAT_FISH );
 
 		if ( m_iHealth <= 0 )
 		{
-			info.SetDamageCustom( bFish ? TF_DMG_CUSTOM_FISH_KILL : TF_DMG_CUSTOM_SLAP_KILL );
+			info.SetDamageCustom( TF_DMG_CUSTOM_FISH_KILL );
 		}
 
 		if ( m_iHealth <= 0 || !bDisguised )
@@ -9185,12 +9132,8 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 			// Do you ever find yourself typing "fish damage override" into a million-lines-of-code project and
 			// wondering about the world? Because I do.
 			int iFishDamageOverride = 0;
-			if ( bFish )
-			{
-				CALL_ATTRIB_HOOK_INT_ON_OTHER( pWeapon, iFishDamageOverride, fish_damage_override );
-			}
-
-			TFGameRules()->DeathNotice( this, info, bFish ? ( iFishDamageOverride ? "fish_notice__arm" : "fish_notice" ) : "slap_notice" );
+			CALL_ATTRIB_HOOK_INT_ON_OTHER( pWeapon, iFishDamageOverride, fish_damage_override );
+			TFGameRules()->DeathNotice( this, info, iFishDamageOverride ? "fish_notice__arm" : "fish_notice" );
 		}
 	}
 
@@ -9301,91 +9244,6 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 		EconEntity_OnOwnerKillEaterEvent_Batched( pTFWeapon, pTFAttacker, this, kKillEaterEvent_PlayersHit, 1 );
 	}
 
-	if ( bTookDamage && m_Shared.InCond( TF_COND_GAS ) )
-	{
-		CTFPlayer *pTFGasTosser = dynamic_cast< CTFPlayer* >( m_Shared.GetConditionProvider( TF_COND_GAS ) );
-		if ( pTFGasTosser )
-		{
-			IGameEvent *event = gameeventmanager->CreateEvent( "gas_doused_player_ignited" );
-			if ( event )
-			{
-				event->SetInt( "igniter", pAttacker ? pAttacker->entindex() : 0 );
-				event->SetInt( "douser", pTFGasTosser->entindex() );
-				event->SetInt( "victim", entindex() );
-				gameeventmanager->FireEvent( event );
-			}
-		}
-
-		if ( IsPlayerClass( TF_CLASS_PYRO ) )
-		{
-			m_Shared.AddCond( TF_COND_BURNING_PYRO, tf_afterburn_max_duration );
-		}
-
-		CTFWeaponBase *pGasCan = nullptr;
-		if ( pTFGasTosser )
-		{
-			pGasCan = dynamic_cast<CTFWeaponBase*>( pTFGasTosser->GetEntityForLoadoutSlot( LOADOUT_POSITION_SECONDARY ) );
-		}
-
-		m_Shared.Burn( pTFGasTosser ? pTFGasTosser : this, ( pGasCan && pGasCan->GetWeaponID() == TF_WEAPON_JAR_GAS ) ? pGasCan : NULL, tf_afterburn_max_duration );
-		m_Shared.RemoveCond( TF_COND_GAS );
-
-		// Explode?
-		if ( pTFGasTosser && pGasCan )
-		{
-			int iExplodeOnIgnite = 0;
-			CALL_ATTRIB_HOOK_INT_ON_OTHER( pGasCan, iExplodeOnIgnite, explode_on_ignite );
-			if ( iExplodeOnIgnite )
-			{
-				bool bExploded = false;
-				float flRadius = 200.f;
-
-				CBaseEntity	*pObjects[32];
-				int nCount = UTIL_EntitiesInSphere( pObjects, ARRAYSIZE( pObjects ), GetAbsOrigin(), flRadius, FL_CLIENT );
-				for ( int i = 0; i < nCount; i++ )
-				{
-					if ( !pObjects[i] )
-						continue;
-
-					if ( !pObjects[i]->IsAlive() )
-						continue;
-
-// 						if ( pObjects[i] == this )
-// 							continue;
-
-					if ( pAttacker->InSameTeam( pObjects[i] ) )
-						continue;
-
-					CTFPlayer *pTFBlastVictim = ToTFPlayer( pObjects[i] );
-
-					if ( pTFBlastVictim->m_Shared.InCond( TF_COND_PHASE ) || pTFBlastVictim->m_Shared.InCond( TF_COND_PASSTIME_INTERCEPTION ) )
-						continue;
-
-					if ( pTFBlastVictim->m_Shared.IsInvulnerable() )
-						continue;
-
-					if ( pTFBlastVictim->m_Shared.InCond( TF_COND_BLEEDING ) )
-					{
-						if ( pTFBlastVictim->m_Shared.GetConditionProvider( TF_COND_BLEEDING ) == pTFGasTosser )
-							continue;
-					}
-							
-					if ( !FVisible( pTFBlastVictim, MASK_OPAQUE ) )
-						continue;
-
-					pTFBlastVictim->m_Shared.MakeBleed( pTFGasTosser, pGasCan, 0.1f, 350.f, false, TF_DMG_CUSTOM_BURNING );
-					DispatchParticleEffect( "dragons_fury_effect", pTFBlastVictim->GetAbsOrigin(), vec3_angle );
-					bExploded = true;
-				}
-
-				if ( bExploded )
-				{
-					EmitSound( "Weapon_Grenade_Pipebomb.Explode" );
-				}
-			}
-		}
-	}
-
 	// bHadBallBeforeDamage will always be false in non-passtime modes
 	if ( bTookDamage && bHadBallBeforeDamage )
 	{
@@ -9394,7 +9252,6 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 
 	return info.GetDamage();
 }
-
 
 
 //-----------------------------------------------------------------------------
@@ -9446,14 +9303,6 @@ void CTFPlayer::OnDealtDamage( CBaseCombatCharacter *pVictim, const CTakeDamageI
 		// Only do this if we charge on damage
 		if ( chargetype != ATTRIBUTE_METER_TYPE_DAMAGE && chargetype != ATTRIBUTE_METER_TYPE_COMBO )
 			continue;
-
-		// Don't allow "explode on ignite" damage to refill the gas can's meter
-		if ( IsPlayerClass( TF_CLASS_PYRO ) && eLoadoutPosition == LOADOUT_POSITION_SECONDARY && TFGameRules()->GameModeUsesUpgrades() )
-		{
-			CTFWeaponBase *pTFWeapon = dynamic_cast< CTFWeaponBase* >( info.GetWeapon() );
-			if ( pTFWeapon && pTFWeapon->GetWeaponID() == TF_WEAPON_JAR_GAS && info.GetDamageCustom() == TF_DMG_CUSTOM_BURNING )
-				continue;
-		}
 
 		IHasGenericMeter *pGenericMeterUser = dynamic_cast< IHasGenericMeter* >( GetEntityForLoadoutSlot( eLoadoutPosition, true ) );
 		if ( !pGenericMeterUser || !pGenericMeterUser->ShouldUpdateMeter() )
@@ -12124,15 +11973,6 @@ void CTFPlayer::Event_Killed( const CTakeDamageInfo &info )
 	// Create the ragdoll entity.
 	if ( bGib || bRagdoll )
 	{
-// 		if ( !bBurning && pKillerWeapon && ( pKillerWeapon->GetWeaponID() == TF_WEAPON_SLAP ) )
-// 		{
-// 			CTFSlap *pSlap = dynamic_cast< CTFSlap* >( pKillerWeapon );
-// 			if ( pSlap )
-// 			{
-// 				bBurning = ( pSlap->GetNumKills() > 1 ); // first kill doesn't burn
-// 			}
-// 		}
-
 		CreateRagdollEntity( bGib, bBurning, bElectrocuted, bOnGround, bCloakedCorpse, iGoldRagdoll != 0, iIceRagdoll != 0, iRagdollsBecomeAsh != 0, iCustomDamage, ( iCritOnHardHit != 0 ) );
 	}
 
@@ -14356,22 +14196,9 @@ void CTFPlayer::PainSound( const CTakeDamageInfo &info )
 	if ( m_flNextPainSoundTime > gpGlobals->curtime )
 		return;
 
-	// play death sound as if we're taking huge damage when we landed on the ground
+	// Don't play falling pain sounds, they have their own system
 	if ( info.GetDamageType() & DMG_FALL )
-	{
-		CBaseEntity *pGround = GetGroundEntity();
-
-		// don't play sound for fall stomp event
-		if ( !( pGround && pGround->IsPlayer() && m_Shared.CanFallStomp() ) )
-		{
-			TFPlayerClassData_t *pData = GetPlayerClass()->GetData();
-			if ( pData )
-			{
-				EmitSound( pData->GetDeathSound( DEATH_SOUND_GENERIC ) );
-			}
-		}
 		return;
-	}
 
 	// No sound for DMG_GENERIC
 	if ( info.GetDamageType() == 0 || info.GetDamageType() == DMG_PREVENT_PHYSICS_FORCE )
@@ -17549,7 +17376,7 @@ void CTFPlayer::DoTauntAttack( void )
 	m_iTauntAttack = TAUNTATK_NONE;
 
 	if ( iTauntAttack == TAUNTATK_PYRO_HADOUKEN || iTauntAttack == TAUNTATK_SPY_FENCING_SLASH_A || 
-		 iTauntAttack == TAUNTATK_SPY_FENCING_SLASH_B || iTauntAttack == TAUNTATK_SPY_FENCING_STAB || iTauntAttack == TAUNTATK_PYRO_GASBLAST )
+		 iTauntAttack == TAUNTATK_SPY_FENCING_SLASH_B || iTauntAttack == TAUNTATK_SPY_FENCING_STAB )
 	{
 		// Pyro Hadouken fireball attack
 		// Kill all enemies within a small volume in front of the player.
@@ -17589,10 +17416,6 @@ void CTFPlayer::DoTauntAttack( void )
 				else if ( iTauntAttack == TAUNTATK_PYRO_HADOUKEN )
 				{
 					pList[i]->TakeDamage( CTakeDamageInfo( this, this, GetActiveTFWeapon(), vecForward * 25000, vecPos, 500.0f, DMG_BURN | DMG_IGNITE, TF_DMG_CUSTOM_TAUNTATK_HADOUKEN ) );
-				}
-				else if ( iTauntAttack == TAUNTATK_PYRO_GASBLAST )
-				{
-					pList[i]->TakeDamage( CTakeDamageInfo( this, this, GetActiveTFWeapon(), vecForward * 25000, vecPos, 500.0f, DMG_BURN | DMG_IGNITE, TF_DMG_CUSTOM_TAUNTATK_GASBLAST ) );
 				}
 			}
 		}

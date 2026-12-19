@@ -719,9 +719,6 @@ public:
 	// Milk
 	HPARTICLEFFECT		m_pMilkEffect;
 
-	// Gas
-	HPARTICLEFFECT		m_pGasEffect;
-
 	// Soldier Buff
 	HPARTICLEFFECT		m_pSoldierOffensiveBuffEffect;
 	HPARTICLEFFECT		m_pSoldierDefensiveBuffEffect;

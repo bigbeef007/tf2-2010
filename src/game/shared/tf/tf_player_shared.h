@@ -464,18 +464,12 @@ public:
 
 	bool	IsEnteringOrExitingFullyInvisible( void );
 
-	bool	IsRocketPackReady( void ) { return GetItemChargeMeter( LOADOUT_POSITION_SECONDARY ) >= 50.f; }
-	float	GetRocketPackCharge( void ) { return GetItemChargeMeter( LOADOUT_POSITION_SECONDARY ); }
-	void	SetRocketPackCharge( float flValue ) { SetItemChargeMeter( LOADOUT_POSITION_SECONDARY, flValue ); }
-
 	// generic meter per wpn slot
 	// lets assume the value goes from 0.f->100.f for now
 	void	UpdateItemChargeMeters();
 	float	GetItemChargeMeter( loadout_positions_t slot ) const { return m_flItemChargeMeter[ slot ]; }
 	float	GetItemChargeMeterPrev( loadout_positions_t slot ) const { return m_flPrevItemChargeMeter[ slot ]; }
 	void	SetItemChargeMeter( loadout_positions_t slot, float flValue );
-
-	bool	CanFallStomp( void );
 
 
 	int		GetDesiredPlayerClassIndex( void );
@@ -710,9 +704,6 @@ public:
 
 	void GetConditionsBits( CBitVec< TF_COND_LAST >& vbConditions ) const;
 
-	void ApplyRocketPackStun( float flStunDuration );
-
-
 	void OnAttack( void );
 
 #ifdef GAME_DLL
@@ -801,8 +792,6 @@ private:
 	void OnAddInPurgatory( void );
 	void OnAddCompetitiveWinner( void );
 	void OnAddCompetitiveLoser( void );
-	void OnAddCondGas( void );
-	void OnAddRocketPack( void );
 
 
 	void OnRemoveZoomed( void );
@@ -874,8 +863,6 @@ private:
 	void OnRemoveInPurgatory( void );
 	void OnRemoveCompetitiveWinner( void );
 	void OnRemoveCompetitiveLoser( void );
-	void OnRemoveCondGas( void );
-	void OnRemoveRocketPack( void );
 	void OnRemoveBurningPyro( void );
 	
 

@@ -5897,7 +5897,6 @@ bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity 
 
 			if ( pVictim->m_Shared.InCond( TF_COND_URINE ) ||
 				 pVictim->m_Shared.InCond( TF_COND_MAD_MILK ) ||
-				 pVictim->m_Shared.InCond( TF_COND_GAS ) ||
 			   ( pVictim->GetWaterLevel() > WL_NotInWater ) ||
 			   ( ( flWaterExitTime > 0 ) && ( gpGlobals->curtime - flWaterExitTime < 5.0f ) ) ) // or they exited the water in the last few seconds
 			{
@@ -6106,10 +6105,6 @@ bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity 
 					flDamage = Max( flDamage, info.GetMaxDamage() ); // Double donk victims score max damage
 					EconEntity_OnOwnerKillEaterEvent( pGrenadeLauncher, pTFAttacker, pVictim, kKillEaterEvent_DoubleDonks );
 				}
-			}
-			else if ( pTFAttacker && pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_FLAME_BALL && info.GetDamageCustom() == TF_DMG_CUSTOM_DRAGONS_FURY_BONUS_BURNING )
-			{
-				eBonusEffect = kBonusEffect_DragonsFury;
 			}
 			else if ( pTFAttacker && pTFAttacker->IsPlayerClass( TF_CLASS_SCOUT ) && !( pTFAttacker->GetFlags() & FL_ONGROUND ) )
 			{
@@ -12026,7 +12021,7 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 	}
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_BOOTS_STOMP )
 	{
-		killer_weapon_name = ( pTFKiller && pTFKiller->m_Shared.InCond( TF_COND_ROCKETPACK ) ) ? "rocketpack_stomp" : "mantreads";
+		killer_weapon_name = "mantreads";
 	}
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_BASEBALL )
 	{
@@ -12072,10 +12067,6 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_TAUNTATK_ARMAGEDDON )
 	{
 		killer_weapon_name = "armageddon";
-	}
-	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_TAUNTATK_GASBLAST )
-	{
-		killer_weapon_name = "gas_blast";
 	}
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_SAPPER_RECORDER_DEATH )
 	{
@@ -12147,10 +12138,6 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_SPELL_TINY )
 	{
 		killer_weapon_name = "spellbook_athletic";
-	}
-	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_DRAGONS_FURY_BONUS_BURNING )
-	{
-		killer_weapon_name = "dragons_fury_bonus";
 	}
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_KRAMPUS_MELEE )
 	{
@@ -12377,10 +12364,6 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 				*iWeaponID = TF_WEAPON_NONE;
 			}
 		}
-	}
-	else if ( 0 == Q_strcmp( killer_weapon_name, "tf_projectile_balloffire" ) )
-	{
-		killer_weapon_name = "dragons_fury";
 	}
 	else if ( 0 == Q_strcmp( killer_weapon_name, "obj_attachment_sapper" ) )
 	{
@@ -12682,7 +12665,7 @@ void CTFGameRules::DeathNotice( CBasePlayer *pVictim, const CTakeDamageInfo &inf
 	{
 		if ( pScorer && pVictim && pScorer != pVictim )
 		{
-			if ( !FStrEq( eventName, "fish_notice" ) && !FStrEq( eventName, "fish_notice__arm" ) && !FStrEq( eventName, "slap_notice" ) && !FStrEq( eventName, "throwable_hit" ) )
+			if ( !FStrEq( eventName, "fish_notice" ) && !FStrEq( eventName, "fish_notice__arm" ) && !FStrEq( eventName, "throwable_hit" ) )
 			{
 #ifndef _DEBUG
 				if ( GetGlobalTeam( pVictim->GetTeamNumber() ) && GetGlobalTeam( pVictim->GetTeamNumber() )->GetNumPlayers() > 1 )
@@ -16721,7 +16704,6 @@ void CTFGameRules::SetUpVisionFilterKeyValues( void )
 	pKVFlag->SetString( "flamethrower_rainbow_new_flame", "flamethrower_rainbow_new_flame" );	// Rainblower defaults to rainbows and we want to ensure that we use it
 	//pKVFlag->SetString( "flamethrower_rainbow_FP", "flamethrower_rainbow_FP" );
 	pKVFlag->SetString( "projectile_fireball", "projectile_fireball_pyrovision" );
-	pKVFlag->SetString( "taunt_pyro_gasblast_fireblast", "taunt_pyro_gasblast_rainbow" );
 	pKVFlag->SetString( "burningplayer_blue", "burningplayer_rainbow_blue" );
 	pKVFlag->SetString( "burningplayer_red", "burningplayer_rainbow_red" );
 	pKVFlag->SetString( "burningplayer_corpse", "burningplayer_corpse_rainbow" );
@@ -16805,7 +16787,6 @@ void CTFGameRules::SetUpVisionFilterKeyValues( void )
 	pKVFlag->SetString( "Taunt.PyroBalloonicorn", "Taunt.PyroBalloonicorn" );
 	pKVFlag->SetString( ")items/pyro_music_tube.wav", ")items/pyro_music_tube.wav" );
 	pKVFlag->SetString( "Taunt.Party_Trick", "Taunt.Party_Trick_Pyro_Vision" );
-	pKVFlag->SetString( "Taunt.GasBlast", "Taunt.GasBlastPyrovision" );
 
 	pKVFlag->SetString( "vo/demoman_PainCrticialDeath01.mp3", "vo/demoman_LaughLong01.mp3" );
 	pKVFlag->SetString( "vo/demoman_PainCrticialDeath02.mp3", "vo/demoman_LaughLong02.mp3" );
@@ -21077,7 +21058,6 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 	int iWeaponID = ( pWeapon ) ? pWeapon->GetWeaponID() : TF_WEAPON_NONE;
 	CTFWearableDemoShield *pShield = ( pPlayer->IsPlayerClass( TF_CLASS_DEMOMAN ) ) ? dynamic_cast< CTFWearableDemoShield* >( pEntity ) : NULL;
 	bool bShield = ( pShield ) ? true : false;
-	bool bRocketPack = ( iWeaponID == TF_WEAPON_ROCKETPACK );
 
 	if ( iWeaponID == TF_WEAPON_PARACHUTE )
 		return false;
@@ -21091,9 +21071,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 							iWeaponID == TF_WEAPON_PDA_ENGINEER_BUILD ||
 							iWeaponID == TF_WEAPON_INVIS ||
 							iWeaponID == TF_WEAPON_SPELLBOOK ||
-							iWeaponID == TF_WEAPON_JAR_GAS ||
-							iWeaponID == TF_WEAPON_LUNCHBOX ||
-							bRocketPack;
+							iWeaponID == TF_WEAPON_LUNCHBOX;
 
 	// What tier upgrade is it?
 	int nQuality = pUpgrade->nQuality;
@@ -21157,7 +21135,6 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 			return ( dynamic_cast< CTFWeaponBaseMelee* >( pEntity ) == NULL && 
 				iWeaponID != TF_WEAPON_NONE && !bHideDmgUpgrades && 
 				iWeaponID != TF_WEAPON_FLAMETHROWER && 
-				iWeaponID != TF_WEAPON_FLAME_BALL &&
 				!WeaponID_IsSniperRifleOrBow( iWeaponID ) && 
 				!( pWeapon && pWeapon->HasEffectBarRegeneration() ) &&
 				!bMinigun );
@@ -21231,8 +21208,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 		break;
 	case 255:	// "airblast pushback scale"
 		{
-			return ( iWeaponID == TF_WEAPON_FLAME_BALL || 
-					 ( iWeaponID == TF_WEAPON_FLAMETHROWER && pWeaponGun && assert_cast< CTFFlameThrower* >( pWeaponGun )->CanAirBlastPushPlayer() ) );
+			return ( iWeaponID == TF_WEAPON_FLAMETHROWER && pWeaponGun && assert_cast< CTFFlameThrower* >( pWeaponGun )->CanAirBlastPushPlayer() );
 		}
 		break;
 	case 266:	// "projectile penetration"
@@ -21325,8 +21301,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 		break;
 	case 396:		// "melee attack rate bonus"
 		{
-			bool bAllowed = ( !bRocketPack && 
-							iWeaponID != TF_WEAPON_BAT_WOOD &&
+			bool bAllowed = ( iWeaponID != TF_WEAPON_BAT_WOOD &&
 							iWeaponID != TF_WEAPON_BUFF_ITEM && 
 							!( pWeapon && pWeapon->HasEffectBarRegeneration() ) &&
 							dynamic_cast< CTFWeaponBaseMelee* >( pEntity ) );
@@ -21367,22 +21342,8 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 			return ( iWeaponID == TF_WEAPON_MEDIGUN );
 		}
 	case 871:	// falling_impact_radius_stun
-	case 872:	// thermal_thruster_air_launch
 		{
-			return bRocketPack;
-		}
-	case 874:	// mult_item_meter_charge_rate
-		{
-			attrib_value_t eChargeType = ATTRIBUTE_METER_TYPE_NONE;
-			CALL_ATTRIB_HOOK_INT_ON_OTHER( pEntity, eChargeType, item_meter_charge_type );
-			if ( eChargeType != ATTRIBUTE_METER_TYPE_NONE )
-			{
-				return ( iWeaponID != TF_WEAPON_FLAME_BALL );
-			}
-		}
-	case 875:	// explode_on_ignite
-		{
-			return ( iWeaponID == TF_WEAPON_JAR_GAS );
+			return false;
 		}
 	}
 
@@ -21398,7 +21359,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 		if ( pMelee )
 		{
 			// All melee weapons except buff banners
-			return ( iWeaponID != TF_WEAPON_BUFF_ITEM && !bHideDmgUpgrades && !bRocketPack );
+			return ( iWeaponID != TF_WEAPON_BUFF_ITEM && !bHideDmgUpgrades );
 		}
 
 		return false;

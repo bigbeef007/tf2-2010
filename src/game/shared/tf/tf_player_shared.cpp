@@ -31,7 +31,6 @@
 #include "tf_mapinfo.h"
 #include "tf_dropped_weapon.h"
 #include "tf_weapon_passtime_gun.h"
-#include "tf_weapon_rocketpack.h"
 #include <functional>
 
 // Client specific.
@@ -95,7 +94,6 @@
 #include "halloween/merasmus/merasmus.h"
 #include "tf_weapon_grapplinghook.h"
 #include "tf_wearable_levelable_item.h"
-#include "tf_weapon_rocketpack.h"
 #include "tf_obj_sentrygun.h"
 #include "func_respawnroom.h"
 #endif
@@ -229,7 +227,6 @@ extern ConVar mp_developer;
 #define TF_SCREEN_OVERLAY_MATERIAL_BLEED			"effects/bleed_overlay" 
 #define TF_SCREEN_OVERLAY_MATERIAL_STEALTH			"effects/stealth_overlay"
 #define TF_SCREEN_OVERLAY_MATERIAL_SWIMMING_CURSE	"effects/jarate_overlay" 
-#define TF_SCREEN_OVERLAY_MATERIAL_GAS				"effects/gas_overlay" 
 
 #define TF_SCREEN_OVERLAY_MATERIAL_PHASE	"effects/dodge_overlay"
 
@@ -1270,7 +1267,6 @@ CBaseEntity *CTFPlayerShared::GetConditionAssistFromVictim( void )
 		TF_COND_URINE,
 		TF_COND_MAD_MILK,
 		TF_COND_MARKEDFORDEATH,
-		TF_COND_GAS,
 	};
 
 	CBaseEntity *pProvider = NULL;
@@ -1827,14 +1823,6 @@ void CTFPlayerShared::OnConditionAdded( ETFCond eCond )
 		OnAddCompetitiveLoser();
 		break;
 
-	case TF_COND_GAS:
-		OnAddCondGas();
-		break;
-
-	case TF_COND_ROCKETPACK:
-		OnAddRocketPack();
-		break;
-
 	case TF_COND_HALLOWEEN_HELL_HEAL:
 		OnAddHalloweenHellHeal();
 		break;
@@ -2140,18 +2128,6 @@ void CTFPlayerShared::OnConditionRemoved( ETFCond eCond )
 
 	case TF_COND_COMPETITIVE_LOSER:
 		OnRemoveCompetitiveLoser();
-		break;
-
-	case TF_COND_GAS:
-		OnRemoveCondGas();
-		break;
-
-	case TF_COND_ROCKETPACK:
-		OnRemoveRocketPack();
-		break;
-
-	case TF_COND_BURNING_PYRO:
-		OnRemoveBurningPyro();
 		break;
 
 	case TF_COND_HALLOWEEN_HELL_HEAL:
@@ -2804,7 +2780,7 @@ void CTFPlayerShared::ConditionGameRulesThink( void )
 		else if ( gpGlobals->curtime >= m_flFlameBurnTime )
 		{
 			// Burn the player (if not pyro, who does not take persistent burning damage)
-			if ( ( TF_CLASS_PYRO != m_pOuter->GetPlayerClass()->GetClassIndex() ) || InCond( TF_COND_BURNING_PYRO ) )
+			if ( ( TF_CLASS_PYRO != m_pOuter->GetPlayerClass()->GetClassIndex() ) )
 			{
 				float flBurnDamage = TF_BURNING_DMG;
 				int nKillType = TF_DMG_CUSTOM_BURNING;
@@ -2917,12 +2893,6 @@ void CTFPlayerShared::ConditionGameRulesThink( void )
 			// If we're underwater, wash off the Mad Milk.
 			RemoveCond( TF_COND_MAD_MILK );
 		}
-
-		if ( InCond( TF_COND_GAS ) )
-		{
-			// If we're underwater, wash off the Gas.
-			RemoveCond( TF_COND_GAS );
-		}
 	}
 
 	if ( !InCond( TF_COND_DISGUISED ) )
@@ -3027,38 +2997,6 @@ void CTFPlayerShared::ConditionThink( void )
 
 		RemoveCond( TF_COND_PARACHUTE_ACTIVE );
 		RemoveCond( TF_COND_PARACHUTE_DEPLOYED );
-
-		if ( InCond( TF_COND_ROCKETPACK ) )
-		{
-			// Make sure we're still not dealing with launch, where it's possible
-			// to hit your head and fall to the ground before the second stage.
-			CTFWeaponBase *pRocketPack = m_pOuter->Weapon_OwnsThisID( TF_WEAPON_ROCKETPACK );
-			if ( pRocketPack )
-			{
-				if ( gpGlobals->curtime > ( static_cast< CTFRocketPack* >( pRocketPack )->GetRefireTime() ) )
-				{
-#ifdef CLIENT_DLL
-					if ( prediction->IsFirstTimePredicted() )
-#endif
-					{
-						CPASAttenuationFilter filter( m_pOuter );
-						filter.UsePredictionRules();
-						m_pOuter->EmitSound( filter, m_pOuter->entindex(), "Weapon_RocketPack.BoostersShutdown" );
-						m_pOuter->EmitSound( filter, m_pOuter->entindex(), "Weapon_RocketPack.Land" );
-					}
-					RemoveCond( TF_COND_ROCKETPACK );
-
-#ifdef GAME_DLL
-					IGameEvent *pEvent = gameeventmanager->CreateEvent( "rocketpack_landed" );
-					if ( pEvent )
-					{
-						pEvent->SetInt( "userid", m_pOuter->GetUserID() );
-						gameeventmanager->FireEvent( pEvent );
-					}
-#endif
-				}
-			}
-		}
 	}
 
 	// See if we should be pulsing our radius heal
@@ -3382,11 +3320,6 @@ void CTFPlayerShared::OnAddInvulnerable( void )
 	if ( InCond( TF_COND_MAD_MILK ) )
 	{
 		RemoveCond( TF_COND_MAD_MILK );
-	}
-
-	if ( InCond( TF_COND_GAS ) )
-	{
-		RemoveCond( TF_COND_GAS );
 	}
 #endif
 }
@@ -4463,20 +4396,6 @@ void CTFPlayerShared::OnRemoveDisguisedAsDispenser( void )
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-void CTFPlayerShared::OnAddRocketPack( void )
-{
-}
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-void CTFPlayerShared::OnRemoveRocketPack( void )
-{
-}
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
 void CTFPlayerShared::OnRemoveBurningPyro( void )
 {
 #ifdef GAME_DLL
@@ -4486,49 +4405,6 @@ void CTFPlayerShared::OnRemoveBurningPyro( void )
 	}
 #endif // GAME_DLL
 }
-
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-void CTFPlayerShared::ApplyRocketPackStun( float flStunDuration )
-{
-	if ( flStunDuration < 0.1f )
-		return;
-
-#ifdef GAME_DLL
-	int nStunFlags = TF_STUN_CONTROLS;
-	float flStunAmount = 0.85f;
-	const int nMaxEnts = 24;
-	CBaseEntity	*pObjects[ nMaxEnts ];
-	int nCount = UTIL_EntitiesInSphere( pObjects, nMaxEnts, m_pOuter->GetAbsOrigin(), 192.f, FL_CLIENT );
-	for ( int i = 0; i < nCount; i++ )
-	{
-		if ( !pObjects[i] )
-			continue;
-
-		if ( !pObjects[i]->IsAlive() )
-			continue;
-
-		if ( m_pOuter->InSameTeam( pObjects[i] ) )
-			continue;
-
-		if ( !m_pOuter->FVisible( pObjects[i], MASK_OPAQUE ) )
-			continue;
-
-		CTFPlayer *pTFPlayer = ToTFPlayer( pObjects[i] );
-		if ( !pTFPlayer )
-			continue;
-
-		if ( pTFPlayer->IsMiniBoss() )
-		{
-			nStunFlags = TF_STUN_MOVEMENT | TF_STUN_NO_EFFECTS;
-		}
-
-		pTFPlayer->m_Shared.StunPlayer( flStunDuration, flStunAmount, nStunFlags );
-	}
-#endif // GAME_DLL
-}
-
 
 //-----------------------------------------------------------------------------
 // Purpose: Central place to handle specific effects/events when a player attacks
@@ -6331,10 +6207,6 @@ void CTFPlayerShared::Burn( CTFPlayer *pAttacker, CTFWeaponBase *pWeapon, float 
 
 	// pyros don't burn persistently or take persistent burning damage, but we show brief burn effect so attacker can tell they hit
 	bool bVictimIsImmunePyro = ( TF_CLASS_PYRO ==  m_pOuter->GetPlayerClass()->GetClassIndex() );
-	if ( bVictimIsImmunePyro )
-	{
-		bVictimIsImmunePyro = !InCond( TF_COND_BURNING_PYRO );
-	}
 
 #ifdef DEBUG
 	static float s_flStartAfterburnTime = 0.f;
@@ -7328,54 +7200,6 @@ void CTFPlayerShared::OnRemoveSodaPopperHype( void )
 //-----------------------------------------------------------------------------
 // Soda Popper Condition
 //-----------------------------------------------------------------------------
-void CTFPlayerShared::OnAddCondGas( void )
-{
-#ifdef CLIENT_DLL
-	// don't need to add the effect if they're already burning
-	if ( !InCond( TF_COND_BURNING ) && !m_pOuter->m_pGasEffect )
-	{
-		// You'll only have the drip effect from the opposing team
-		m_pOuter->m_pGasEffect = m_pOuter->ParticleProp()->Create( ( m_pOuter->GetTeamNumber() == TF_TEAM_BLUE ) ? "gas_can_drips_red" : "gas_can_drips_blue", PATTACH_ABSORIGIN_FOLLOW );
-	}
-
-	if ( m_pOuter->m_pGasEffect )
-	{
-		m_pOuter->ParticleProp()->AddControlPoint( m_pOuter->m_pGasEffect, 1, m_pOuter, PATTACH_ABSORIGIN_FOLLOW );
-	}
-
-	if ( m_pOuter->IsLocalPlayer() )
-	{
-		IMaterial *pMaterial = materials->FindMaterial( TF_SCREEN_OVERLAY_MATERIAL_GAS, TEXTURE_GROUP_CLIENT_EFFECTS, false );
-		if ( !IsErrorMaterial( pMaterial ) )
-		{
-			view->SetScreenOverlayMaterial( pMaterial );
-		}
-	}
-
-#endif // CLIENT_DLL
-}
-//-----------------------------------------------------------------------------
-void CTFPlayerShared::OnRemoveCondGas( void )
-{
-#ifdef CLIENT_DLL
-	if ( m_pOuter->m_pGasEffect )
-	{
-		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pGasEffect );
-		m_pOuter->m_pGasEffect = NULL;
-	}
-
-	if ( m_pOuter->IsLocalPlayer() )
-	{
-		// only remove the overlay if it is urine
-		IMaterial *pMaterial = view->GetScreenOverlayMaterial();
-		if ( pMaterial && FStrEq( pMaterial->GetName(), TF_SCREEN_OVERLAY_MATERIAL_GAS ) )
-		{
-			view->SetScreenOverlayMaterial( NULL );
-		}
-	}
-#endif // CLIENT_DLL
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -7582,21 +7406,6 @@ void CTFPlayerShared::UpdateItemChargeMeters()
 		}
 	}
 }
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-bool CTFPlayerShared::CanFallStomp( void )
-{
-	if ( InCond( TF_COND_ROCKETPACK ) )
-		return true;
-
-	int iHeadStomp = 0;
-	CALL_ATTRIB_HOOK_INT_ON_OTHER( m_pOuter, iHeadStomp, boots_falling_stomp );
-
-	return iHeadStomp != 0;
-}
-
 
 //-----------------------------------------------------------------------------
 // Purpose:

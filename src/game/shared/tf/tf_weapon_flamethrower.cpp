@@ -9,7 +9,6 @@
 #include "in_buttons.h"
 #include "ammodef.h"
 #include "tf_gamerules.h"
-#include "tf_weapon_rocketpack.h"
 #include "debugoverlay_shared.h"
 #include "soundenvelope.h"
 

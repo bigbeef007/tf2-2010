@@ -113,7 +113,6 @@
 #include "tf_hud_chat.h"
 #include "tf_item_powerup_bottle.h"
 #include <vgui_controls/AnimationController.h>
-#include "tf_weapon_rocketpack.h"
 #include "econ_paintkit.h"
 #include "soundstartparams.h"
 #include "SoundEmitterSystem/isoundemittersystembase.h"
@@ -278,7 +277,6 @@ BonusEffect_t g_BonusEffects[ kBonusEffect_Count ] =
 	{ "TFPlayer.DoubleDonk",				"doubledonk_text",		PATTACH_POINT_FOLLOW,	"head",			kEffectFilter_BothTeams,	kEffectFilter_BothTeams,		true, true },
 	{ NULL,									"sploosh_text",			PATTACH_POINT_FOLLOW,	"head",			kEffectFilter_BothTeams,	kEffectFilter_BothTeams,		true, false },
 	{ NULL,									NULL,					PATTACH_POINT_FOLLOW,	"head",			kEffectFilter_AttackerOnly,	kEffectFilter_AttackerOnly,		true, false },
-	{ NULL,									"dragons_fury_effect",	PATTACH_ABSORIGIN,		NULL,			kEffectFilter_AttackerOnly, kEffectFilter_AttackerOnly,		true, true },
 	{ "TFPlayer.Stomp",						"stomp_text",			PATTACH_POINT_FOLLOW,	"head",			kEffectFilter_BothTeams,	kEffectFilter_BothTeams,		true, true },
 };
 
@@ -3907,7 +3905,6 @@ C_TFPlayer::C_TFPlayer() :
 	m_pBurningEffect = NULL;
 	m_pUrineEffect = NULL;
 	m_pMilkEffect = NULL;
-	m_pGasEffect = NULL;
 	m_pSoldierOffensiveBuffEffect = NULL;
 	m_pSoldierDefensiveBuffEffect = NULL;
 	m_pSoldierOffensiveHealthRegenBuffEffect = NULL;
@@ -4035,8 +4032,6 @@ C_TFPlayer::C_TFPlayer() :
 	ListenForGameEvent( "revive_player_stopped" );
 	ListenForGameEvent( "player_changeclass" );
 	ListenForGameEvent( "player_abandoned_match" );
-	ListenForGameEvent( "rocketpack_launch" );
-	ListenForGameEvent( "rocketpack_landed" );
 
 	//AddPhonemeFile
 	engine->AddPhonemeFile( "scripts/game_sounds_vo_phonemes.txt" );
@@ -5925,20 +5920,6 @@ void C_TFPlayer::ClientThink()
 			controller.SoundChangePitch( m_pBlastJumpLoop, flPitch, 0.1f );
 			controller.SoundChangeVolume( m_pBlastJumpLoop, flVolume, 0.1f );
 		}
-	}
-
-	if ( !m_pFallingSoundLoop && m_Local.m_flFallVelocity > PLAYER_MAX_SAFE_FALL_SPEED && m_Shared.CanFallStomp() )
-	{
-		CBroadcastRecipientFilter filter;
-		CSoundEnvelopeController &controller = CSoundEnvelopeController::GetController();
-		m_pFallingSoundLoop = controller.SoundCreate( filter, entindex(), "Player.FallDamageIndicator" );
-		controller.Play( m_pFallingSoundLoop, 1.f, 100.f );
-	}
-	else if ( m_pFallingSoundLoop && ( m_Local.m_flFallVelocity < PLAYER_MAX_SAFE_FALL_SPEED || !m_Shared.CanFallStomp() ) )
-	{
-		CSoundEnvelopeController &controller = CSoundEnvelopeController::GetController();
-		controller.SoundDestroy( m_pFallingSoundLoop );
-		m_pFallingSoundLoop = NULL;
 	}
 
 	m_Shared.ClientKillStreakBuffThink();
@@ -10877,8 +10858,7 @@ void C_TFPlayer::FireGameEvent( IGameEvent *event )
 		}
 	}
 	else if ( FStrEq( event->GetName(), "rocket_jump" ) 
-			  || FStrEq( event->GetName(), "sticky_jump" )
-			  || FStrEq( event->GetName(), "rocketpack_launch" ) )
+			  || FStrEq( event->GetName(), "sticky_jump" ) )
 	{
 		// Play a special sound when blast jumping with weapons that don't hurt the player
 		const int iUserID = event->GetInt( "userid" );
@@ -10970,8 +10950,7 @@ void C_TFPlayer::FireGameEvent( IGameEvent *event )
 		}
 	}
 	else if ( FStrEq( event->GetName(), "rocket_jump_landed" ) 
-			  || FStrEq( event->GetName(), "sticky_jump_landed" )
-			  || FStrEq( event->GetName(), "rocketpack_landed" ) )
+			  || FStrEq( event->GetName(), "sticky_jump_landed" ) )
 	{
 		const int iUserID = event->GetInt( "userid" );
 		if ( iUserID == GetUserID() )
