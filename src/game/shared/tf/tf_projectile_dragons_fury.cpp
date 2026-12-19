@@ -349,12 +349,6 @@ public:
 
 			float flBurnDuration = tf_fireball_burn_duration.GetFloat();
 
-			// This burn affects pyros, too, but only half as long
-			if ( pTFPlayer->IsPlayerClass( TF_CLASS_PYRO ) )
-			{
-				pTFPlayer->m_Shared.AddCond( TF_COND_BURNING_PYRO, ( flBurnDuration * 0.5f ), pOwner );
-			}
-
 			// Ignite them AFTER we figure out the damage.  We do extra damage to burning players.
 			pTFPlayer->m_Shared.Burn( ToTFPlayer( pOwner ), (CTFWeaponBase*)GetLauncher(), flBurnDuration );
 		}
