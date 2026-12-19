@@ -8,7 +8,7 @@ Note: This is in very early stages!!! Expect crashes or missing weapon reverts.
 
 Clone the repository using the following command:
 
-`git clone https://github.com/bvvth556epic/tf2-2010`
+`git clone https://github.com/bvvth007/tf2-2010`
 
 ### Windows
 
