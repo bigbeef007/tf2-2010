@@ -1,16 +1,14 @@
-# Source SDK 2013
+# Team Fortress 2010 -TEMP NAME
 
-Source code for Source SDK 2013.
+Source repository for Team Fortress 2 2010 -temp name, rebuilt on top of the Team Fortress 2 code from Source SDK 2013 Multiplayer.
 
-Contains the game code for Half-Life 2, HL2: DM and TF2.
-
-**Now including Team Fortress 2! ✨**
+Note: This is in very early stages!!! Expect crashes or missing weapon reverts.
 
 ## Build instructions
 
 Clone the repository using the following command:
 
-`git clone https://github.com/ValveSoftware/source-sdk-2013`
+`git clone https://github.com/bvvth556epic/tf2-2010`
 
 ### Windows
 
@@ -53,12 +51,6 @@ You can then, in the root of the cloned directory, you can navigate to `game` an
 ```
 
 *Mods that are distributed on Steam MUST be built against the Steam Runtime, which the above steps will automatically do for you.*
-
-## Distributing your Mod
-
-There is guidance on distributing your mod both on and off Steam available at the following link:
-
-https://partner.steamgames.com/doc/sdk/uploading/distributing_source_engine
 
 ## Additional Resources
 
