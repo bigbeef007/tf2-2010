@@ -505,7 +505,6 @@ enum ETFWeaponType
 	TF_WEAPON_SPELLBOOK_PROJECTILE,
 	TF_WEAPON_SNIPERRIFLE_CLASSIC,
 	TF_WEAPON_PARACHUTE,
-	TF_WEAPON_GRAPPLINGHOOK,
 	TF_WEAPON_PASSTIME_GUN,
 	TF_WEAPON_CHARGED_SMG,
 	TF_WEAPON_BREAKABLE_SIGN,
@@ -566,7 +565,6 @@ enum ProjectileType_t
 	TF_PROJECTILE_FESTIVE_HEALING_BOLT,
 	TF_PROJECTILE_BREADMONSTER_JARATE,
 	TF_PROJECTILE_BREADMONSTER_MADMILK,
-	TF_PROJECTILE_GRAPPLINGHOOK,
 	TF_PROJECTILE_SENTRY_ROCKET,
 	TF_PROJECTILE_BREAD_MONSTER,
 
@@ -599,7 +597,6 @@ enum arrow_models
 	MODEL_SYRINGE,
 	MODEL_FESTIVE_HEALING_BOLT,
 	MODEL_BREAD_MONSTER,
-	MODEL_GRAPPLINGHOOK,
 
 	// Staging
 	MODEL_THROWING_KNIFE,
@@ -778,40 +775,34 @@ enum ETFCond
 	TF_COND_RUNE_REFLECT                     = 95,
 	TF_COND_RUNE_PRECISION                   = 96,
 	TF_COND_RUNE_AGILITY                     = 97,
-	TF_COND_GRAPPLINGHOOK                    = 98,
-	TF_COND_GRAPPLINGHOOK_SAFEFALL           = 99,
-	TF_COND_GRAPPLINGHOOK_LATCHED            = 100,
-	TF_COND_GRAPPLINGHOOK_BLEEDING           = 101,
-	TF_COND_AFTERBURN_IMMUNE                 = 102,
-	TF_COND_RUNE_KNOCKOUT                    = 103,
-	TF_COND_RUNE_IMBALANCE                   = 104,
-	TF_COND_CRITBOOSTED_RUNE_TEMP            = 105,
-	TF_COND_PASSTIME_INTERCEPTION            = 106,
-	TF_COND_SWIMMING_NO_EFFECTS              = 107, // =107_DNOC_FT
-	TF_COND_PURGATORY                        = 108,
-	TF_COND_RUNE_KING                        = 109,
-	TF_COND_RUNE_PLAGUE                      = 110,
-	TF_COND_RUNE_SUPERNOVA                   = 111,
-	TF_COND_PLAGUE                           = 112,
-	TF_COND_KING_BUFFED                      = 113,
-	TF_COND_TEAM_GLOWS                       = 114, // used to show team glows to living players
-	TF_COND_KNOCKED_INTO_AIR                 = 115,
-	TF_COND_COMPETITIVE_WINNER               = 116,
-	TF_COND_COMPETITIVE_LOSER                = 117,
-	TF_COND_HEALING_DEBUFF                   = 118,
-	TF_COND_PASSTIME_PENALTY_DEBUFF          = 119, // when carrying the ball without any teammates nearby
-	TF_COND_GRAPPLED_TO_PLAYER               = 120,
-	TF_COND_GRAPPLED_BY_PLAYER               = 121,
-	TF_COND_PARACHUTE_DEPLOYED               = 122, // activated at least once while player's been airborne, but not does mean it's active now (see TF_COND_PARACHUTE_ACTIVE)
+	TF_COND_AFTERBURN_IMMUNE                 = 98,
+	TF_COND_RUNE_KNOCKOUT                    = 99,
+	TF_COND_RUNE_IMBALANCE                   = 100,
+	TF_COND_CRITBOOSTED_RUNE_TEMP            = 101,
+	TF_COND_PASSTIME_INTERCEPTION            = 102,
+	TF_COND_SWIMMING_NO_EFFECTS              = 103, // =103_DNOC_FT
+	TF_COND_PURGATORY                        = 104,
+	TF_COND_RUNE_KING                        = 105,
+	TF_COND_RUNE_PLAGUE                      = 106,
+	TF_COND_RUNE_SUPERNOVA                   = 107,
+	TF_COND_PLAGUE                           = 108,
+	TF_COND_KING_BUFFED                      = 109,
+	TF_COND_TEAM_GLOWS                       = 110, // used to show team glows to living players
+	TF_COND_KNOCKED_INTO_AIR                 = 111,
+	TF_COND_COMPETITIVE_WINNER               = 112,
+	TF_COND_COMPETITIVE_LOSER                = 113,
+	TF_COND_HEALING_DEBUFF                   = 114,
+	TF_COND_PASSTIME_PENALTY_DEBUFF          = 115, // when carrying the ball without any teammates nearby
+	TF_COND_PARACHUTE_DEPLOYED               = 116, // activated at least once while player's been airborne, but not does mean it's active now (see TF_COND_PARACHUTE_ACTIVE)
 	// Players who lose their footing have lessened friction and don't re-stick to the ground unless they're below a
 	// tf_movement_lost_footing_restick speed
-	TF_COND_LOST_FOOTING                     = 123,
+	TF_COND_LOST_FOOTING                     = 117,
 	// When in the air, slide up/along surfaces with momentum as if caught up in a... blast of air of some sort.
 	// Reduces air control as well.  See tf_movement_aircurrent convars.  Removed upon touching ground.
-	TF_COND_AIR_CURRENT                      = 124,
-	TF_COND_HALLOWEEN_HELL_HEAL              = 125,
-	TF_COND_POWERUPMODE_DOMINANT			 = 126,
-	TF_COND_IMMUNE_TO_PUSHBACK				 = 127,
+	TF_COND_AIR_CURRENT                      = 118,
+	TF_COND_HALLOWEEN_HELL_HEAL              = 119,
+	TF_COND_POWERUPMODE_DOMINANT			 = 120,
+	TF_COND_IMMUNE_TO_PUSHBACK				 = 121,
 		//
 	// ADD NEW ITEMS HERE TO AVOID BREAKING DEMOS
 	//
@@ -2608,7 +2599,6 @@ extern helltower_vo_t g_pszHelltowerAnnouncerLines[];
 
 // flags to ignore certain check in CanAttack function
 #define TF_CAN_ATTACK_FLAG_NONE				0
-#define TF_CAN_ATTACK_FLAG_GRAPPLINGHOOK	0x01
 
 struct PlayerHistoryInfo_t
 {

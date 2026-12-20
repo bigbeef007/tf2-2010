@@ -390,36 +390,30 @@ static const char *g_aConditionNames[] =
 	"TF_COND_RUNE_REFLECT",                     // = 95
 	"TF_COND_RUNE_PRECISION",                   // = 96
 	"TF_COND_RUNE_AGILITY",                     // = 97
-	"TF_COND_GRAPPLINGHOOK",                    // = 98
-	"TF_COND_GRAPPLINGHOOK_SAFEFALL",           // = 99
-	"TF_COND_GRAPPLINGHOOK_LATCHED",            // = 100
-	"TF_COND_GRAPPLINGHOOK_BLEEDING",           // = 101
-	"TF_COND_AFTERBURN_IMMUNE",                 // = 102
-	"TF_COND_RUNE_KNOCKOUT",                    // = 103
-	"TF_COND_RUNE_IMBALANCE",                   // = 104
-	"TF_COND_CRITBOOSTED_RUNE_TEMP",            // = 105
-	"TF_COND_PASSTIME_INTERCEPTION",            // = 106
-	"TF_COND_SWIMMING_NO_EFFECTS",              // = 107 - =107_DNOC_FT
-	"TF_COND_PURGATORY",                        // = 108
-	"TF_COND_RUNE_KING",                        // = 109
-	"TF_COND_RUNE_PLAGUE",                      // = 110
-	"TF_COND_RUNE_SUPERNOVA",                   // = 111
-	"TF_COND_PLAGUE",                           // = 112
-	"TF_COND_KING_BUFFED",                      // = 113
-	"TF_COND_TEAM_GLOWS",                       // = 114 - used to show team glows to living players
-	"TF_COND_KNOCKED_INTO_AIR",                 // = 115
-	"TF_COND_COMPETITIVE_WINNER",               // = 116
-	"TF_COND_COMPETITIVE_LOSER",                // = 117
-	"TF_COND_HEALING_DEBUFF",                   // = 118
-	"TF_COND_PASSTIME_PENALTY_DEBUFF",          // = 119
-	"TF_COND_GRAPPLED_TO_PLAYER",               // = 120
-	"TF_COND_GRAPPLED_BY_PLAYER",               // = 121
-	"TF_COND_PARACHUTE_DEPLOYED",               // = 122
-	"TF_COND_LOST_FOOTING",                     // = 123
-	"TF_COND_AIR_CURRENT",                      // = 124
-	"TF_COND_HALLOWEEN_HELL_HEAL",              // = 125
-	"TF_COND_POWERUPMODE_DOMINANT",             // = 126
-	"TF_COND_IMMUNE_TO_PUSHBACK",				// = 127
+	"TF_COND_AFTERBURN_IMMUNE",                 // = 98
+	"TF_COND_RUNE_KNOCKOUT",                    // = 99
+	"TF_COND_RUNE_IMBALANCE",                   // = 100
+	"TF_COND_CRITBOOSTED_RUNE_TEMP",            // = 101
+	"TF_COND_PASSTIME_INTERCEPTION",            // = 102
+	"TF_COND_SWIMMING_NO_EFFECTS",              // = 103 - =103_DNOC_FT
+	"TF_COND_PURGATORY",                        // = 104
+	"TF_COND_RUNE_KING",                        // = 105
+	"TF_COND_RUNE_PLAGUE",                      // = 106
+	"TF_COND_RUNE_SUPERNOVA",                   // = 107
+	"TF_COND_PLAGUE",                           // = 108
+	"TF_COND_KING_BUFFED",                      // = 109
+	"TF_COND_TEAM_GLOWS",                       // = 110 - used to show team glows to living players
+	"TF_COND_KNOCKED_INTO_AIR",                 // = 111
+	"TF_COND_COMPETITIVE_WINNER",               // = 112
+	"TF_COND_COMPETITIVE_LOSER",                // = 113
+	"TF_COND_HEALING_DEBUFF",                   // = 114
+	"TF_COND_PASSTIME_PENALTY_DEBUFF",          // = 115
+	"TF_COND_PARACHUTE_DEPLOYED",               // = 116
+	"TF_COND_LOST_FOOTING",                     // = 117
+	"TF_COND_AIR_CURRENT",                      // = 118
+	"TF_COND_HALLOWEEN_HELL_HEAL",              // = 119
+	"TF_COND_POWERUPMODE_DOMINANT",             // = 120
+	"TF_COND_IMMUNE_TO_PUSHBACK",				// = 121
 
 	//
 	// ADD NEW ITEMS HERE TO AVOID BREAKING DEMOS
@@ -694,7 +688,6 @@ const char *g_aWeaponNames[] =
 	"TF_WEAPON_SPELLBOOK_PROJECTILE",
 	"TF_WEAPON_SNIPERRIFLE_CLASSIC",
 	"TF_WEAPON_PARACHUTE",
-	"TF_WEAPON_GRAPPLINGHOOK",
 	"TF_WEAPON_PASSTIME_GUN",
 	"TF_WEAPON_CHARGED_SMG",
 	"TF_WEAPON_BREAKABLE_SIGN",
@@ -805,7 +798,6 @@ int g_aWeaponDamageTypes[] =
 	DMG_GENERIC,	// TF_WEAPON_SPELLBOOK_PROJECTILE
 	DMG_BULLET | DMG_USE_HITLOCATIONS,	// TF_WEAPON_SNIPERRIFLE_CLASSIC,
 	DMG_GENERIC, // TF_WEAPON_PARACHUTE,
-	DMG_GENERIC, // TF_WEAPON_GRAPPLINGHOOK,
 	DMG_GENERIC, // TF_WEAPON_PASSTIME_GUN
 	DMG_BULLET | DMG_USEDISTANCEMOD,		// TF_WEAPON_CHARGED_SMG,
 	DMG_CLUB,		// TF_WEAPON_BREAKABLE_SIGN,
@@ -950,10 +942,8 @@ const char *g_szProjectileNames[] =
 	"projectile_festive_healing_bolt",
 	"projectfile_breadmonster_jarate",
 	"projectfile_breadmonster_madmilk",
-	"projectile_grapplinghook",
 	"projectile_sentry_rocket",
 	"projectile_bread_monster",
-//	"tf_projectile_balloffire",
 
 };
 COMPILE_TIME_ASSERT( ARRAYSIZE( g_szProjectileNames ) == TF_NUM_PROJECTILES );
@@ -987,7 +977,6 @@ int g_iProjectileWeapons[] =
 	TF_WEAPON_CROSSBOW,
 	TF_WEAPON_JAR,
 	TF_WEAPON_JAR,
-	TF_PROJECTILE_GRAPPLINGHOOK,
 	TF_WEAPON_SENTRY_ROCKET,
 	TF_WEAPON_THROWABLE,
 
@@ -1126,7 +1115,6 @@ const char *g_pszArrowModels[] =
 	"models/weapons/w_models/w_syringe_proj.mdl",
 	"models/workshop/weapons/c_models/c_crusaders_crossbow/c_crusaders_crossbow_xmas_proj.mdl",
 	"models/weapons/w_models/w_breadmonster/w_breadmonster.mdl",
-	"models/weapons/c_models/c_grapple_proj/c_grapple_proj.mdl",
 	"models/workshop_partner/weapons/c_models/c_sd_cleaver/c_sd_cleaver.mdl"
 };
 COMPILE_TIME_ASSERT( ARRAYSIZE( g_pszArrowModels ) == TF_ARROW_MODEL_COUNT );
