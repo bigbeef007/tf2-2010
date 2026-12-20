@@ -303,10 +303,6 @@ CTFBaseRocket *CTFBaseRocket::Create( CBaseEntity *pLauncher, const char *pszCla
 	{
 		pRocket->SetTruceValidForEnt( pTFOwner->IsTruceValidForEnt() );
 
-		if ( pTFOwner->m_Shared.GetCarryingRuneType() == RUNE_PRECISION )
-		{
-			flLaunchSpeed = 3000.f;
-		}
 	}
 
 	Vector vecVelocity = vecForward * flLaunchSpeed;
