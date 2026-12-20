@@ -641,7 +641,7 @@ bool CRopeManager::IsHolidayLightMode( void )
 		return false;
 	}
 
-#ifdef TF_CLIENT_DLL
+/*#ifdef TF_CLIENT_DLL
 	if ( TFGameRules() )
 	{
 		// We don't want to draw the lights for the grapple.
@@ -651,7 +651,7 @@ bool CRopeManager::IsHolidayLightMode( void )
 			return false;
 		}
 	}
-#endif
+#endif*/
 
 	bool bDrawHolidayLights = false;
 
