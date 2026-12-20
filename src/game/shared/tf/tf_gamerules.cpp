@@ -6045,6 +6045,7 @@ bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity 
 
 			if ( pVictim->m_Shared.InCond( TF_COND_URINE ) ||
 				 pVictim->m_Shared.InCond( TF_COND_MAD_MILK ) ||
+				 pVictim->m_Shared.InCond( TF_COND_GAS ) ||
 			   ( pVictim->GetWaterLevel() > WL_NotInWater ) ||
 			   ( ( flWaterExitTime > 0 ) && ( gpGlobals->curtime - flWaterExitTime < 5.0f ) ) ) // or they exited the water in the last few seconds
 			{
@@ -21577,6 +21578,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 							iWeaponID == TF_WEAPON_PDA_ENGINEER_BUILD ||
 							iWeaponID == TF_WEAPON_INVIS ||
 							iWeaponID == TF_WEAPON_SPELLBOOK ||
+							iWeaponID == TF_WEAPON_JAR_GAS ||
 							iWeaponID == TF_WEAPON_LUNCHBOX ||
 							bRocketPack;
 
@@ -21864,6 +21866,10 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 			{
 				return ( iWeaponID != TF_WEAPON_FLAME_BALL );
 			}
+		}
+	case 875:	// explode_on_ignite
+		{
+			return ( iWeaponID == TF_WEAPON_JAR_GAS );
 		}
 	}
 
