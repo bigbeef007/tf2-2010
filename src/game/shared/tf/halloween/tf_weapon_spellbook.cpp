@@ -172,7 +172,7 @@ static const spell_data_t g_KartSpellList[] =
 {
 	// Kart Spells
 	spell_data_t( "#TF_Spell_Fireball",			1,		SPELL_ROCKET,	"tf_projectile_spellkartorb",			NULL, "Halloween.spell_fireball_cast", 1.f,		MP_CONCEPT_PLAYER_CAST_MERASMUS_ZAP,		MP_CONCEPT_PLAYER_SPELL_MERASMUS_ZAP, "../hud/Punchglove_icon" ),
-	spell_data_t( "#TF_Spell_BlastJump",		1,		SPELL_SELF,		NULL,	CTFSpellBook::CastKartRocketJump,			"Halloween.spell_blastjump", 1.f,	MP_CONCEPT_PLAYER_CAST_BLAST_JUMP,			MP_CONCEPT_PLAYER_SPELL_BLAST_JUMP,		"../hud/Parachute_icon"),
+	spell_data_t( "#TF_Spell_BlastJump",		1,		SPELL_SELF,		NULL,	CTFSpellBook::CastKartRocketJump,			"Halloween.spell_blastjump", 1.f,	MP_CONCEPT_PLAYER_CAST_BLAST_JUMP,			MP_CONCEPT_PLAYER_SPELL_BLAST_JUMP,		"../hud/Punchglove_icon"),
 	spell_data_t( "#TF_Spell_OverHeal",			1,		SPELL_SELF,		NULL,	CTFSpellBook::CastKartUber,				"Halloween.spell_overheal", 1.f,		MP_CONCEPT_PLAYER_CAST_SELF_HEAL,			MP_CONCEPT_PLAYER_SPELL_SELF_HEAL,		"spellbook_overheal" ),
 	spell_data_t( "#TF_Spell_BombHead",			1,		SPELL_SELF,		NULL,	CTFSpellBook::CastKartBombHead,				"Halloween.spell_overheal", 1.f,	MP_CONCEPT_PLAYER_CAST_FIREBALL,		MP_CONCEPT_PLAYER_SPELL_FIREBALL,		"../hud/bombhead_icon" ),
 };
@@ -1484,7 +1484,6 @@ bool CTFSpellBook::CastKartRocketJump( CTFPlayer *pPlayer )
 	// Give a little health to compensate for fall damage
 	//pPlayer->TakeHealth( 25, DMG_GENERIC );
 	pPlayer->RemoveFlag( FL_ONGROUND );
-	pPlayer->m_Shared.AddCond( TF_COND_PARACHUTE_ACTIVE );
 
 	// Collect players and cause knockback to enemies
 	// Treat this trace exactly like radius damage

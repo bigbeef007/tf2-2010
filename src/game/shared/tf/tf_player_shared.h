@@ -619,9 +619,6 @@ public:
 	void SetShieldEquipped( bool bVal ) { m_bShieldEquipped = bVal; }
 	bool IsShieldEquipped() const		{ return m_bShieldEquipped; }
 
-	void SetParachuteEquipped( bool bVal ) { m_bParachuteEquipped = bVal; }
-	bool IsParachuteEquipped() const	{ return m_bParachuteEquipped; }
-
 	void SetNextMeleeCrit( int iVal )	{ m_iNextMeleeCrit = iVal; }
 	int	GetNextMeleeCrit( void ) const	{ return m_iNextMeleeCrit; }
 
@@ -865,8 +862,6 @@ private:
 	
 
 	// Starting a new trend, putting Add and Remove next to each other
-	void OnAddCondParachute( void );
-	void OnRemoveCondParachute( void );
 
 	void OnAddHalloweenHellHeal( void );
 	void OnRemoveHalloweenHellHeal( void );
@@ -1108,8 +1103,6 @@ private:
 
 	CNetworkVar( bool, m_bShieldEquipped );
 
-	CNetworkVar( bool, m_bParachuteEquipped );
-
 	CNetworkVar( int, m_iDecapitations );
 	int m_iOldDecapitations;
 
@@ -1137,8 +1130,6 @@ private:
 	const WheelEffect_t *m_pWheelEffect;
 	QAngle m_angVehicleMoveAngles;
 	float m_angVehicleMovePitchLast;
-
-	CHandle<CBaseAnimating>		m_hKartParachuteEntity;
 
 #endif
 public:

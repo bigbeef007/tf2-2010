@@ -372,7 +372,6 @@ static const char *g_aConditionNames[] =
 	"TF_COND_HALLOWEEN_GHOST_MODE",             // = 77
 	"TF_COND_MINICRITBOOSTED_ON_KILL",          // = 78
 	"TF_COND_OBSCURED_SMOKE",                   // = 79
-	"TF_COND_PARACHUTE_ACTIVE",                 // = 80
 	"TF_COND_BLASTJUMPING",                     // = 81
 	"TF_COND_HALLOWEEN_KART",                   // = 82
 	"TF_COND_HALLOWEEN_KART_DASH",              // = 83
@@ -408,7 +407,6 @@ static const char *g_aConditionNames[] =
 	"TF_COND_COMPETITIVE_LOSER",                // = 113
 	"TF_COND_HEALING_DEBUFF",                   // = 114
 	"TF_COND_PASSTIME_PENALTY_DEBUFF",          // = 115
-	"TF_COND_PARACHUTE_DEPLOYED",               // = 116
 	"TF_COND_LOST_FOOTING",                     // = 117
 	"TF_COND_AIR_CURRENT",                      // = 118
 	"TF_COND_HALLOWEEN_HELL_HEAL",              // = 119
@@ -687,7 +685,6 @@ const char *g_aWeaponNames[] =
 	"TF_WEAPON_SPELLBOOK",
 	"TF_WEAPON_SPELLBOOK_PROJECTILE",
 	"TF_WEAPON_SNIPERRIFLE_CLASSIC",
-	"TF_WEAPON_PARACHUTE",
 	"TF_WEAPON_PASSTIME_GUN",
 	"TF_WEAPON_CHARGED_SMG",
 	"TF_WEAPON_BREAKABLE_SIGN",
@@ -797,7 +794,6 @@ int g_aWeaponDamageTypes[] =
 	DMG_GENERIC,	// TF_WEAPON_SPELLBOOK
 	DMG_GENERIC,	// TF_WEAPON_SPELLBOOK_PROJECTILE
 	DMG_BULLET | DMG_USE_HITLOCATIONS,	// TF_WEAPON_SNIPERRIFLE_CLASSIC,
-	DMG_GENERIC, // TF_WEAPON_PARACHUTE,
 	DMG_GENERIC, // TF_WEAPON_PASSTIME_GUN
 	DMG_BULLET | DMG_USEDISTANCEMOD,		// TF_WEAPON_CHARGED_SMG,
 	DMG_CLUB,		// TF_WEAPON_BREAKABLE_SIGN,
@@ -1683,21 +1679,6 @@ wpntranslation_class_weapons_t pszWpnEntTranslationList[] =
 			"tf_weapon_throwable_secondary",			// TF_CLASS_PYRO,
 			"tf_weapon_throwable_secondary",			// TF_CLASS_SPY,
 			"tf_weapon_throwable_secondary",			// TF_CLASS_ENGINEER,		
-		}
-	},
-	{
-		"tf_weapon_parachute",
-		{
-			"",											// TF_CLASS_UNDEFINED = 0,
-			"",			// TF_CLASS_SCOUT,
-			"",			// TF_CLASS_SNIPER,
-			"tf_weapon_parachute_secondary",			// TF_CLASS_SOLDIER,
-			"tf_weapon_parachute_primary",				// TF_CLASS_DEMOMAN,
-			"",			// TF_CLASS_MEDIC,
-			"",			// TF_CLASS_HEAVYWEAPONS
-			"",			// TF_CLASS_PYRO,
-			""			// TF_CLASS_SPY,
-			"",			// TF_CLASS_ENGINEER,		
 		}
 	},
 	{
