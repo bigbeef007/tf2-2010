@@ -590,7 +590,6 @@ BEGIN_ENT_SCRIPTDESC( CTFPlayer, CBaseMultiplayerPlayer , "Team Fortress 2 Playe
 	DEFINE_SCRIPTFUNC( GetCurrentTauntMoveSpeed, "" )
 	DEFINE_SCRIPTFUNC( SetCurrentTauntMoveSpeed, "" )
 	DEFINE_SCRIPTFUNC( IsUsingActionSlot, "" )
-	DEFINE_SCRIPTFUNC( IsInspecting, "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptGetGrapplingHookTarget, "GetGrapplingHookTarget", "What entity is the player grappling?" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptSetGrapplingHookTarget, "SetGrapplingHookTarget", "Set the player's target grapple entity" )
 	DEFINE_SCRIPTFUNC( AddCustomAttribute, "Add a custom attribute to the player" )
@@ -834,7 +833,6 @@ IMPLEMENT_SERVERCLASS_ST( CTFPlayer, DT_TFPlayer )
 	SendPropEHandle( SENDINFO( m_hGrapplingHookTarget ) ),
 	SendPropEHandle( SENDINFO( m_hSecondaryLastWeapon ) ),
 	SendPropBool( SENDINFO( m_bUsingActionSlot ) ),
-	SendPropFloat( SENDINFO( m_flInspectTime ) ),
 	SendPropFloat( SENDINFO( m_flHelpmeButtonPressTime ) ),
 	SendPropInt( SENDINFO( m_iCampaignMedals ) ),
 	SendPropInt( SENDINFO( m_iPlayerSkinOverride ) ),
@@ -3676,8 +3674,6 @@ void CTFPlayer::Spawn()
 	m_nHookAttachedPlayers = 0;
 	m_bUsingActionSlot = false;
 
-	m_flInspectTime = 0.f;
-
 	m_flHelpmeButtonPressTime = 0.f;
 
 	m_flSendPickupWeaponMessageTime = -1.f;
@@ -4896,22 +4892,6 @@ void CTFPlayer::UseActionSlotItemReleased( void )
 			return;
 		}
 	}
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Handles pressing the inspect key.
-//-----------------------------------------------------------------------------
-void CTFPlayer::InspectButtonPressed()
-{
-	m_flInspectTime = gpGlobals->curtime;
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: Handles releasing the inspect key.
-//-----------------------------------------------------------------------------
-void CTFPlayer::InspectButtonReleased()
-{
-	m_flInspectTime = 0.f;
 }
 
 //-----------------------------------------------------------------------------
