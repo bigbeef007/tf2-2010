@@ -2927,11 +2927,6 @@
 					"attribute_class"		"allowed_in_medieval_mode"
 					"value"		"1"
 				}
-				"extinguish reduces cooldown"
-				{
-					"attribute_class"		"extinguish_reduces_cooldown"
-					"value"		"0.8"
-				}
 			}
 			"visuals"
 			{
@@ -3614,30 +3609,10 @@
 					"attribute_class"	"provide_on_active"
 					"value" "1"
 				}
-				"reload time increased hidden"
-				{
-					"attribute_class"	"mult_reload_time_hidden"
-					"value"	"1.5"
-				}
 				"disable fancy class select anim"
 				{
 					"attribute_class"	"disable_fancy_class_select_anim"
 					"value"	"1"
-				}
-				"damage force increase text"
-				{
-					"attribute_class"	"damage_force_reduction"
-					"value" "1"
-				}
-				"damage force increase hidden"
-				{
-					"attribute_class"	"damage_force_reduction"
-					"value" "1.2"
-				}
-				"airblast vulnerability multiplier hidden"
-				{
-					"attribute_class"	"airblast_vulnerability_multiplier"
-					"value" "1.2"
 				}
 			}
 			"visuals"
@@ -22600,12 +22575,11 @@
 			}
 			"attributes"
 			{
-				"SET BONUS: calling card on kill"
+				"SET BONUS: max health additive bonus"
 				{
-					"attribute_class"	"calling_card_on_kill"
-					"value"	"1" 
+					"attribute_class"		"add_maxhealth"
+					"value"		"25"
 				}
-			}
 			"store_bundle"	"Polycount Scout Bundle"
 		}
 		"medieval_medic"
