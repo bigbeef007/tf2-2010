@@ -29,6 +29,8 @@ enum EBuffItemTypes
 	EBuffBanner = 1,
 	EBattalion,
 	EConcheror,
+
+	NUM_BUFF_ITEM_TYPES = EConcheror
 };
 
 class CTFBuffItem : public CTFWeaponBaseMelee

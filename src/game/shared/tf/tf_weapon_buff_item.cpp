@@ -41,7 +41,7 @@ const char* BannerModels[] =
 {
 	"models/weapons/c_models/c_buffbanner/c_buffbanner.mdl",
 	"models/workshop/weapons/c_models/c_battalion_buffbanner/c_battalion_buffbanner.mdl",
-	"models/workshop_partner/weapons/c_models/c_shogun_warbanner/c_shogun_warbanner.mdl",
+	"models/workshop_partner/weapons/c_models/c_shogun_warbanner/c_shogun_warbanner.mdl"
 };
 
 COMPILE_TIME_ASSERT( ARRAYSIZE( BannerModels ) == NUM_BUFF_ITEM_TYPES );
