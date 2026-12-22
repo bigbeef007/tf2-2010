@@ -1,6 +1,6 @@
 "GameInfo"
 {
-	game					"Team Fortress 2010 Temp"
+	game					"Team Fortress 2: Pre-conomy"
 	type 					multiplayer_only
 	nomodels				1
 	nohimodel 				1
