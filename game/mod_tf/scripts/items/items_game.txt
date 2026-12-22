@@ -7322,8 +7322,8 @@
 			}
 			"item_name"		"#TF_Unique_Lunchbox_Chocolate"
 			"item_description"		"#TF_Lunchbox_Chocolate_desc"
-			"image_inventory"		"backpack/workshop/weapons/c_models/c_chocolate/c_chocolate"
-			"model_player"		"models/workshop/weapons/c_models/c_chocolate/c_chocolate.mdl"
+			"image_inventory"		"backpack/weapons/c_models/c_chocolate/c_chocolate"
+			"model_player"		"models/weapons/c_models/c_chocolate/c_chocolate.mdl"
 			"propername"		"1"
 			"inspect_panel_dist"		"31"
 			"used_by_classes"
@@ -7334,7 +7334,7 @@
 			{
 				"min_viewmodel_offset"		"10 0 -11"
 				"item_meter_charge_type"		"1"
-				"item_meter_charge_rate"		"10"
+				"item_meter_charge_rate"		"30"
 				"meter_label"		"#TF_Sandwich"
 			}
 			"attributes"
