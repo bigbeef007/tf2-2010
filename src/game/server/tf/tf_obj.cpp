@@ -1392,7 +1392,7 @@ bool CBaseObject::StartBuilding( CBaseEntity *pBuilder )
 		int iHealth = GetMaxHealthForCurrentLevel();
 		if ( !IsDisposableBuilding() )
 		{
-			iHealth /= 2.0f;
+			iHealth;
 		}
 		SetHealth( iHealth );
 	}
@@ -2148,6 +2148,9 @@ float CBaseObject::GetConstructionMultiplier( void )
 	if ( IsUsingReverseBuild() )
 		return -1.0f;
 
+	if ( IsMiniBuilding() )
+		return 4.0f; // No construction boosting for minis only
+
 	float flMultiplier = 1.0;
 
 	// expire all the old 
@@ -2229,7 +2232,7 @@ void CBaseObject::CreateObjectGibs( void )
 	if ( IsMiniBuilding() )
 	{
 		// STAGING_ENGY
-		nMetalPerGib = 0;
+		nMetalPerGib = 7;
 		nLeftOver = 0;
 	}
 
@@ -2822,7 +2825,7 @@ bool CBaseObject::CheckUpgradeOnHit( CTFPlayer *pPlayer )
 	if ( CanBeUpgraded( pPlayer ) )
 	{
 		int iPlayerMetal = pPlayer->GetAmmoCount( TF_AMMO_METAL );
-		int nMaxToAdd = GetUpgradeAmountPerHit();
+		int nMaxToAdd = tf_obj_upgrade_per_hit.GetInt();
 		CALL_ATTRIB_HOOK_INT_ON_OTHER( pPlayer, nMaxToAdd, upgrade_rate_mod );
 		int iAmountToAdd = Min( nMaxToAdd, iPlayerMetal );
 
@@ -2910,6 +2913,9 @@ bool CBaseObject::CanBeUpgraded( CTFPlayer *pPlayer )
 int CBaseObject::Command_Repair( CTFPlayer *pActivator, float flAmount, float flRepairMod, float flRepairToMetalRatio /*= 3.f*/, bool bSendEvent /*= false*/ )
 {
 	if ( !CanBeRepaired() )
+		return false;
+
+	if ( IsMiniBuilding() )
 		return false;
 	
 	float flRepairAmountMax = flAmount * flRepairMod;
@@ -3720,21 +3726,6 @@ float CBaseObject::GetReversesBuildingConstructionSpeed( void )
 		return 0.0f;
 
 	return pSapper->GetReversesBuildingConstructionSpeed();
-}
-
-//-----------------------------------------------------------------------------
-// 
-//-----------------------------------------------------------------------------
-int	CBaseObject::GetUpgradeAmountPerHit( void )
-{
-	int nAmount = tf_obj_upgrade_per_hit.GetInt();
-
-	if ( TFGameRules()->InSetup() )
-	{
-		nAmount *= 2;
-	}
-
-	return nAmount;
 }
 
 //-----------------------------------------------------------------------------
