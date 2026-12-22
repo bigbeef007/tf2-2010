@@ -100,9 +100,7 @@
 #include "tf_logic_robot_destruction.h"
 #include "econ_notifications.h"
 #include "tf_weapon_buff_item.h"
-#include "tf_dropped_weapon.h"
 #include "tf_hud_notification_panel.h"
-#include "tf_dropped_weapon.h"
 #include "tf_hud_passtime_reticle.h"
 #include "passtime_convars.h"
 #include "c_tf_passtime_logic.h"
@@ -2571,12 +2569,6 @@ CEconItemView *GetEconItemViewFromProxyEntity( void *pEntity )
 		{
 			return pViewModel->GetWeapon()->GetAttributeContainer()->GetItem();
 		}
-
-		CTFDroppedWeapon *pDroppedWeapon = dynamic_cast<CTFDroppedWeapon*>( pBaseEntity );
-		if ( pDroppedWeapon && pDroppedWeapon->GetItem() && pDroppedWeapon->GetItem()->GetItemDefIndex() != INVALID_ITEM_DEF_INDEX )
-		{
-			return pDroppedWeapon->GetItem();
-		}
 	}
 	// No direct entity, might be a EconItem (PlayerModelPanels)
 	else
@@ -3215,23 +3207,6 @@ bool CStatTrakDigitProxy::HelperOnBindGetStatTrakScore( void *pC_BaseEntity, int
 				{
 					*piScore = unScore;
 					bReturnValue = true;
-				}
-			}
-			else
-			{
-				// Are we dealing with a dropped weapon?
-				C_BaseEntity* pParent = pEntity->GetMoveParent();
-				CTFDroppedWeapon* pDroppedWeapon = dynamic_cast<CTFDroppedWeapon*>( pParent );
-
-				if ( pDroppedWeapon )
-				{
-					// We're able to extract item attributes from dropped weapons, including strange count
-					CEconItemView* pItem = pDroppedWeapon->GetItem();
-					if ( pItem && pItem->FindAttribute( GetKillEaterAttr_Score( 0 ), &unScore ) )
-					{
-						*piScore = unScore;
-						bReturnValue = true;
-					}
 				}
 			}
 		}
