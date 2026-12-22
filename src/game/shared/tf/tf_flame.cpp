@@ -972,7 +972,7 @@ void CTFFlameManager::OnFiringStateChange()
 			pFlameThrower = dynamic_cast< CTFFlameThrower* >( m_hWeapon.Get() );
 		}
 
-		const char *pszParticleName = pFlameThrower ? pFlameThrower->GetParticleEffectName() : "new_flame";
+		const char *pszParticleName = pFlameThrower ? pFlameThrower->GetParticleEffectName() : "flamethrower";
 		m_hParticleEffect = ParticleProp()->Create( pszParticleName, PATTACH_CUSTOMORIGIN, 0 );
 		if ( !m_hParticleEffect )
 		{

@@ -297,7 +297,7 @@ const char *CTFFlameThrower::GetNewFlameEffectInternal( int nTeam, bool bCrit )
 			const CEconItemAttributeDefinition *pAttrDef = ( nTeam == TF_TEAM_BLUE ) ? ( bCrit ? pAttrDef_FireParticleBlueCrit : pAttrDef_FireParticleBlue ) : ( bCrit ? pAttrDef_FireParticleRedCrit : pAttrDef_FireParticleRed );
 			if ( !pItem->FindAttribute( pAttrDef, &attrModule ) || !attrModule.has_value() )
 			{
-				V_strncpy( pszParticleEffect, bCrit ? ( ( nTeam == TF_TEAM_BLUE ) ? "new_flame_crit_blue" : "new_flame_crit_red" ) : "new_flame", MAX_PARTICLE_EFFECT_NAME_LENGTH );
+				V_strncpy( pszParticleEffect, bCrit ? ( ( nTeam == TF_TEAM_BLUE ) ? "flamethrower_crit_blue" : "flamethrower_crit_red" ) : "flamethrower", MAX_PARTICLE_EFFECT_NAME_LENGTH );
 			}
 			else
 			{
@@ -821,7 +821,7 @@ void CTFFlameThrower::PrimaryAttack()
 
 	float flFiringInterval = m_pWeaponInfo->GetWeaponData( m_iWeaponMode ).m_flTimeFireDelay;
 	{
-		flFiringInterval = tf_flamethrower_new_flame_fire_delay;
+		flFiringInterval = 0.04f;
 	}
 
 	// Don't attack if we're underwater
@@ -860,42 +860,21 @@ void CTFFlameThrower::PrimaryAttack()
 		int iDamagePerSec = m_pWeaponInfo->GetWeaponData( m_iWeaponMode ).m_nDamage;
 		float flDamage = (float)iDamagePerSec * flFiringInterval;
 		{
-			flDamage = tf_flamethrower_damage_per_tick;
+			flDamage = 6.8f;
 		}
-#ifdef WATERFALL_FLAMETHROWER_TEST
-		int iWaterfallMode = 0;
-		CALL_ATTRIB_HOOK_INT( iWaterfallMode, flame_waterfall );
-		if ( iWaterfallMode )
-		{
-			flDamage = tf_flamethrower_waterfall_damage_per_tick.GetFloat();
-		}
-#endif
+
 		CALL_ATTRIB_HOOK_FLOAT( flDamage, mult_dmg );
 
 		int iCritFromBehind = 0;
 		CALL_ATTRIB_HOOK_INT( iCritFromBehind, set_flamethrower_back_crit );
 
-		{
-			if ( !m_hFlameManager )
-			{
-				m_hFlameManager = CTFFlameManager::Create( this );
-				// This is a hack(?).  Right now, the flame manager goes outside of the shooter's
-				// own PVS when they get very close to a wall (or just looks down), so we end
-				// up creating flame managers repeatedly for the same burst of flames.  This
-				// call ensures that the new manager will create particle effects.
-				//
-				// The *real* fix is to figure out how to get the flame manager to not go out
-				// of the shooter's PVS ever.
-				m_hFlameManager->StartFiring();
-			}
-
-			if ( m_hFlameManager )
-			{
-				// update damage state
-				m_hFlameManager->UpdateDamage( iDmgType, flDamage, tf_flamethrower_burn_frequency, iCritFromBehind == 1 );
-				m_hFlameManager->AddPoint( TIME_TO_TICKS( gpGlobals->curtime ) );
-			}
-		}
+		CTFFlameEntity::Create( GetFlameOriginPos(),
+						pOwner->EyeAngles(),
+						this,
+						tf_flamethrower_velocity.GetFloat(),
+						iDmgType,
+						flDamage,
+						iCritFromBehind == 1 );
 
 		// Pyros can become invis in some game modes.  Hitting fire normally handles this,
 		// but in the case of flamethrowers it's likely that stealth will be applied while
@@ -2550,7 +2529,7 @@ const char* CTFFlameThrower::FlameEffectName( bool bIsFirstPersonView )
 	// Halloween Spell
 	if ( m_bHasHalloweenSpell )
 	{
-		return "flamethrower_halloween_new_flame";
+		return "flamethrower_halloween";
 	}
 
 	switch ( GetFlameThrowerMode() )
@@ -2577,7 +2556,7 @@ const char* CTFFlameThrower::FlameCritEffectName( bool bIsFirstPersonView )
 	// Halloween Spell
 	if ( m_bHasHalloweenSpell )
 	{
-		return ( pOwner->GetTeamNumber() == TF_TEAM_BLUE ? "flamethrower_halloween_crit_blue_new_flame" : "flamethrower_halloween_crit_red_new_flame" );
+		return ( pOwner->GetTeamNumber() == TF_TEAM_BLUE ? "flamethrower_halloween_crit_blue" : "flamethrower_halloween_crit_red" );
 	}
 
 	switch ( GetFlameThrowerMode() )
