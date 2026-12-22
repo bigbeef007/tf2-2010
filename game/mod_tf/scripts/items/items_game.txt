@@ -3872,28 +3872,18 @@
 			{
 				"slow enemy on hit"
 				{
-					"attribute_class"		"mult_onhit_enemyspeed"
-					"value"		"1.0"
+					"attribute_class"	"mult_onhit_enemyspeed"
+					"value"	"1.0"
 				}
 				"damage penalty"
 				{
-					"attribute_class"		"mult_dmg"
-					"value"		"0.75"
-				}
-				"minigun spinup time increased"
-				{
-					"attribute_class"		"mult_minigun_spinup_time"
-					"value"		"1.3"
+					"attribute_class"	"mult_dmg"
+					"value"	"0.75"
 				}
 				"lunchbox adds minicrits"
 				{
-					"attribute_class"		"set_weapon_mode"
-					"value"		"1"
-				}
-				"spunup_damage_resistance"
-				{
-					"attribute_class"		"spunup_damage_resistance"
-					"value"		"0.80"
+					"attribute_class"	"set_weapon_mode"
+					"value"	"1"
 				}
 			}
 			"visuals"
