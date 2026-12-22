@@ -283,7 +283,6 @@ enum ETFGameType
 	TF_GAMETYPE_ARENA,
 	TF_GAMETYPE_MVM,
 	TF_GAMETYPE_RD,
-	TF_GAMETYPE_PASSTIME,
 	TF_GAMETYPE_PD,
 
 	//
@@ -504,7 +503,6 @@ enum ETFWeaponType
 	TF_WEAPON_SPELLBOOK,
 	TF_WEAPON_SPELLBOOK_PROJECTILE,
 	TF_WEAPON_SNIPERRIFLE_CLASSIC,
-	TF_WEAPON_PASSTIME_GUN,
 	TF_WEAPON_CHARGED_SMG,
 	TF_WEAPON_BREAKABLE_SIGN,
 
@@ -777,29 +775,27 @@ enum ETFCond
 	TF_COND_RUNE_KNOCKOUT                    = 98,
 	TF_COND_RUNE_IMBALANCE                   = 99,
 	TF_COND_CRITBOOSTED_RUNE_TEMP            = 100,
-	TF_COND_PASSTIME_INTERCEPTION            = 101,
-	TF_COND_SWIMMING_NO_EFFECTS              = 102, // =102_DNOC_FT
-	TF_COND_PURGATORY                        = 103,
-	TF_COND_RUNE_KING                        = 104,
-	TF_COND_RUNE_PLAGUE                      = 105,
-	TF_COND_RUNE_SUPERNOVA                   = 106,
-	TF_COND_PLAGUE                           = 107,
-	TF_COND_KING_BUFFED                      = 108,
-	TF_COND_TEAM_GLOWS                       = 109, // used to show team glows to living players
-	TF_COND_KNOCKED_INTO_AIR                 = 110,
-	TF_COND_COMPETITIVE_WINNER               = 111,
-	TF_COND_COMPETITIVE_LOSER                = 112,
-	TF_COND_HEALING_DEBUFF                   = 113,
-	TF_COND_PASSTIME_PENALTY_DEBUFF          = 114, // when carrying the ball without any teammates nearby
+	TF_COND_SWIMMING_NO_EFFECTS              = 101, // =101_DNOC_FT
+	TF_COND_PURGATORY                        = 102,
+	TF_COND_RUNE_KING                        = 103,
+	TF_COND_RUNE_PLAGUE                      = 104,
+	TF_COND_RUNE_SUPERNOVA                   = 105,
+	TF_COND_PLAGUE                           = 106,
+	TF_COND_KING_BUFFED                      = 107,
+	TF_COND_TEAM_GLOWS                       = 108, // used to show team glows to living players
+	TF_COND_KNOCKED_INTO_AIR                 = 109,
+	TF_COND_COMPETITIVE_WINNER               = 110,
+	TF_COND_COMPETITIVE_LOSER                = 111,
+	TF_COND_HEALING_DEBUFF                   = 112,
 	// Players who lose their footing have lessened friction and don't re-stick to the ground unless they're below a
 	// tf_movement_lost_footing_restick speed
-	TF_COND_LOST_FOOTING                     = 115,
+	TF_COND_LOST_FOOTING                     = 113,
 	// When in the air, slide up/along surfaces with momentum as if caught up in a... blast of air of some sort.
 	// Reduces air control as well.  See tf_movement_aircurrent convars.  Removed upon touching ground.
-	TF_COND_AIR_CURRENT                      = 116,
-	TF_COND_HALLOWEEN_HELL_HEAL              = 117,
-	TF_COND_POWERUPMODE_DOMINANT			 = 118,
-	TF_COND_IMMUNE_TO_PUSHBACK				 = 119,
+	TF_COND_AIR_CURRENT                      = 114,
+	TF_COND_HALLOWEEN_HELL_HEAL              = 115,
+	TF_COND_POWERUPMODE_DOMINANT			 = 116,
+	TF_COND_IMMUNE_TO_PUSHBACK				 = 117,
 		//
 	// ADD NEW ITEMS HERE TO AVOID BREAKING DEMOS
 	//
@@ -1726,16 +1722,6 @@ enum HudNotification_t
 
 	HUD_NOTIFY_HOW_TO_CONTROL_GHOST,
 	HUD_NOTIFY_HOW_TO_CONTROL_KART,
-
-	HUD_NOTIFY_PASSTIME_HOWTO,
-	HUD_NOTIFY_PASSTIME_NO_TELE,
-	HUD_NOTIFY_PASSTIME_NO_CARRY,
-	HUD_NOTIFY_PASSTIME_NO_INVULN,
-	HUD_NOTIFY_PASSTIME_NO_DISGUISE, 
-	HUD_NOTIFY_PASSTIME_NO_CLOAK, 
-	HUD_NOTIFY_PASSTIME_NO_OOB, // out of bounds
-	HUD_NOTIFY_PASSTIME_NO_HOLSTER,
-	HUD_NOTIFY_PASSTIME_NO_TAUNT,
 
 	HUD_NOTIFY_COMPETITIVE_GC_DOWN,
 

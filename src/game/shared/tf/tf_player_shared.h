@@ -209,13 +209,6 @@ enum TFStunAnimState_t
 	STUN_ANIM_END
 };
 
-enum TFPassTimeThrowAnimState_t
-{
-	PASSTIME_THROW_ANIM_NONE = 0,
-	PASSTIME_THROW_ANIM_LOOP,
-	PASSTIME_THROW_ANIM_END
-};
-
 enum TFCYOAPDAAnimState_t
 {
 	CYOA_PDA_ANIM_NONE = 0,
@@ -784,7 +777,6 @@ private:
 	void OnAddMeleeOnly( void );
 	void OnAddSwimmingCurse( void );
 	void OnAddHalloweenKartCage( void );
-	void OnAddPasstimeInterception( void );
 	void OnAddInPurgatory( void );
 	void OnAddCompetitiveWinner( void );
 	void OnAddCompetitiveLoser( void );
@@ -854,7 +846,6 @@ private:
 	void OnRemoveMeleeOnly( void );
 	void OnRemoveSwimmingCurse( void );
 	void OnRemoveHalloweenKartCage( void );
-	void OnRemovePasstimeInterception( void );
 	void OnRemoveInPurgatory( void );
 	void OnRemoveCompetitiveWinner( void );
 	void OnRemoveCompetitiveLoser( void );
@@ -1201,30 +1192,10 @@ public:
 
 	CNetworkVar( bool, m_bArenaFirstBloodBoost );
 
-// passtime
-public:
-	void SetHasPasstimeBall( bool has ) { m_bHasPasstimeBall = has; }
-	bool HasPasstimeBall() const { return m_bHasPasstimeBall; }
-	
-	bool IsTargetedForPasstimePass() const { return m_bIsTargetedForPasstimePass; }
-	void SetPasstimePassTarget( CTFPlayer *ent );
-	CTFPlayer *GetPasstimePassTarget() const;
-	
-	void SetAskForBallTime( float time ) { m_askForBallTime = time; }
-	float AskForBallTime() const { return m_askForBallTime; }
-
-	float m_flPasstimeThrowAnimStateTime;
-	TFPassTimeThrowAnimState_t	m_iPasstimeThrowAnimState;
-
+	// hoovy: until we remove cyoa animations this might need to stay, unless it causes errors, then we gotta get it out now.
 	float m_flCYOAPDAAnimStateTime;
-	TFCYOAPDAAnimState_t m_iCYOAPDAAnimState;
-
+	TFCYOAPDAAnimState_t m_iCYOAPDAAnimState; 
 private:
-	CNetworkVar( bool, m_bHasPasstimeBall );
-	CNetworkVar( bool, m_bIsTargetedForPasstimePass );
-	CNetworkHandle( CTFPlayer, m_hPasstimePassTarget );
-	CNetworkVar( float, m_askForBallTime );
-
 	CNetworkVar( float, m_flHolsterAnimTime );
 	CNetworkHandle( CBaseCombatWeapon, m_hSwitchTo );
 };

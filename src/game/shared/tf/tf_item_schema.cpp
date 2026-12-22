@@ -1608,7 +1608,6 @@ const char *g_szWeaponTypeSubstrings[] =
 	"PRIMARY2",
 	"ITEM3",
 	"ITEM4",
-	"PASSTIME_BALL"
 };
 COMPILE_TIME_ASSERT( ARRAYSIZE( g_szWeaponTypeSubstrings ) == TF_WPN_TYPE_COUNT );
 
@@ -1760,7 +1759,6 @@ const char *s_pszGameModes[] =
 	"robot_destruction",		// kGameCategory_RobotDestruction
 	"powerup",					// kGameCategory_Powerup
 	"featured",					// kGameCategory_Featured
-	"passtime",					// kGameCategory_Passtime
 	"community_update",			// kGameCategory_Community_Update
 	"misc",						// kGameCategory_Misc
 	"competitive_6v6",			// kGameCategory_Competitive_6v6

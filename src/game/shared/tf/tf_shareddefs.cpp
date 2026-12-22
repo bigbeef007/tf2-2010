@@ -393,25 +393,23 @@ static const char *g_aConditionNames[] =
 	"TF_COND_RUNE_KNOCKOUT",                    // = 99
 	"TF_COND_RUNE_IMBALANCE",                   // = 100
 	"TF_COND_CRITBOOSTED_RUNE_TEMP",            // = 101
-	"TF_COND_PASSTIME_INTERCEPTION",            // = 102
-	"TF_COND_SWIMMING_NO_EFFECTS",              // = 103 - =103_DNOC_FT
-	"TF_COND_PURGATORY",                        // = 104
-	"TF_COND_RUNE_KING",                        // = 105
-	"TF_COND_RUNE_PLAGUE",                      // = 106
-	"TF_COND_RUNE_SUPERNOVA",                   // = 107
-	"TF_COND_PLAGUE",                           // = 108
-	"TF_COND_KING_BUFFED",                      // = 109
-	"TF_COND_TEAM_GLOWS",                       // = 110 - used to show team glows to living players
-	"TF_COND_KNOCKED_INTO_AIR",                 // = 111
-	"TF_COND_COMPETITIVE_WINNER",               // = 112
-	"TF_COND_COMPETITIVE_LOSER",                // = 113
-	"TF_COND_HEALING_DEBUFF",                   // = 114
-	"TF_COND_PASSTIME_PENALTY_DEBUFF",          // = 115
-	"TF_COND_LOST_FOOTING",                     // = 117
-	"TF_COND_AIR_CURRENT",                      // = 118
-	"TF_COND_HALLOWEEN_HELL_HEAL",              // = 119
-	"TF_COND_POWERUPMODE_DOMINANT",             // = 120
-	"TF_COND_IMMUNE_TO_PUSHBACK",				// = 121
+	"TF_COND_SWIMMING_NO_EFFECTS",              // = 102 - =102_DNOC_FT
+	"TF_COND_PURGATORY",                        // = 103
+	"TF_COND_RUNE_KING",                        // = 104
+	"TF_COND_RUNE_PLAGUE",                      // = 105
+	"TF_COND_RUNE_SUPERNOVA",                   // = 106
+	"TF_COND_PLAGUE",                           // = 107
+	"TF_COND_KING_BUFFED",                      // = 108
+	"TF_COND_TEAM_GLOWS",                       // = 109 - used to show team glows to living players
+	"TF_COND_KNOCKED_INTO_AIR",                 // = 110
+	"TF_COND_COMPETITIVE_WINNER",               // = 111
+	"TF_COND_COMPETITIVE_LOSER",                // = 112
+	"TF_COND_HEALING_DEBUFF",                   // = 113
+	"TF_COND_LOST_FOOTING",                     // = 114
+	"TF_COND_AIR_CURRENT",                      // = 115
+	"TF_COND_HALLOWEEN_HELL_HEAL",              // = 116
+	"TF_COND_POWERUPMODE_DOMINANT",             // = 117
+	"TF_COND_IMMUNE_TO_PUSHBACK",				// = 118
 
 	//
 	// ADD NEW ITEMS HERE TO AVOID BREAKING DEMOS
@@ -457,7 +455,6 @@ static const char *s_aGameTypeNames[] =
 	"#Gametype_Arena",
 	"#Gametype_MVM",
 	"#Gametype_RobotDestruction",
-	"#GameType_Passtime",
 	"#GameType_PlayerDestruction",
 };
 COMPILE_TIME_ASSERT( TF_GAMETYPE_COUNT == ARRAYSIZE( s_aGameTypeNames ) );
@@ -476,7 +473,6 @@ static const char *s_aEnumGameTypeName[] =
 	"TF_GAMETYPE_ARENA",
 	"TF_GAMETYPE_MVM",
 	"TF_GAMETYPE_RD",
-	"TF_GAMETYPE_PASSTIME",
 	"TF_GAMETYPE_PD"
 };
 COMPILE_TIME_ASSERT( TF_GAMETYPE_COUNT == ARRAYSIZE( s_aEnumGameTypeName ) );
@@ -685,7 +681,6 @@ const char *g_aWeaponNames[] =
 	"TF_WEAPON_SPELLBOOK",
 	"TF_WEAPON_SPELLBOOK_PROJECTILE",
 	"TF_WEAPON_SNIPERRIFLE_CLASSIC",
-	"TF_WEAPON_PASSTIME_GUN",
 	"TF_WEAPON_CHARGED_SMG",
 	"TF_WEAPON_BREAKABLE_SIGN",
 
@@ -794,7 +789,6 @@ int g_aWeaponDamageTypes[] =
 	DMG_GENERIC,	// TF_WEAPON_SPELLBOOK
 	DMG_GENERIC,	// TF_WEAPON_SPELLBOOK_PROJECTILE
 	DMG_BULLET | DMG_USE_HITLOCATIONS,	// TF_WEAPON_SNIPERRIFLE_CLASSIC,
-	DMG_GENERIC, // TF_WEAPON_PASSTIME_GUN
 	DMG_BULLET | DMG_USEDISTANCEMOD,		// TF_WEAPON_CHARGED_SMG,
 	DMG_CLUB,		// TF_WEAPON_BREAKABLE_SIGN,
 
