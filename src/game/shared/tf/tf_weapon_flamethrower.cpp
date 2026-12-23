@@ -65,8 +65,8 @@ const float	tf_flamethrower_airblast_cone_angle = 35.0f;
 
 #include "tf_pumpkin_bomb.h"
 
-const float	tf_flamethrower_new_flame_fire_delay = 0.02f;
-const float	tf_flamethrower_damage_per_tick = 13.f;
+const float	tf_flamethrower_new_flame_fire_delay = 0.04f;
+const float	tf_flamethrower_damage_per_tick = 6.2f;
 ConVar  tf_flamethrower_burstammo("tf_flamethrower_burstammo", "20", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "How much ammo does the air burst use per shot." );
 ConVar  tf_flamethrower_flametime("tf_flamethrower_flametime", "0.5", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "Time to live of flame damage entities." );
 
@@ -821,7 +821,7 @@ void CTFFlameThrower::PrimaryAttack()
 
 	float flFiringInterval = m_pWeaponInfo->GetWeaponData( m_iWeaponMode ).m_flTimeFireDelay;
 	{
-		flFiringInterval = 0.04f;
+		flFiringInterval = tf_flamethrower_new_flame_fire_delay;
 	}
 
 	// Don't attack if we're underwater
@@ -860,7 +860,7 @@ void CTFFlameThrower::PrimaryAttack()
 		int iDamagePerSec = m_pWeaponInfo->GetWeaponData( m_iWeaponMode ).m_nDamage;
 		float flDamage = (float)iDamagePerSec * flFiringInterval;
 		{
-			flDamage = 6.8f;
+			flDamage = tf_flamethrower_damage_per_tick;
 		}
 
 		CALL_ATTRIB_HOOK_FLOAT( flDamage, mult_dmg );
