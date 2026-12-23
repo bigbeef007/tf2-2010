@@ -469,8 +469,6 @@ $Project "Server (TF)"
 				$File	"$SRCDIR\game\shared\tf\tf_wearable_levelable_item.h"
 				$File	"$SRCDIR\game\shared\tf\tf_wearable_campaign_item.cpp"
 				$File	"$SRCDIR\game\shared\tf\tf_wearable_campaign_item.h"
-				$File	"$SRCDIR\game\shared\tf\tf_weapon_mechanical_arm.cpp"
-				$File	"$SRCDIR\game\shared\tf\tf_weapon_mechanical_arm.h"
 			}
 
 			$Folder	"Raid"
