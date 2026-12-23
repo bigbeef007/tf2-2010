@@ -23,9 +23,7 @@
 enum FlareGunTypes_t
 {
 	FLAREGUN_NORMAL = 0,
-	FLAREGUN_DETONATE,
-	FLAREGUN_GRORDBORT,
-	FLAREGUN_SCORCHSHOT
+	FLAREGUN_DETONATE
 };
 
 //=============================================================================
@@ -72,7 +70,6 @@ public:
 	virtual void StartCharge( void );
 	virtual void StopCharge( void );
 	virtual void ChargePostFrame( void ) {}	// Derived weapons can figure out what to do with this
-	virtual const char* GetChargeEffect( void ) const { return "drg_cowmangler_muzzleflash_chargeup"; }
 
 	float GetChargeBeginTime( void ) const { return m_flChargeBeginTime; }
 
@@ -139,12 +136,9 @@ public:
 	float GetProgress( void ) { return 0.0f; }
 	const char* GetEffectLabelText( void )			{ return "#TF_CRITS"; }
 
-	const char* GetMuzzleFlashParticleEffect( void ) { return "drg_manmelter_muzzleflash"; }
-
 	virtual void PrimaryAttack();
 	virtual void SecondaryAttack( void );
 	virtual void ChargePostFrame( void );
-	virtual const char* GetChargeEffect( void ) const { return "drg_manmelter_vacuum"; }
 	virtual const char* ReadyToFireSound( void ) const { return "Weapon_SniperRailgun.NonScoped"; }
 
 #ifdef CLIENT_DLL

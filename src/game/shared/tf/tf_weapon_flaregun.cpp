@@ -82,8 +82,6 @@ CTFFlareGun::CTFFlareGun()
 #ifdef CLIENT_DLL
 	m_bReadyToFire = false;
 #endif
-
-	StopCharge();
 }
 
 CTFFlareGun::~CTFFlareGun()
@@ -104,10 +102,6 @@ void CTFFlareGun::Precache()
 	PrecacheParticleSystem( "critical_grenade_red" );
 }
 
-void CTFFlareGun::DestroySounds( void )
-{
-	StopCharge();
-}
 
 //-----------------------------------------------------------------------------
 // Purpose:
@@ -213,7 +207,6 @@ bool CTFFlareGun::Holster( CBaseCombatWeapon *pSwitchingTo )
 {
 #ifdef CLIENT_DLL
 	m_bEffectsThinking = false;
-	StopCharge();
 
 	m_bReadyToFire = false;
 #endif
@@ -240,9 +233,6 @@ void CTFFlareGun::WeaponReset( void )
 {
 	BaseClass::WeaponReset();
 
-#if defined( CLIENT_DLL )
-	StopCharge();
-#endif
 }
 
 void CTFFlareGun::ItemPostFrame( void )
@@ -257,10 +247,6 @@ void CTFFlareGun::ItemPostFrame( void )
 
 		// If we're not holding down the attack button
 		if ( !(pPlayer->m_nButtons & IN_ATTACK2) )
-		{
-			StopCharge();
-		}
-		else
 		{
 			ChargePostFrame();
 		}
@@ -307,80 +293,9 @@ void CTFFlareGun::ClientEffectsThink( void )
 	{
 		SetContextThink( &CTFFlareGun::ClientEffectsThink, gpGlobals->curtime + 0.25f, "EFFECTS_THINK" );
 	}
-
-	if ( GetFlareGunType() == FLAREGUN_GRORDBORT && m_flNextPrimaryAttack <= gpGlobals->curtime )
-	{
-		ParticleProp()->Init( this );
-		CNewParticleEffect* pEffect = ParticleProp()->Create( "drg_bison_idle", PATTACH_POINT_FOLLOW, "muzzle" );
-		if ( pEffect )
-		{
-			pEffect->SetControlPoint( CUSTOM_COLOR_CP1, GetParticleColor( 1 ) );
-			pEffect->SetControlPoint( CUSTOM_COLOR_CP2, GetParticleColor( 2 ) );
-		}
-
-		ParticleProp()->Create( "drg_manmelter_idle", PATTACH_POINT_FOLLOW, "muzzle" );
-
-		if ( !m_bReadyToFire )
-		{
-			m_bReadyToFire = true;
-
-			EmitSound( "Weapon_SniperRailgun.NonScoped" );
-		}
-	}
-}
-
-void CTFFlareGun::StartChargeEffects()
-{
-	CTFPlayer *pPlayer = ToTFPlayer( GetPlayerOwner() );
-	if ( pPlayer )
-	{
-		DispatchParticleEffect( GetChargeEffect(), PATTACH_POINT_FOLLOW, GetAppropriateWorldOrViewModel(), "muzzle", GetParticleColor( 1 ), GetParticleColor( 2 ) );
-	}
-}
-
-void CTFFlareGun::StopChargeEffects()
-{
-	CTFPlayer *pPlayer = ToTFPlayer( GetPlayerOwner() );
-	if ( pPlayer )
-	{
-		GetAppropriateWorldOrViewModel()->ParticleProp()->StopParticlesNamed( GetChargeEffect(), false );
-	}
 }
 
 #endif
-
-void CTFFlareGun::StartCharge( void )
-{
-	StartChargeStartTime();
-
-#ifdef CLIENT_DLL
-	if ( !m_pChargeLoop )
-	{
-		CLocalPlayerFilter filter;
-		CSoundEnvelopeController &controller = CSoundEnvelopeController::GetController();
-		m_pChargeLoop = controller.SoundCreate( filter, entindex(), GetShootSound( WPN_DOUBLE ) );
-		controller.Play( m_pChargeLoop, 1.0, 100 );
-	}
-
-	StartChargeEffects();
-#endif
-}
-
-void CTFFlareGun::StopCharge( void )
-{
-	m_flChargeBeginTime = 0.0f;
-
-#ifdef CLIENT_DLL
-	if ( m_pChargeLoop )
-	{
-		CSoundEnvelopeController::GetController().SoundDestroy( m_pChargeLoop );
-	}
-
-	m_pChargeLoop = NULL;
-
-	StopChargeEffects();
-#endif
-}
 
 
 CTFFlareGun_Revenge::CTFFlareGun_Revenge()
@@ -390,15 +305,6 @@ CTFFlareGun_Revenge::CTFFlareGun_Revenge()
 #ifdef CLIENT_DLL
 	m_nOldRevengeCrits = 0;
 #endif
-}
-
-void CTFFlareGun_Revenge::Precache()
-{
-	BaseClass::Precache();
-
-	PrecacheParticleSystem( "drg_manmelter_vacuum" );
-	PrecacheParticleSystem( "drg_manmelter_vacuum_flames" );
-	PrecacheParticleSystem( "drg_manmelter_muzzleflash" );
 }
 
 int CTFFlareGun_Revenge::GetCustomDamageType() const
@@ -422,8 +328,6 @@ bool CTFFlareGun_Revenge::Holster( CBaseCombatWeapon *pSwitchingTo )
 	}
 #endif
 
-	StopCharge();
-
 	return BaseClass::Holster( pSwitchingTo );
 }
 
@@ -439,8 +343,6 @@ bool CTFFlareGun_Revenge::Deploy( void )
 		pOwner->m_Shared.AddCond( TF_COND_CRITBOOSTED );
 	}
 #endif
-
-	StopCharge();
 
 	return BaseClass::Deploy();
 }
@@ -503,14 +405,9 @@ void CTFFlareGun_Revenge::SecondaryAttack( void )
 	if ( !pOwner )
 		return;
 
-	if ( GetChargeBeginTime() == 0.0f )
-	{
-		StartCharge();
-
 #ifdef GAME_DLL
 		//SendWeaponAnim( ACT_VM_PULLBACK );
 #endif
-	}
 
 	m_flNextSecondaryAttack = gpGlobals->curtime + 0.5f;
 }
@@ -624,9 +521,5 @@ void CTFFlareGun_Revenge::DoAbsorbEffect( void )
 	WeaponSound( SPECIAL1 );
 
 	CTFPlayer *pPlayer = ToTFPlayer( GetPlayerOwner() );
-	if ( pPlayer )
-	{
-		DispatchParticleEffect( "drg_manmelter_vacuum_flames", PATTACH_POINT_FOLLOW, GetAppropriateWorldOrViewModel(), "muzzle", GetParticleColor( 1 ), GetParticleColor( 2 ) );
-	}
 }
 #endif
