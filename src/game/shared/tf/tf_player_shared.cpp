@@ -13685,37 +13685,6 @@ void CTFPlayerShared::UpdateCloakMeter( void )
 		{
 			FadeInvis( 1.0f );
 		}
-
-		// Update Debuffs
-		// Decrease duration if cloaked
-#ifdef GAME_DLL
-		// staging_spy
-		float flReduction = gpGlobals->frametime * 0.75f;
-		for ( int i = 0; g_aDebuffConditions[i] != TF_COND_LAST; i++ )
-		{
-			if ( InCond( g_aDebuffConditions[i] ) )
-			{
-				if ( m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime != PERMANENT_CONDITION )
-				{			
-					m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime = MAX( m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime - flReduction, 0 );
-				}
-				// Burning and Bleeding and extra timers
-				if ( g_aDebuffConditions[i] == TF_COND_BURNING )
-				{
-					// Reduce the duration of this burn
-					m_flAfterburnDuration -= flReduction;
-				}
-				else if ( g_aDebuffConditions[i] == TF_COND_BLEEDING )
-				{
-					// Reduce the duration of this bleeding 
-					FOR_EACH_VEC( m_PlayerBleeds, i )
-					{
-						m_PlayerBleeds[i].flBleedingRemoveTime -= flReduction;
-					}
-				}
-			}
-		}
-#endif
 	} 
 	else
 	{
