@@ -4641,33 +4641,28 @@
 			{
 				"set cloak is feign death"
 				{
-					"attribute_class"		"set_weapon_mode"
-					"value"		"1"
+					"attribute_class"	"set_weapon_mode"
+					"value"	"1"
 				}
-				"cloak consume rate decreased"
+				"mult cloak meter consume rate"
 				{
-					"attribute_class"		"mult_cloak_meter_consume_rate"
-					"value"		"0.6"
-				}
-				"cloak_consume_on_feign_death_activate"
-				{
-					"attribute_class"		"cloak_consume_on_feign_death_activate"
-					"value"		"0.5"
+					"attribute_class"	"mult_cloak_meter_consume_rate"
+					"value"	"1.6"
 				}
 				"mult cloak meter regen rate"
 				{
-					"attribute_class"		"mult_cloak_meter_regen_rate"
-					"value"		"1.5"
+					"attribute_class"	"mult_cloak_meter_regen_rate"
+					"value"	"1.8"
 				}
-				"mod_cloak_no_regen_from_items"
+				"ReducedCloakFromAmmo"
 				{
-					"attribute_class"		"mod_cloak_no_regen_from_items"
-					"value"		"1"
+					"attribute_class"	"ReducedCloakFromAmmo"
+					"value"	"0.65"
 				}
 				"kill eater score type"
 				{
-					"attribute_class"		"kill_eater_score_type"
-					"value"		"9"
+					"attribute_class"	"kill_eater_score_type"
+					"value"				"9"								
 				}
 			}
 			"mouse_pressed_sound"		"ui/item_watch_pickup.wav"
