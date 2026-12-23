@@ -30,7 +30,6 @@ class CIntroViewpoint;
 class CTriggerAreaCapture;
 class CTFWeaponBaseGun;
 class CCaptureZone;
-class CTFReviveMarker;
 class CWaveSpawnPopulator;
 class CTFTauntProp;
 class CTFDroppedWeapon;
@@ -450,7 +449,6 @@ public:
 	void DropAmmoPackFromProjectile( CBaseEntity *pProjectile );
 	void DropExtraAmmo( const CTakeDamageInfo& info, bool bFromDeath = false );
 	void DropHealthPack( const CTakeDamageInfo &info, bool bEmpty );
-	void DropCurrencyPack( CurrencyRewards_t nSize = TF_CURRENCY_PACK_SMALL, int nAmount = 0, bool bForceDistribute = false, CBasePlayer* pMoneyMaker = NULL );	// Only pass in an amount when nSize = TF_CURRENCY_PACK_CUSTOM
 	
 	bool CanDisguise( void );
 	bool CanDisguise_OnKill( void );
@@ -1435,11 +1433,7 @@ private:
 	CNetworkVar( bool, m_bForcedSkin );
 	CNetworkVar( int, m_nForcedSkin );
 
-private:
-	CHandle< CTFReviveMarker >		m_hReviveMarker;
 public:
-	CTFReviveMarker	*GetReviveMarker( void ) { return m_hReviveMarker; }
-
 	// Send ForcePlayerViewAngles user message. Handled in __MsgFunc_ForcePlayerViewAngles in
 	// clientmode_tf.cpp. Sets Local and Abs angles, along with TauntYaw and VehicleMovingAngles.
 	void ForcePlayerViewAngles( const QAngle& qTeleportAngles );

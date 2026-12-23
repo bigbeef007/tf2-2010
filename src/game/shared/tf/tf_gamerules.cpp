@@ -28,7 +28,6 @@
 	#include "c_tf_team.h"
 	#include "dt_utlvector_recv.h"
 	#include "tf_autorp.h"
-	#include "player_vs_environment/c_tf_upgrades.h"
 	#include "video/ivideoservices.h"
 	#include "tf_gc_client.h"
 	#include "c_tf_playerresource.h"
@@ -101,7 +100,6 @@
 	#include "raid/tf_raid_logic.h"
 	#include "player_vs_environment/tf_boss_battle_logic.h"
 	#include "player_vs_environment/tf_mann_vs_machine_logic.h"
-	#include "player_vs_environment/tf_upgrades.h"
 
 	#include "tf_wheel_of_doom.h"
 	#include "tf_halloween_souls_pickup.h"
@@ -140,7 +138,6 @@
 
 #include "econ_holidays.h"
 #include "rtime.h"
-#include "tf_revive.h"
 #include "tf_duckleaderboard.h"
 
 #include "tier3/tier3.h"
@@ -939,11 +936,6 @@ ConVar tf_mvm_respec_limit( "tf_mvm_respec_limit", "0", FCVAR_CHEAT | FCVAR_REPL
 ConVar tf_mvm_respec_credit_goal( "tf_mvm_respec_credit_goal", "2000", FCVAR_CHEAT | FCVAR_REPLICATED, "When tf_mvm_respec_limit is non-zero, the total amount of money the team must collect to earn a respec credit." );
 ConVar tf_mvm_buybacks_method( "tf_mvm_buybacks_method", "0", FCVAR_REPLICATED | FCVAR_HIDDEN, "When set to 0, use the traditional, currency-based system.  When set to 1, use finite, charge-based system.", true, 0.0, true, 1.0 );
 ConVar tf_mvm_buybacks_per_wave( "tf_mvm_buybacks_per_wave", "3", FCVAR_REPLICATED | FCVAR_HIDDEN, "The fixed number of buybacks players can use per-wave." );
-
-
-#ifdef GAME_DLL
-enum { kMVM_CurrencyPackMinSize = 1, };
-#endif // GAME_DLL
 
 extern ConVar mp_tournament;
 extern ConVar mp_tournament_post_match_period;
@@ -4599,23 +4591,6 @@ void CTFGameRules::CleanUpMap( void )
 	{
 		m_bHasSpawnedSoccerBall[ i ] = false;
 		m_hasSpawnedToy[ i ] = false;
-	}
-
-	// If we're in a mode with upgrades, we force the players to recreate their weapons on next spawn.
-	// This clears out any weapon upgrades they had in the previous round.
-	if ( g_hUpgradeEntity )
-	{
-		for ( int i = 1; i <= gpGlobals->maxClients; i++ )
-		{
-			CTFPlayer *pTFPlayer = ToTFPlayer( UTIL_PlayerByIndex( i ) );
-			if ( !pTFPlayer )
-				continue;
-
-			pTFPlayer->ForceItemRemovalOnRespawn();
-
-			// Remove all player upgrades as well
-			pTFPlayer->RemovePlayerAttributes( false );
-		}
 	}
 #endif
 }
@@ -14418,53 +14393,6 @@ void CTFGameRules::ManageServerSideVoteCreation( void )
 	m_flVoteCheckThrottle = gpGlobals->curtime + 0.5f;
 }
 
-
-//-----------------------------------------------------------------------------
-// Purpose: Figures out how much money to put in a custom currency pack drop
-//-----------------------------------------------------------------------------
-int CTFGameRules::CalculateCurrencyAmount_CustomPack( int nAmount )
-{
-	// Entities and events that specify a custom currency value should pass in the amount
-	// they're worth, and we figure out if there's enough currency to generate a pack.
-	// If the amount passed in isn't enough to generate a pack, we store it in an accumulator.
-	
-	int nMinDrop = kMVM_CurrencyPackMinSize;
-	if ( nMinDrop > 1 )
-	{
-		// If we're on the last spawn, drop everything
-		if ( TFObjectiveResource()->GetMannVsMachineWaveEnemyCount() == 1 )
-		{
-			nMinDrop = m_nCurrencyAccumulator + nAmount;
-			m_nCurrencyAccumulator = 0;
-			return nMinDrop;
-		}
-
-		// If we're passing in a value above mindrop, just drop it
-		if ( nAmount >= nMinDrop )
-			return nAmount;
-
-		// Accumulate currency if we're getting values below nMinDrop
-		m_nCurrencyAccumulator += nAmount;
-		if ( m_nCurrencyAccumulator >= nMinDrop )
-		{
-			m_nCurrencyAccumulator -= nMinDrop;
-			//DevMsg( "*MIN REACHED* -- %d left\n", m_nCurrencyAccumulator );
-			return nMinDrop;
-		}
-		else
-		{
-			// We don't have enough yet, drop nothing
-			//DevMsg( "*STORE* -- %d stored\n", m_nCurrencyAccumulator );
-			return 0;
-		}
-	}
-	else
-	{
-		// We don't have a PopManager - return the amount passed in
-		return nAmount;
-	}
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: Figures out how much to give for pre-definied events or types
 //-----------------------------------------------------------------------------
@@ -14815,57 +14743,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 					if ( sv_cheats && !sv_cheats->GetBool() && !pTFPlayer->m_Shared.IsInUpgradeZone() )
 						return;
 				}
-
-				if ( g_hUpgradeEntity )
-				{
-					// First sell everything we want to sell
-					KeyValues *pSubKey = pKeyValues->GetFirstTrueSubKey();
-					while ( pSubKey )
-					{
-						int iCount = pSubKey->GetInt("count");
-						if ( iCount < 0 )
-						{
-							int iItemSlot = pSubKey->GetInt("itemslot");
-							int iUpgrade = pSubKey->GetInt("upgrade");
-							bool bFree = pSubKey->GetBool( "free", false );
-
-							// Stop attempting once no more purchases are possible to prevent spoofed messages DoSing
-							// the server.
-							bool bAllowed = true;
-							while ( bAllowed && iCount < 0 )
-							{
-								bAllowed = g_hUpgradeEntity->PlayerPurchasingUpgrade( pTFPlayer, iItemSlot, iUpgrade, true, bFree );
-								++iCount;
-							}
-						}
-
-						pSubKey = pSubKey->GetNextTrueSubKey();
-					}
-
-					// Now buy everything we want to buy
-					pSubKey = pKeyValues->GetFirstTrueSubKey();
-					while ( pSubKey )
-					{
-						int iCount = pSubKey->GetInt("count");
-						if ( iCount > 0 )
-						{
-							int iItemSlot = pSubKey->GetInt("itemslot");
-							int iUpgrade = pSubKey->GetInt("upgrade");
-							bool bFree = ( sv_cheats && sv_cheats->GetBool() ) ? pSubKey->GetBool( "free", false ) : false;	// Never let a client set "free" without sv_cheats 1
-
-							// Stop attempting once no more purchases are possible to prevent spoofed messages DoSing
-							// the server.
-							bool bAllowed = true;
-							while ( bAllowed && iCount > 0 )
-							{
-								bAllowed = g_hUpgradeEntity->PlayerPurchasingUpgrade( pTFPlayer, iItemSlot, iUpgrade, false, bFree );
-								--iCount;
-							}
-						}
-
-						pSubKey = pSubKey->GetNextTrueSubKey();
-					}
-				}
 			}
 		}
 		else if ( FStrEq( pszCommand, "MvM_UpgradesBegin" ) )
@@ -14881,27 +14758,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 				pTFPlayer->SpeakConceptIfAllowed( MP_CONCEPT_MVM_UPGRADE_COMPLETE );
 			}
 		}
-		else if ( FStrEq( pszCommand, "MVM_Revive_Response" ) )
-		{
-			CTFReviveMarker *pReviveMarker = pTFPlayer->GetReviveMarker();
-			if ( pReviveMarker )
-			{
-				if ( pKeyValues->GetBool( "accepted", 0 ) )
-				{
-					pReviveMarker->ReviveOwner();
-				}
-				else
-				{
-					// They hit cancel after their spawn timer was up
-					if ( HasPassedMinRespawnTime( pTFPlayer ) )
-					{
-						pTFPlayer->ForceRespawn();
-					}
-	
-					UTIL_Remove( pReviveMarker );
-				}
-			}
-		}
 		else if ( FStrEq( pszCommand, "MVM_Respec" ) )
 		{
 			if ( GameModeUsesUpgrades() && IsMannVsMachineRespecEnabled() && CanPlayerUseRespec( pTFPlayer ) )
@@ -14910,20 +14766,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 				{
 					if ( sv_cheats && !sv_cheats->GetBool() && !pTFPlayer->m_Shared.IsInUpgradeZone() )
 						return;
-				}
-
-				if ( g_hUpgradeEntity && g_pPopulationManager )
-				{
-					// Consume a respec credit
-					g_pPopulationManager->RemoveRespecFromPlayer( pTFPlayer );
-
-					// Remove the appropriate upgrade info from upgrade histories
-					g_pPopulationManager->RemovePlayerAndItemUpgradesFromHistory( pTFPlayer );
-
-					// Remove upgrade attributes from the player and their items
-					g_hUpgradeEntity->GrantOrRemoveAllUpgrades( pTFPlayer, true );
-
-					pTFPlayer->ForceRespawn();
 				}
 			}
 		}
@@ -21156,7 +20998,6 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 			return ( pWeaponGun->GetWeaponProjectileType() == TF_PROJECTILE_ROCKET || pWeaponGun->GetWeaponProjectileType() == TF_PROJECTILE_ENERGY_BALL );
 		}
 	case 499:	// generate rage on heal (shield)
-	case 554:	// revive
 	case 555:	// medigun specialist
 		{
 			return ( iWeaponID == TF_WEAPON_MEDIGUN );

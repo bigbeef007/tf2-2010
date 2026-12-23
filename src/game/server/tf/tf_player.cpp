@@ -115,11 +115,8 @@
 #include "raid/tf_raid_logic.h"
 #endif
 
-#include "entity_currencypack.h"
 #include "tf_mann_vs_machine_stats.h"
-#include "player_vs_environment/tf_upgrades.h"
 #include "player_vs_environment/tf_population_manager.h"
-#include "tf_revive.h"
 #include "tf_logic_halloween_2014.h"
 #include "tf_logic_player_destruction.h"
 #include "func_croc.h"
@@ -904,8 +901,6 @@ CTFPlayer::CTFPlayer()
 	m_iTeamChanges = 0;
 	m_iClassChanges = 0;
 
-	m_hReviveMarker = NULL;
-
 	// Bounty Mode
 	m_nExperienceLevel = 1;
 	m_nExperiencePoints = 0;
@@ -1685,12 +1680,6 @@ CTFPlayer::~CTFPlayer()
 		m_ItemsToTest[i].pKV->deleteThis();
 		m_ItemsToTest[i].pKV = NULL;
 	}
-
-	if ( m_hReviveMarker )
-	{
-		UTIL_Remove( m_hReviveMarker );
-		m_hReviveMarker = NULL;
-	}
 }
 
 //-----------------------------------------------------------------------------
@@ -2339,10 +2328,6 @@ void CTFPlayer::PrecacheMvM()
 	int iModelIndex = PrecacheModel( g_szBotBossSentryBusterModel );
 	PrecacheGibsForModel( iModelIndex );
 
-	PrecacheModel( "models/items/currencypack_small.mdl" );
-	PrecacheModel( "models/items/currencypack_medium.mdl" );
-	PrecacheModel( "models/items/currencypack_large.mdl" );
-
 	PrecacheModel( "models/bots/tw2/boss_bot/twcarrier_addon.mdl" );
 
 	PrecacheParticleSystem( "bot_impact_light" );
@@ -2679,8 +2664,6 @@ void CTFPlayer::PrecacheTFPlayer()
 
 	PrecacheModel( "models/effects/resist_shield/resist_shield.mdl" );
 
-	PrecacheModel( "models/props_mvm/mvm_revive_tombstone.mdl" );
-
 	PrecacheScriptSound( "General.banana_slip" ); // Used for SodaPopper Hype Jumps
 
 
@@ -2817,12 +2800,6 @@ bool CTFPlayer::IsReadyToSpawn( void )
 		}
 	}
 #endif // TF_RAID_MODE
-
-	// Medic attached to marker - delay
-	if ( m_hReviveMarker && m_hReviveMarker->IsReviveInProgress() && ( StateGet() != TF_STATE_DYING ) )
-	{
-		return false;
-	}
 
 	// Map-makers can force players to have custom respawn times
 	if ( GetRespawnTimeOverride() != -1.f && gpGlobals->curtime < GetDeathTime() + GetRespawnTimeOverride() )
@@ -3363,12 +3340,6 @@ void CTFPlayer::Spawn()
 				TFGameRules()->SpawnPlayerInHell( this, pSpawnEntName );
 			}
 		}
-	}
-
-	if ( m_hReviveMarker )
-	{
-		UTIL_Remove( m_hReviveMarker );
-		m_hReviveMarker = NULL;
 	}
 
 	// make sure we clear custom attributes that we added
@@ -11221,64 +11192,6 @@ void CTFPlayer::Event_Killed( const CTakeDamageInfo &info )
 			{
 				m_nCurrency = m_pWaveSpawnPopulator->GetCurrencyAmountPerDeath();
 			}
-
-			// only drop currency if the map designer has specified it
-			if ( m_nCurrency > 0 )
-			{
-				// We only drop a pack when the game's accumulated enough to make it worth it
-				int nDropAmount = TFGameRules()->CalculateCurrencyAmount_CustomPack( m_nCurrency );
-				if ( nDropAmount )
-				{
-					bool bDropPack = true;
-
-					// Give money directly to the team if a trigger killed us
-					if ( info.GetDamageType() )
-					{
-						CBaseTrigger *pTrigger = dynamic_cast< CBaseTrigger *>( info.GetInflictor() );
-						if ( pTrigger )
-						{
-							bDropPack = false;	
-							TFGameRules()->DistributeCurrencyAmount( nDropAmount, NULL, true, true );
-						}
-					}
-
-					if ( bDropPack )
-					{
-						CTFPlayer* pMoneyMaker = NULL;
-						if ( pPlayerAttacker && pPlayerAttacker->IsPlayerClass( TF_CLASS_SNIPER ) )
-						{
-							if ( info.GetDamageCustom() == TF_DMG_CUSTOM_BLEEDING || ( pKillerWeapon && WeaponID_IsSniperRifleOrBow( pKillerWeapon->GetWeaponID() ) ) )
-							{
-								pMoneyMaker = pPlayerAttacker;
-
-								if ( IsHeadshot( info.GetDamageCustom() ) || ( LastHitGroup() == HITGROUP_HEAD && pKillerWeapon && pKillerWeapon->GetJarateTime() ) )
-								{
-									IGameEvent *event = gameeventmanager->CreateEvent( "mvm_sniper_headshot_currency" );
-									if ( event )
-									{
-										event->SetInt( "userid", pPlayerAttacker->GetUserID() );
-										event->SetInt( "currency", nDropAmount );
-										gameeventmanager->FireEvent( event );
-									}
-								}
-							}
-						}
-
-						int iForceDistributeCurrency = 0;
-						CALL_ATTRIB_HOOK_INT( iForceDistributeCurrency, force_distribute_currency_on_death );
-						bool bForceDistribute = iForceDistributeCurrency != 0;
-
-						// if I'm force to distribute currency, just give the credit to the attacker
-						if ( !pMoneyMaker && bForceDistribute )
-						{
-							pMoneyMaker = pPlayerAttacker;
-						}
-
-						DropCurrencyPack( TF_CURRENCY_PACK_CUSTOM, nDropAmount, bForceDistribute, pMoneyMaker );
-					}
-				}
-			}
-
 			if ( !m_bIsSupportEnemy )
 			{
 				unsigned int iFlags = m_bIsMissionEnemy ? MVM_CLASS_FLAG_MISSION : MVM_CLASS_FLAG_NORMAL;
@@ -11322,11 +11235,6 @@ void CTFPlayer::Event_Killed( const CTakeDamageInfo &info )
 				event->SetInt( "level", nLevel );
 				gameeventmanager->FireEvent( event );
 			}
-		}
-
-		if ( !IsBot() && !m_hReviveMarker )
-		{
-			m_hReviveMarker = CTFReviveMarker::Create( this );
 		}
 	}
 
@@ -12119,60 +12027,6 @@ void CTFPlayer::DropHealthPack( const CTakeDamageInfo &info, bool bEmpty )
 
 		Vector vecVelocity = vecImpulse * 250.0;
 		pMedKit->DropSingleInstance( vecVelocity, this, 0 );
-	}
-}
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-void CTFPlayer::DropCurrencyPack( CurrencyRewards_t nSize /* = TF_CURRENCY_PACK_SMALL */, int nAmount /*= 0*/, bool bForceDistribute /*= false*/, CBasePlayer* pMoneyMaker /*= NULL*/ )
-{
-	// SMALL, MEDIUM, LARGE packs generate a default value on spawn
-	// Only pass in an amount when dropping TF_CURRENCY_PACK_CUSTOM
-
-	Vector vecSrc = this->WorldSpaceCenter();
-	CCurrencyPack *pCurrencyPack = NULL;
-
-	switch ( nSize )
-	{
-	case TF_CURRENCY_PACK_SMALL:
-		pCurrencyPack = assert_cast<CCurrencyPackSmall*>( CBaseEntity::Create( "item_currencypack_small", vecSrc, vec3_angle, this ) );
-		break;
-
-	case TF_CURRENCY_PACK_MEDIUM:
-		pCurrencyPack = assert_cast<CCurrencyPackMedium*>( CBaseEntity::Create( "item_currencypack_medium", vecSrc, vec3_angle, this ) );
-		break;
-
-	case TF_CURRENCY_PACK_LARGE:
-		pCurrencyPack = assert_cast<CCurrencyPack*>( CBaseEntity::Create( "item_currencypack_large", vecSrc, vec3_angle, this ) );
-		break;
-
-	case TF_CURRENCY_PACK_CUSTOM:
-		// Pop file may have said to not drop anything
-		Assert( nAmount > 0 );
-		if ( nAmount == 0 )
-			return;
-
-		// Create no spawn first so we can set the multiplier before it spawns & picks it model
-		pCurrencyPack = assert_cast<CCurrencyPack*>( CBaseEntity::CreateNoSpawn( "item_currencypack_custom", vecSrc, vec3_angle, this ) );
-		pCurrencyPack->SetAmount( nAmount );
-		break;
-	};
-
-	if ( pCurrencyPack )
-	{
-		Vector vecImpulse = RandomVector( -1,1 );
-		vecImpulse.z = 1;
-		VectorNormalize( vecImpulse );
-		Vector vecVelocity = vecImpulse * 250.0;
-
-		if ( pMoneyMaker || bForceDistribute )
-		{
-			pCurrencyPack->DistributedBy( pMoneyMaker );
-		}
-		
-		DispatchSpawn( pCurrencyPack );
-		pCurrencyPack->DropSingleInstance( vecVelocity, this, 0, 0 );
 	}
 }
 
@@ -20748,12 +20602,6 @@ CUtlVector< CUpgradeInfo > * CTFPlayer::GetPlayerUpgradeHistory( void )
 
 void CTFPlayer::GrantOrRemoveAllUpgrades( bool bRemove, bool bRefund )
 {
-	// Remove upgrade attributes from the player and their items
-	if ( g_hUpgradeEntity )
-	{
-		g_hUpgradeEntity->GrantOrRemoveAllUpgrades( this, bRemove, bRefund );
-	}
-
 	// Remove the appropriate upgrade info from upgrade histories
 	if ( g_pPopulationManager && bRemove )
 	{
@@ -20818,14 +20666,12 @@ void CTFPlayer::RememberUpgrade( int iPlayerClass, CEconItemView *pItem, int iUp
 		}
 	}
 
-	const char *upgradeName = g_hUpgradeEntity->GetUpgradeAttributeName( iUpgrade );
-
 	DevMsg( "%3.2f: %s: Player '%s', item '%s', upgrade '%s', cost '%d'\n",
 		gpGlobals->curtime, 
 		bDowngrade ? "FORGET_UPGRADE" : "REMEMBER_UPGRADE",
 		GetPlayerName(),
 		pItem ? pItem->GetStaticData()->GetItemBaseName() : "<self>",
-		upgradeName ? upgradeName : "<NULL>",
+		"<NULL>",
 		nCost );
 }
 
@@ -20897,16 +20743,6 @@ void CTFPlayer::ReapplyItemUpgrades( CEconItemView *pItem )
 
 	BeginPurchasableUpgrades();
 
-	for( int u = 0; u < upgrades->Count(); ++u )
-	{
-		// Player Upgrades for this class and item
-		const CUpgradeInfo& upgrade = upgrades->Element(u);
-		if ( iClassIndex == upgrade.m_iPlayerClass && pItem->GetItemDefIndex() == upgrade.m_itemDefIndex )
-		{
-			g_hUpgradeEntity->ApplyUpgradeToItem( this, pItem, upgrade.m_upgrade, upgrade.m_nCost );
-		}
-	}
-
 	EndPurchasableUpgrades();
 }
 
@@ -20926,20 +20762,6 @@ void CTFPlayer::ReapplyPlayerUpgrades( void )
 		return;
 
 	BeginPurchasableUpgrades();
-
-	// Restore player Upgrades
-	for( int u = 0; u < upgrades->Count(); ++u )
-	{
-		// Player Upgrades for this class
-		if ( iClassIndex == upgrades->Element(u).m_iPlayerClass)
-		{
-			// Upgrades applied to player
-			if ( upgrades->Element(u).m_itemDefIndex == INVALID_ITEM_DEF_INDEX )
-			{
-				g_hUpgradeEntity->ApplyUpgradeToItem( this, NULL, upgrades->Element(u).m_upgrade, upgrades->Element(u).m_nCost );
-			}
-		}
-	}
 
 	EndPurchasableUpgrades();
 }

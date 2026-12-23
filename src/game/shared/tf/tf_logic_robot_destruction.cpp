@@ -10,7 +10,6 @@
 #include "tf_gamerules.h"
 #ifdef  GAME_DLL
 	#include "tf_objective_resource.h"
-	#include "entity_bonuspack.h"
 	#include "pathtrack.h"
 	#include "tf_gamestats.h"
 #endif
