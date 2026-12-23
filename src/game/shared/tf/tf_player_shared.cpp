@@ -29,7 +29,6 @@
 #include "tf_weapon_flamethrower.h"
 #include "econ_entity_creation.h"
 #include "tf_mapinfo.h"
-#include "tf_dropped_weapon.h"
 #include "tf_weapon_passtime_gun.h"
 #include <functional>
 
@@ -174,8 +173,7 @@ ConVar tf_demoman_charge_regen_rate( "tf_demoman_charge_regen_rate", "8.3", FCVA
 ConVar tf_demoman_charge_drain_time( "tf_demoman_charge_drain_time", "1.5", FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "" );
 
 // STAGING_SPY
-ConVar tf_feign_death_duration( "tf_feign_death_duration", "3.0", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY | FCVAR_CHEAT, "Time that feign death buffs last." );
-ConVar tf_feign_death_speed_duration( "tf_feign_death_speed_duration", "3.0", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY | FCVAR_CHEAT, "Time that feign death speed boost last." );
+ConVar tf_feign_death_duration( "tf_feign_death_duration", "6.0", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY | FCVAR_CHEAT, "Time that feign death buffs last." );
 
 ConVar tf_allow_taunt_switch( "tf_allow_taunt_switch", "1", FCVAR_REPLICATED, "0 - players are not allowed to switch weapons while taunting, 1 - players can switch weapons at the start of a taunt (old bug behavior), 2 - players can switch weapons at any time during a taunt." );
 
@@ -5660,12 +5658,6 @@ void CTFPlayerShared::OnAddShieldCharge( void )
 #else
 	m_hPlayersVisibleAtChargeStart.Purge();
 
-	// Remove debuffs
-	for ( int i = 0; g_aDebuffConditions[i] != TF_COND_LAST; i++ )
-	{
-		RemoveCond( g_aDebuffConditions[i] );
-	}
-
 	// store the players we CAN see for the TF_DEMOMAN_KILL_PLAYER_YOU_DIDNT_SEE achievement
 	CUtlVector<CTFPlayer *> vecPlayers;
 	CollectPlayers( &vecPlayers, ( m_pOuter->GetTeamNumber() == TF_TEAM_RED ) ? TF_TEAM_BLUE : TF_TEAM_RED, true );
@@ -6605,25 +6597,15 @@ void CTFPlayerShared::OnRemoveStealthedUserBuffFade( void )
 //-----------------------------------------------------------------------------
 void CTFPlayerShared::OnAddFeignDeath( void )
 {
-#ifdef CLIENT_DLL
-	// STAGING_SPY
-	AddUberScreenEffect( m_pOuter );
-#else
-#endif
 	// Go stealth w/o sound or fade out.
 	if ( !IsStealthed() )
 	{
 		AddCond( TF_COND_STEALTHED, -1.f, m_pOuter );
 	}
 
-	// STAGING_SPY
-	// Add a speed boost while feigned and afterburn immunity while running away
-	AddCond( TF_COND_SPEED_BOOST, tf_feign_death_speed_duration.GetFloat() );
-	AddCond( TF_COND_AFTERBURN_IMMUNE, tf_feign_death_speed_duration.GetFloat() );
-
 	SetFeignDeathReady( false );
 
-	m_flFeignDeathEnd = gpGlobals->curtime + tf_feign_death_speed_duration.GetFloat();
+	m_flFeignDeathEnd = gpGlobals->curtime + tf_feign_death_duration.GetFloat();
 }
 
 //-----------------------------------------------------------------------------
@@ -6631,12 +6613,13 @@ void CTFPlayerShared::OnAddFeignDeath( void )
 //-----------------------------------------------------------------------------
 void CTFPlayerShared::OnRemoveFeignDeath( void )
 {
-#ifdef CLIENT_DLL
-	// STAGING_SPY
-	RemoveUberScreenEffect( m_pOuter );
-#endif
-	// Previous code removed cloak meter, this has been moved to on RemoveStealth checking for steath type
-	// FeignDeath is the duration of cloak where speed, no shimmer and damage reduction take place
+	// Restore Dead Ringer's uncloaking early reduces the cloak meter to 40%.
+	// The IsAlive check skips conditions being cleared on death.
+	CTFWeaponInvis* pInvisWatch = (CTFWeaponInvis*)m_pOuter->Weapon_OwnsThisID(TF_WEAPON_INVIS);
+	if (pInvisWatch && pInvisWatch->HasFeignDeath() && m_pOuter->IsAlive())
+	{
+		m_flCloakMeter = MIN(m_flCloakMeter, 40.0f);
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -10314,7 +10297,7 @@ float CTFPlayer::TeamFortress_CalculateMaxSpeed( bool bIgnoreSpecialAbility /*= 
 	if ( m_Shared.IsCarryingObject() && bCarryPenalty && bAllowSlowing )
 	{
 		// STAGING_ENGY
-		maxfbspeed *= 0.90f;
+		maxfbspeed *= 0.75f;
 	}
 
 	if ( m_Shared.IsLoserStateStunned() && bAllowSlowing )
@@ -13371,37 +13354,6 @@ void CTFPlayerShared::UpdateCloakMeter( void )
 		{
 			FadeInvis( 1.0f );
 		}
-
-		// Update Debuffs
-		// Decrease duration if cloaked
-#ifdef GAME_DLL
-		// staging_spy
-		float flReduction = gpGlobals->frametime * 0.75f;
-		for ( int i = 0; g_aDebuffConditions[i] != TF_COND_LAST; i++ )
-		{
-			if ( InCond( g_aDebuffConditions[i] ) )
-			{
-				if ( m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime != PERMANENT_CONDITION )
-				{			
-					m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime = MAX( m_ConditionData[g_aDebuffConditions[i]].m_flExpireTime - flReduction, 0 );
-				}
-				// Burning and Bleeding and extra timers
-				if ( g_aDebuffConditions[i] == TF_COND_BURNING )
-				{
-					// Reduce the duration of this burn
-					m_flAfterburnDuration -= flReduction;
-				}
-				else if ( g_aDebuffConditions[i] == TF_COND_BLEEDING )
-				{
-					// Reduce the duration of this bleeding 
-					FOR_EACH_VEC( m_PlayerBleeds, i )
-					{
-						m_PlayerBleeds[i].flBleedingRemoveTime -= flReduction;
-					}
-				}
-			}
-		}
-#endif
 	} 
 	else
 	{
@@ -13818,64 +13770,6 @@ CTFWeaponBuilder *CTFPlayerSharedUtils::GetBuilderForObjectType( CTFPlayer *pTFP
 	}
 
 	return NULL;
-}
-
-
-//-----------------------------------------------------------------------------
-// Purpose: Can player pick up this weapon?
-//-----------------------------------------------------------------------------
-bool CTFPlayer::CanPickupDroppedWeapon( const CTFDroppedWeapon *pWeapon )
-{
-	if ( !pWeapon->GetItem()->IsValid() )
-		return false;
-
-	int iClass = GetPlayerClass()->GetClassIndex();
-	if ( iClass == TF_CLASS_SPY && ( m_Shared.InCond( TF_COND_DISGUISED ) || m_Shared.GetPercentInvisible() > 0 ) )
-		return false;
-
- 	if ( IsTaunting() )
- 		return false;
-
-	if ( !IsAlive() )
-		return false;
-
-	// There's a rare case that the player doesn't have an active weapon. This shouldn't happen. 
-	// If you hit this assert, figure out and fix WHY the player doesn't have a weapon.
-	Assert( GetActiveTFWeapon() );
-	if ( !GetActiveTFWeapon() || !GetActiveTFWeapon()->CanPickupOtherWeapon() )
-		return false;
-
-	int iItemSlot = pWeapon->GetItem()->GetStaticData()->GetLoadoutSlot( iClass );
-	CBaseEntity *pOwnedWeaponToDrop = GetEntityForLoadoutSlot( iItemSlot );
-
-	return pOwnedWeaponToDrop && pWeapon->GetItem()->GetStaticData()->CanBeUsedByClass( iClass ) && IsValidPickupWeaponSlot( iItemSlot );
-}
-
-
-//-----------------------------------------------------------------------------
-// Purpose: Returns true if player is in range to pick up this weapon
-//-----------------------------------------------------------------------------
-CTFDroppedWeapon* CTFPlayer::GetDroppedWeaponInRange()
-{
-	// Check to see if a building we own is in front of us.
-	Vector vecForward;
-	AngleVectors( EyeAngles(), &vecForward );
-
-	trace_t tr;
-	UTIL_TraceLine( EyePosition(), EyePosition() + vecForward * TF_WEAPON_PICKUP_RANGE, MASK_SOLID | CONTENTS_DEBRIS, this, COLLISION_GROUP_NONE, &tr );
-
-	CTFDroppedWeapon *pDroppedWeapon = dynamic_cast< CTFDroppedWeapon * >( tr.m_pEnt );
-	if ( !pDroppedWeapon )
-		return NULL;
-
-	if ( !CanPickupDroppedWeapon( pDroppedWeapon ) )
-		return NULL;
-
-	// too far?
-	if ( EyePosition().DistToSqr( pDroppedWeapon->GetAbsOrigin() ) > Square( TF_WEAPON_PICKUP_RANGE ) )
-		return NULL;
-
-	return pDroppedWeapon;
 }
 
 //-----------------------------------------------------------------------------
