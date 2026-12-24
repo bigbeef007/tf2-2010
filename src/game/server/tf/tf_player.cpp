@@ -1528,14 +1528,6 @@ void CTFPlayer::RegenThink( void )
 		float flScale = RemapValClamped( flTimeSinceDamage, 5.0f, 10.0f, 1.0f, 2.0f );
 		float flRegenAmt = TF_REGEN_AMOUNT;
 
-		// If you are healing a hurt patient, increase your base regen
-		CTFPlayer *pPatient = ToTFPlayer( MedicGetHealTarget() );
-		if ( pPatient && pPatient->GetHealth() < pPatient->GetMaxHealth() )
-		{
-			// Double regen amount
-			flRegenAmt += TF_REGEN_AMOUNT;
-		}
-
 		flRegenAmt *= flScale;
 
 		// If the medic has this attribute, increase their regen.
@@ -9169,9 +9161,6 @@ bool CTFPlayer::CheckBlockBackstab( CTFPlayer *pTFAttacker )
 				CTFWearable *pItem = dynamic_cast<CTFWearable *>( pEntity );
 				pItem->Break();
 				pItem->AddEffects( EF_NODRAW );
-
-				// reset the charge.
-				m_Shared.SetItemChargeMeter( LOADOUT_POSITION_SECONDARY, 0.f );
 			}
 
 			// tell the bot his Razorback just got broken

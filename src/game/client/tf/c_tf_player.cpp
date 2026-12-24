@@ -10686,8 +10686,9 @@ void C_TFPlayer::FireGameEvent( IGameEvent *event )
 		if( eBonusEffect == kBonusEffect_None )
 		{
 			// Keep reading for these fields to keep replays happy
-			eBonusEffect = event->GetBool( "minicrit", false )	? kBonusEffect_MiniCrit : eBonusEffect;
+			// Mini-crits also carry the crit damage flag, so "minicrit" has to be applied last
 			eBonusEffect = event->GetBool( "crit", false )		? kBonusEffect_Crit		: eBonusEffect;
+			eBonusEffect = event->GetBool( "minicrit", false )	? kBonusEffect_MiniCrit : eBonusEffect;
 		}
 
 		// No effect to show?  Bail

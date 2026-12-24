@@ -62,7 +62,6 @@ enum charinfo_activepanels_t
 	CHAP_BACKPACK,
 	CHAP_CRAFTING,
 	CHAP_ARMORY,
-	CHAP_PAINTKIT_PREVIEW,
 };
 
 enum charinfosubbuttons_t
@@ -71,7 +70,6 @@ enum charinfosubbuttons_t
 	CHSB_CRAFTING,
 	CHSB_ARMORY,
 	CHSB_TRADING,
-	CHSB_PAINTKITS,
 
 	CHSB_NUM_BUTTONS
 };
@@ -97,7 +95,6 @@ public:
 	void			OpenToBackpack( void ) { OpenSubPanel( CHAP_BACKPACK ); }
 	void			OpenToCrafting( void ) { OpenSubPanel( CHAP_CRAFTING ); }
 	void			OpenToArmory( int iItemDef = 0 ) { m_iArmoryItemDef = iItemDef; OpenSubPanel( CHAP_ARMORY ); }
-	void			OpenToPaintkitPreview( CEconItemView* pItem, bool bFixedItem, bool bFixedPaintkit );
 	void			OpenSubPanel( charinfo_activepanels_t iPanel );
 	void			UpdateModelPanels( bool bOpenClassLoadout = true );
 
@@ -105,7 +102,6 @@ public:
 	CBackpackPanel	*GetBackpackPanel( void ) { return m_pBackpackPanel; }
 	CCraftingPanel	*GetCraftingPanel( void ) { return m_pCraftingPanel; }
 	CArmoryPanel	*GetArmoryPanel( void ) { return m_pArmoryPanel; }
-	CTFItemInspectionPanel* GetInspectionPanel( void ) { return m_pInspectPanel; }
 
 	void UpdateLabelFromClass( int nClass );
 	void UpdateLabelFromSubButton( int nButton );
@@ -129,6 +125,7 @@ public:
 	MESSAGE_FUNC( OnCraftingClosed, "CraftingClosed" );
 	MESSAGE_FUNC( OnArmoryClosed, "ArmoryClosed" );
 	MESSAGE_FUNC( OnCharInfoClosing, "CharInfoClosing" );
+	MESSAGE_FUNC( OnLoadoutBackPressed, "LoadoutBackPressed" );
 
 private:
 	void		RequestInventoryRefresh();
@@ -149,13 +146,13 @@ private:
 	CBackpackPanel		*m_pBackpackPanel;
 	CCraftingPanel		*m_pCraftingPanel;
 	CArmoryPanel		*m_pArmoryPanel;
-	CTFItemInspectionPanel *m_pInspectPanel;
 	vgui::Label			*m_pSelectLabel;
 	vgui::Label			*m_pLoadoutChangesLabel;
 	vgui::Label			*m_pNoSteamLabel;
 	vgui::Label			*m_pNoGCLabel;
 	vgui::Label			*m_pClassLabel;
 	CExLabel			*m_pItemsLabel;
+	CExLabel			*m_pSubButtonLabel;
 	int					m_iMouseXPos;
 	int					m_iMouseYPos;
 	int					m_iLabelSetToClass;
@@ -166,17 +163,17 @@ private:
 	float				m_flStartExplanationsAt;
 	int					m_iArmoryItemDef;
 
-	CPanelAnimationVarAliasType( int, m_iSelectLabelY, "selectlabely_default", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iSelectLabelOnChangesY, "selectlabely_onchanges", "0", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iSelectLabelY, "selectlabely_default", "300", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iSelectLabelOnChangesY, "selectlabely_onchanges", "290", "proportional_int" );
 
-	CPanelAnimationVarAliasType( int, m_iClassYPos,	"class_ypos", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassXDelta,  "class_xdelta", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassWideMin, "class_wide_min", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassWideMax, "class_wide_max", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassTallMin, "class_tall_min", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassTallMax, "class_tall_max", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassDistanceMin,	"class_distance_min", "0", "proportional_int" );
-	CPanelAnimationVarAliasType( int, m_iClassDistanceMax,	"class_distance_max", "0", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassYPos,	"class_ypos", "40", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassXDelta,  "class_xdelta", "5", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassWideMin, "class_wide_min", "60", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassWideMax, "class_wide_max", "100", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassTallMin, "class_tall_min", "120", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassTallMax, "class_tall_max", "200", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassDistanceMin,	"class_distance_min", "7", "proportional_int" );
+	CPanelAnimationVarAliasType( int, m_iClassDistanceMax,	"class_distance_max", "100", "proportional_int" );
 };
 
 #endif // CHARINFO_LOADOUT_SUBPANEL_H

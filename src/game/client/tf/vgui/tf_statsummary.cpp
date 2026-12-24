@@ -520,9 +520,9 @@ void CTFStatsSummaryPanel::ShowMapInfo( bool bShowMapInfo, bool bIsMVM /*= false
 {
 	if ( m_pMainBackground )
 	{
-		m_pMainBackground->SetVisible( !bShowMapInfo );
+		m_pMainBackground->SetVisible( true );
 	}
-	m_pPlayerData->SetVisible( bIsMVM || !bShowMapInfo );
+	m_pPlayerData->SetVisible( true );
 	m_pNextTipButton->SetVisible( m_bInteractive && !bShowMapInfo );
 	m_pResetStatsButton->SetVisible( m_bInteractive && !bShowMapInfo );
 
