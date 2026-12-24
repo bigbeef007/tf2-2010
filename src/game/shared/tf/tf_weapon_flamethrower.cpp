@@ -232,7 +232,8 @@ END_DATADESC()
 //-----------------------------------------------------------------------------
 CTFFlameThrower::CTFFlameThrower()
 #if defined( CLIENT_DLL )
-	m_FlameEffects( this )
+: 	m_FlameEffects( this )
+,	m_MmmmphEffect( this )
 #endif
 {
 	WeaponReset();
@@ -247,6 +248,7 @@ CTFFlameThrower::CTFFlameThrower()
 	m_pSpinUpSound = NULL;
 	m_szAccuracySound = NULL;
 	m_bEffectsThinking = false;
+	m_bFullRageEffect = false;
 #else
 	m_flTimeToStopHitSound = 0;
 #endif
@@ -322,6 +324,7 @@ void CTFFlameThrower::Precache( void )
 	PrecacheScriptSound( "TFPlayer.AirBlastImpact" );
 	PrecacheScriptSound( "Weapon_FlameThrower.AirBurstAttackDeflect" );
 	PrecacheParticleSystem( "deflect_fx" );
+	PrecacheParticleSystem( "drg_bison_idle" );
 	PrecacheParticleSystem( "medicgun_invulnstatus_fullcharge_blue" );
 	PrecacheParticleSystem( "medicgun_invulnstatus_fullcharge_red" );
 	PrecacheParticleSystem( "halloween_burningplayer_flyingbits" );
@@ -496,6 +499,7 @@ void CTFFlameThrower::UpdateOnRemove( void )
 {
 #ifdef CLIENT_DLL
 	m_FlameEffects.StopEffects();
+	m_MmmmphEffect.StopEffects();
 	StopPilotLight();
 	StopFullCritEffect();
 	m_bEffectsThinking = false;
@@ -1085,6 +1089,38 @@ void CTFFlameThrower::SetWeaponState( int nWeaponState )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
+void CTFFlameThrower::UseRage( void )
+{
+	if ( !IsRageFull() )
+		return;
+
+	CTFPlayer *pPlayer = GetTFPlayerOwner();
+	if ( !pPlayer )
+		return;
+
+	if ( !pPlayer->IsAllowedToTaunt() )
+		return;
+
+	float flNextAttack = m_flNextSecondaryAttack;
+
+#if GAME_DLL
+	// Do a taunt so everyone has a chance to run
+	pPlayer->Taunt( TAUNT_BASE_WEAPON );
+	if ( pPlayer->m_Shared.IsRageDraining() )
+	{
+		// taunt succeeded
+		flNextAttack = gpGlobals->curtime + 1.0f;
+	}
+#else
+	flNextAttack = gpGlobals->curtime + 1.0f;
+#endif
+
+	m_flNextSecondaryAttack = flNextAttack;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: 
+//-----------------------------------------------------------------------------
 void CTFFlameThrower::SecondaryAttack()
 {
 	CTFPlayer *pOwner = GetTFPlayerOwner();
@@ -1128,6 +1164,12 @@ void CTFFlameThrower::SecondaryAttack()
 	float flMultAmmoPerShot = 1.0f;
 	CALL_ATTRIB_HOOK_FLOAT( flMultAmmoPerShot, mult_airblast_cost );
 	int iAmmoPerShot = tf_flamethrower_burstammo.GetInt() * flMultAmmoPerShot;
+
+	if ( iBuffType != 0 )
+	{
+		UseRage();
+		return;
+	}
 
 	if ( iAmmo < iAmmoPerShot )
 		return;
@@ -1993,7 +2035,7 @@ void CTFFlameThrower::ResetFlameHitCount( void )
 	m_iActiveFlames = 0;
 }
 
-/* // hoovy: same thing here, I think its all phlog mmmmph code but unsure
+
 //-----------------------------------------------------------------------------
 // Purpose: UI Progress
 //-----------------------------------------------------------------------------
@@ -2033,7 +2075,7 @@ bool CTFFlameThrower::EffectMeterShouldFlash( void )
 	else
 		return false;
 }
-*/
+
 
 //-----------------------------------------------------------------------------
 // Purpose: Returns the position of the tip of the muzzle
@@ -2198,6 +2240,20 @@ void CTFFlameThrower::OnDataChanged(DataUpdateType_t updateType)
 			m_pFiringAccuracyLoop = NULL;
 		}
 	}
+
+	if ( GetBuffType() > 0 )
+	{
+		if ( !m_bFullRageEffect && pPlayerOwner && pPlayerOwner->m_Shared.GetRageMeter() >= 100.0f )
+		{
+			m_bFullRageEffect = true;
+			m_MmmmphEffect.StartEffects( pPlayerOwner, FullCritChargedEffectName() );
+		}
+		else if ( m_bFullRageEffect && pPlayerOwner && pPlayerOwner->m_Shared.GetRageMeter() < 100.0f )
+		{
+			StopFullCritEffect();
+			m_MmmmphEffect.StopEffects();
+		}
+	}
 }
 
 
@@ -2227,6 +2283,18 @@ void CTFFlameThrower::SetDormant( bool bDormant )
 //-----------------------------------------------------------------------------
 int CTFFlameThrower::GetWorldModelIndex( void )
 {
+	// Pyro bubble wand support.
+	if ( GetFlameThrowerMode() == TF_FLAMETHROWER_MODE_RAINBOW )
+	{
+		CTFPlayer *pPlayer = ToTFPlayer( GetOwner() );
+		if ( pPlayer && pPlayer->m_Shared.InCond( TF_COND_TAUNTING ) && pPlayer->m_Shared.GetTauntIndex() == TAUNT_BASE_WEAPON )
+		{
+			// While we are taunting, replace our normal world model with the bubble wand.
+			m_iWorldModelIndex = modelinfo->GetModelIndex( TF_WEAPON_BUBBLE_WAND_MODEL );
+			return m_iWorldModelIndex;
+		}
+	}
+
 	return BaseClass::GetWorldModelIndex();
 }
 
@@ -2314,6 +2382,11 @@ void CTFFlameThrower::StartFlame()
 		else
 		{
 			char *pchFireHitSound = "Weapon_FlameThrower.FireHit";
+
+			if ( GetFlameThrowerMode() == TF_FLAMETHROWER_MODE_RAINBOW )
+			{
+				pchFireHitSound = "Weapon_Rainblower.FireHit";
+			}
 
 			CLocalPlayerFilter filter;
 			m_pFiringHitLoop = controller.SoundCreate( filter, entindex(), pchFireHitSound );	
@@ -2417,6 +2490,16 @@ void CTFFlameThrower::StopPilotLight()
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
+void CTFFlameThrower::StopFullCritEffect()
+{
+	m_bFullRageEffect = false;
+
+	m_MmmmphEffect.StopEffects();
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: 
+//-----------------------------------------------------------------------------
 void CTFFlameThrower::RestartParticleEffect( void )
 {
 	CTFPlayer *pOwner = GetTFPlayerOwner();
@@ -2448,7 +2531,16 @@ const char* CTFFlameThrower::FlameEffectName( bool bIsFirstPersonView )
 		return "flamethrower_halloween";
 	}
 
-	return GetNewFlameEffectInternal( pOwner->GetTeamNumber(), false );
+	switch ( GetFlameThrowerMode() )
+	{
+	case TF_FLAMETHROWER_MODE_PHLOG:	return "drg_phlo_stream_new_flame";
+	case TF_FLAMETHROWER_MODE_GIANT:	return "flamethrower_giant_mvm_new_flame";
+	case TF_FLAMETHROWER_MODE_RAINBOW:	return "flamethrower_rainbow_new_flame";
+	default:							
+		{
+			return GetNewFlameEffectInternal( pOwner->GetTeamNumber(), false );
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -2465,7 +2557,17 @@ const char* CTFFlameThrower::FlameCritEffectName( bool bIsFirstPersonView )
 	{
 		return ( pOwner->GetTeamNumber() == TF_TEAM_BLUE ? "flamethrower_halloween_crit_blue" : "flamethrower_halloween_crit_red" );
 	}
-	return GetNewFlameEffectInternal( pOwner->GetTeamNumber(), true );
+
+	switch ( GetFlameThrowerMode() )
+	{
+	case TF_FLAMETHROWER_MODE_PHLOG:	return "drg_phlo_stream_crit_new_flame";
+	case TF_FLAMETHROWER_MODE_GIANT:	return "flamethrower_crit_giant_mvm_new_flame";
+	case TF_FLAMETHROWER_MODE_RAINBOW:	return "flamethrower_rainbow_new_flame";
+	default:
+		{
+			return GetNewFlameEffectInternal( pOwner->GetTeamNumber(), true );
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -2513,7 +2615,7 @@ const char* CTFFlameThrower::GetParticleEffectName( void )
 
 	return pszParticleEffect;
 }
-/* // hoovy: I think this entire block is part of the phlog mmmmph code but uncertain
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -2551,7 +2653,7 @@ void CTFFlameThrower::ClientEffectsThink( void )
 	}
 
 	SetContextThink( &CTFFlameThrower::ClientEffectsThink, gpGlobals->curtime + 0.1f + RandomFloat( 1.0f, 5.0f ) * flRageInverse, "EFFECTS_THINK" );
-} */
+}
 
 //-----------------------------------------------------------------------------
 // Purpose: 

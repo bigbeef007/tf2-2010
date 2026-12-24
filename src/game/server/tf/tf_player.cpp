@@ -1353,6 +1353,8 @@ void CTFPlayer::TFPlayerThink()
 				WRITE_BYTE( entindex() );
 			MessageEnd();
 
+			// DispatchParticleEffect( "drg_wrenchmotron_teleport", PATTACH_ABSORIGIN );
+
 			switch( GetTeamNumber() )
 			{
 			case TF_TEAM_RED:
@@ -4633,7 +4635,7 @@ void CTFPlayer::ValidateWeapons( TFPlayerClassData_t *pData, bool bResetWeapons 
 	}
 
 	// Prevent a rage exploit with changing items outside of a spawn room
-	if ( ( IsPlayerClass( TF_CLASS_SOLDIER ) || IsPlayerClass( TF_CLASS_SNIPER ) ) && !bFoundBuffItem )
+	if ( ( IsPlayerClass( TF_CLASS_SOLDIER ) || IsPlayerClass( TF_CLASS_PYRO ) || IsPlayerClass( TF_CLASS_SNIPER ) ) && !bFoundBuffItem )
 	{
 		m_Shared.SetRageMeter( 0.0f );
 	}
@@ -8057,6 +8059,18 @@ void HandleRageGain( CTFPlayer *pPlayer, unsigned int iRequiredBuffFlags, float 
 	{
 		CTFBuffItem *pBuffItem = dynamic_cast<CTFBuffItem*>( pPlayer->Weapon_OwnsThisID( TF_WEAPON_BUFF_ITEM ) );
 		unsigned int iBuffId = pBuffItem ? pBuffItem->GetBuffType() : 0;
+		if ( iBuffId < ARRAYSIZE( g_RageBuffTypes ) )
+		{
+			if ( g_RageBuffTypes[iBuffId].m_iBuffFlags & iRequiredBuffFlags )
+			{
+				pPlayer->m_Shared.ModifyRage( g_RageBuffTypes[iBuffId].m_fRageScale * ( flDamage / fInverseRageGainScale ) );
+			}
+		}
+	}
+	else if ( pPlayer->IsPlayerClass( TF_CLASS_PYRO ) )
+	{
+		CTFFlameThrower *pFlameThrower = dynamic_cast<CTFFlameThrower*>( pPlayer->Weapon_OwnsThisID( TF_WEAPON_FLAMETHROWER ) );
+		unsigned int iBuffId = pFlameThrower ? pFlameThrower->GetBuffType() : 0;
 		if ( iBuffId < ARRAYSIZE( g_RageBuffTypes ) )
 		{
 			if ( g_RageBuffTypes[iBuffId].m_iBuffFlags & iRequiredBuffFlags )
@@ -16650,7 +16664,30 @@ void CTFPlayer::Taunt( taunts_t iTauntIndex, int iTauntConcept )
 	CTFWeaponBase *pActiveWeapon = m_Shared.GetActiveTFWeapon();
 	if ( iTauntIndex == TAUNT_BASE_WEAPON )
 	{
-		if ( IsPlayerClass( TF_CLASS_SCOUT ) )
+		// phlogistinator
+		if ( IsPlayerClass( TF_CLASS_PYRO ) && m_Shared.GetRageMeter() >= 100.0f && 
+			 StringHasPrefix( szResponse, "scenes/player/pyro/low/taunt01" ) )
+		{
+			// Pyro Rage!
+			CBaseCombatWeapon *pWeapon = GetActiveWeapon();
+			if ( pWeapon )
+			{
+				int iBuffType = 0;
+				CALL_ATTRIB_HOOK_INT_ON_OTHER( pWeapon, iBuffType, set_buff_type );
+
+				if ( iBuffType > 0 )
+				{
+					// Time for crits!
+					m_Shared.ActivateRageBuff( this, iBuffType );
+
+					// Pyro needs high defense while he's taunting
+					//m_Shared.AddCond( TF_COND_DEFENSEBUFF_HIGH, 3.0f );
+					m_Shared.AddCond( TF_COND_INVULNERABLE_USER_BUFF, 2.60f );
+					m_Shared.AddCond( TF_COND_MEGAHEAL, 2.60f );
+				}
+			}
+		}
+		else if ( IsPlayerClass( TF_CLASS_SCOUT ) )
 		{
 			if ( m_Shared.InCond( TF_COND_PHASE ) == false )
 			{
@@ -16674,6 +16711,35 @@ void CTFPlayer::Taunt( taunts_t iTauntIndex, int iTauntConcept )
 				{
 					AwardAchievement( ACHIEVEMENT_TF_HEAVY_EAT_SANDWICHES );
 				}
+			}
+		}
+	}
+	else if ( iTauntIndex == TAUNT_SPECIAL )
+	{
+		if ( IsPlayerClass( TF_CLASS_ENGINEER ) )
+		{
+			// Wrenchmotron taunt teleport home effect
+			if ( !Q_stricmp( szResponse, "scenes/player/engineer/low/taunt_drg_melee.vcd" ) )
+			{
+				m_bIsTeleportingUsingEurekaEffect = true;
+
+				m_teleportHomeFlashTimer.Start( 1.9f );
+
+				// play teleport sound at location we are leaving
+				Vector soundOrigin = WorldSpaceCenter();
+				CPASAttenuationFilter filter( soundOrigin );
+
+				EmitSound_t ep;
+				ep.m_nChannel = CHAN_STATIC;
+				ep.m_pSoundName = "Weapon_DRG_Wrench.Teleport";
+				ep.m_flVolume = 1.0f;
+				ep.m_SoundLevel = SNDLVL_150dB;
+				ep.m_nFlags = 0;
+				ep.m_nPitch = PITCH_NORM;
+				ep.m_pOrigin = &soundOrigin;
+
+				int worldEntIndex = 0;
+				EmitSound( filter, worldEntIndex, ep );
 			}
 		}
 	}
