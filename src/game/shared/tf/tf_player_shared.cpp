@@ -10639,24 +10639,6 @@ float CTFPlayer::TeamFortress_CalculateMaxSpeed( bool bIgnoreSpecialAbility /*= 
 
 	if ( playerclass == TF_CLASS_MEDIC )
 	{
-		if ( pWeapon )
-		{
-			CWeaponMedigun *pMedigun = dynamic_cast< CWeaponMedigun* >( pWeapon );
-			if ( pMedigun )
-			{
-				// Medics match faster classes when healing them
-				CTFPlayer *pHealTarget = ToTFPlayer( pMedigun->GetHealTarget() );
-				if ( pHealTarget )
-				{
-					// The Quick-Fix attaches to charging demos
-					bool bCharge = ( pMedigun->GetMedigunType() == MEDIGUN_QUICKFIX && pHealTarget->m_Shared.InCond( TF_COND_SHIELD_CHARGE ) );
-
-					const float flHealTargetMaxSpeed = ( bCharge ) ? tf_max_charge_speed.GetFloat() : pHealTarget->TeamFortress_CalculateMaxSpeed( true );
-					maxfbspeed = Max( maxfbspeed, flHealTargetMaxSpeed );
-				}
-			}
-		}
-
 		// Special bone saw
 		int iTakeHeads = 0;
 		CALL_ATTRIB_HOOK_INT( iTakeHeads, add_head_on_hit );
