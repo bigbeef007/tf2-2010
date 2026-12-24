@@ -99,9 +99,7 @@
 #include "tf_logic_robot_destruction.h"
 #include "econ_notifications.h"
 #include "tf_weapon_buff_item.h"
-#include "tf_dropped_weapon.h"
 #include "tf_hud_notification_panel.h"
-#include "tf_dropped_weapon.h"
 #include "eiface.h"
 #include "filesystem.h"
 #include "debugoverlay_shared.h"
@@ -206,7 +204,7 @@ ConVar cl_autoreload( "cl_autoreload", "1", FCVAR_USERINFO | FCVAR_ARCHIVE, "Whe
 
 ConVar tf_respawn_on_loadoutchanges( "tf_respawn_on_loadoutchanges", "1", FCVAR_ARCHIVE, "When set to 1, you will automatically respawn whenever you change loadouts inside a respawn zone." );
 
-ConVar sb_dontshow_maxplayer_warning( "sb_dontshow_maxplayer_warning", "0", FCVAR_ARCHIVE );
+ConVar sb_dontshow_maxplayer_warning( "sb_dontshow_maxplayer_warning", "1", FCVAR_ARCHIVE );
 ConVar sb_close_browser_on_connect( "sb_close_browser_on_connect", "1", FCVAR_ARCHIVE );
 
 ConVar tf_spectate_pyrovision( "tf_spectate_pyrovision", "0", FCVAR_ARCHIVE, "When on, spectator will see the world with Pyrovision active", VisionMode_ChangeCallback );
@@ -2550,12 +2548,6 @@ CEconItemView *GetEconItemViewFromProxyEntity( void *pEntity )
 		{
 			return pViewModel->GetWeapon()->GetAttributeContainer()->GetItem();
 		}
-
-		CTFDroppedWeapon *pDroppedWeapon = dynamic_cast<CTFDroppedWeapon*>( pBaseEntity );
-		if ( pDroppedWeapon && pDroppedWeapon->GetItem() && pDroppedWeapon->GetItem()->GetItemDefIndex() != INVALID_ITEM_DEF_INDEX )
-		{
-			return pDroppedWeapon->GetItem();
-		}
 	}
 	// No direct entity, might be a EconItem (PlayerModelPanels)
 	else
@@ -3194,23 +3186,6 @@ bool CStatTrakDigitProxy::HelperOnBindGetStatTrakScore( void *pC_BaseEntity, int
 				{
 					*piScore = unScore;
 					bReturnValue = true;
-				}
-			}
-			else
-			{
-				// Are we dealing with a dropped weapon?
-				C_BaseEntity* pParent = pEntity->GetMoveParent();
-				CTFDroppedWeapon* pDroppedWeapon = dynamic_cast<CTFDroppedWeapon*>( pParent );
-
-				if ( pDroppedWeapon )
-				{
-					// We're able to extract item attributes from dropped weapons, including strange count
-					CEconItemView* pItem = pDroppedWeapon->GetItem();
-					if ( pItem && pItem->FindAttribute( GetKillEaterAttr_Score( 0 ), &unScore ) )
-					{
-						*piScore = unScore;
-						bReturnValue = true;
-					}
 				}
 			}
 		}
@@ -10606,8 +10581,9 @@ void C_TFPlayer::FireGameEvent( IGameEvent *event )
 		if( eBonusEffect == kBonusEffect_None )
 		{
 			// Keep reading for these fields to keep replays happy
-			eBonusEffect = event->GetBool( "minicrit", false )	? kBonusEffect_MiniCrit : eBonusEffect;
+			// Mini-crits also carry the crit damage flag, so "minicrit" has to be applied last
 			eBonusEffect = event->GetBool( "crit", false )		? kBonusEffect_Crit		: eBonusEffect;
+			eBonusEffect = event->GetBool( "minicrit", false )	? kBonusEffect_MiniCrit : eBonusEffect;
 		}
 
 		// No effect to show?  Bail

@@ -495,7 +495,6 @@
 			"static_attrs"
 			{
 				"min_viewmodel_offset"		"10 0 -6"
-				"crit_dmg_falloff"		"1"
 			}
 			"attributes"
 			{
@@ -762,11 +761,6 @@
 				{
 					"attribute_class"		"is_a_sword"
 					"value"		"72"
-				}
-				"provide on active"
-				{
-					"attribute_class"		"provide_on_active"
-					"value"		"1"
 				}
 				"damage bonus"
 				{
@@ -2430,12 +2424,12 @@
 			"baseitem"		"0"
 			"min_ilevel"		"1"
 			"max_ilevel"		"1"
-			"attach_to_hands"		"1"
 			"inspect_panel_dist"		"40"
 			"image_inventory"		"backpack/weapons/w_models/w_shotgun"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"		"models/weapons/c_models/c_shotgun/c_shotgun.mdl"
+			//"model_player"		"models/weapons/c_models/c_shotgun/c_shotgun.mdl"
+			"model_world"	"models/weapons/w_models/w_shotgun.mdl"
 			"mouse_pressed_sound"		"ui/item_heavy_gun_pickup.wav"
 			"drop_sound"		"ui/item_heavy_gun_drop.wav"
 			"particle_suffix"		"shotgun"
@@ -2787,7 +2781,7 @@
 				"dmg taken from blast reduced"
 				{
 					"attribute_class"		"mult_dmgtaken_from_explosions"
-					"value"		"0.7"
+					"value"		"0.6"
 				}
 				"allowed in medieval mode"
 				{
@@ -3097,6 +3091,7 @@
 			}
 			"attach_to_hands"	"1"
 			"model_player"	"models/weapons/c_models/c_shotgun/c_shotgun.mdl"
+			"model_world"	"models/weapons/w_models/w_shotgun.mdl"
 			"baseitem"		"1"
 		}
 		"10"
@@ -3876,28 +3871,18 @@
 			{
 				"slow enemy on hit"
 				{
-					"attribute_class"		"mult_onhit_enemyspeed"
-					"value"		"1.0"
+					"attribute_class"	"mult_onhit_enemyspeed"
+					"value"	"1.0"
 				}
 				"damage penalty"
 				{
-					"attribute_class"		"mult_dmg"
-					"value"		"0.75"
-				}
-				"minigun spinup time increased"
-				{
-					"attribute_class"		"mult_minigun_spinup_time"
-					"value"		"1.3"
+					"attribute_class"	"mult_dmg"
+					"value"	"0.75"
 				}
 				"lunchbox adds minicrits"
 				{
-					"attribute_class"		"set_weapon_mode"
-					"value"		"1"
-				}
-				"spunup_damage_resistance"
-				{
-					"attribute_class"		"spunup_damage_resistance"
-					"value"		"0.80"
+					"attribute_class"	"set_weapon_mode"
+					"value"	"1"
 				}
 			}
 			"visuals"
@@ -4590,11 +4575,6 @@
 					"attribute_class"		"allowed_in_medieval_mode"
 					"value"		"1"
 				}
-				"patient overheal penalty"
-				{
-					"attribute_class"		"mult_patient_overheal_penalty"
-					"value"		"0.0"
-				}
 			}
 			"mouse_pressed_sound"		"ui/item_wood_pole_pickup.wav"
 			"drop_sound"		"ui/item_wood_pole_drop.wav"
@@ -4656,33 +4636,28 @@
 			{
 				"set cloak is feign death"
 				{
-					"attribute_class"		"set_weapon_mode"
-					"value"		"1"
+					"attribute_class"	"set_weapon_mode"
+					"value"	"1"
 				}
-				"cloak consume rate decreased"
+				"mult cloak meter consume rate"
 				{
-					"attribute_class"		"mult_cloak_meter_consume_rate"
-					"value"		"0.6"
-				}
-				"cloak_consume_on_feign_death_activate"
-				{
-					"attribute_class"		"cloak_consume_on_feign_death_activate"
-					"value"		"0.5"
+					"attribute_class"	"mult_cloak_meter_consume_rate"
+					"value"	"1.6"
 				}
 				"mult cloak meter regen rate"
 				{
-					"attribute_class"		"mult_cloak_meter_regen_rate"
-					"value"		"1.5"
+					"attribute_class"	"mult_cloak_meter_regen_rate"
+					"value"	"1.8"
 				}
-				"mod_cloak_no_regen_from_items"
+				"ReducedCloakFromAmmo"
 				{
-					"attribute_class"		"mod_cloak_no_regen_from_items"
-					"value"		"1"
+					"attribute_class"	"ReducedCloakFromAmmo"
+					"value"	"0.65"
 				}
 				"kill eater score type"
 				{
-					"attribute_class"		"kill_eater_score_type"
-					"value"		"9"
+					"attribute_class"	"kill_eater_score_type"
+					"value"				"9"								
 				}
 			}
 			"mouse_pressed_sound"		"ui/item_watch_pickup.wav"
@@ -7326,8 +7301,8 @@
 			}
 			"item_name"		"#TF_Unique_Lunchbox_Chocolate"
 			"item_description"		"#TF_Lunchbox_Chocolate_desc"
-			"image_inventory"		"backpack/workshop/weapons/c_models/c_chocolate/c_chocolate"
-			"model_player"		"models/workshop/weapons/c_models/c_chocolate/c_chocolate.mdl"
+			"image_inventory"		"backpack/weapons/c_models/c_chocolate/c_chocolate"
+			"model_player"		"models/weapons/c_models/c_chocolate/c_chocolate.mdl"
 			"propername"		"1"
 			"inspect_panel_dist"		"31"
 			"used_by_classes"
@@ -7338,7 +7313,7 @@
 			{
 				"min_viewmodel_offset"		"10 0 -11"
 				"item_meter_charge_type"		"1"
-				"item_meter_charge_rate"		"10"
+				"item_meter_charge_rate"		"30"
 				"meter_label"		"#TF_Sandwich"
 			}
 			"attributes"

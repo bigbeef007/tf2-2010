@@ -35,7 +35,6 @@ class C_TFRagdoll;
 class C_TFWearable;
 class C_CaptureZone;
 class C_MerasmusBombEffect;
-class C_TFDroppedWeapon;
 
 extern ConVar tf_medigun_autoheal;
 extern ConVar cl_autorezoom;
@@ -895,9 +894,6 @@ public:
 	
 	void SetSecondaryLastWeapon( CBaseCombatWeapon *pSecondaryLastWeapon ) { m_hSecondaryLastWeapon = pSecondaryLastWeapon; }
 	CBaseCombatWeapon* GetSecondaryLastWeapon() const { return m_hSecondaryLastWeapon; }
-
-	bool CanPickupDroppedWeapon( const C_TFDroppedWeapon *pWeapon );
-	C_TFDroppedWeapon* GetDroppedWeaponInRange();
 
 	bool HasCampaignMedal( int iMedal );
 	CampaignMedalDisplayType_t GetCampaignMedalType( void );

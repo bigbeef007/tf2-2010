@@ -2,11 +2,15 @@
 
 #include "cbase.h"
 #include "tf_hud_mainmenuoverride.h"
+#include "achievementmgr.h"
+#include "iachievementmgr.h"
 #include "ienginevgui.h"
 #include "tf_viewport.h"
 #include "clientmode_tf.h"
 #include "confirm_dialog.h"
 #include <vgui/ILocalize.h>
+#include "tf_hud_statpanel.h"
+#include "tf_shareddefs.h"
 #include "tf_controls.h"
 #include "tf_gamerules.h"
 #include "tf_statsummary.h"
@@ -30,19 +34,13 @@
 #include "sourcevr/isourcevirtualreality.h"
 #include "materialsystem/imaterialsystem.h"
 #include "materialsystem/materialsystem_config.h"
-#include "tf_warinfopanel.h"
-#include "quest_log_panel.h"
 #include "tf_item_inventory.h"
 #include "quest_log_panel.h"
 #include "econ_quests.h"
 #include "tf_matchmaking_shared.h"
 #include "tf_lobby_container_frame_comp.h"
-#include "tf_lobby_container_frame_mvm.h"
 #include "tf_lobby_container_frame_casual.h"
 #include "tf_badge_panel.h"
-#include "tf_quest_map_panel.h"
-#include "tf_matchmaking_dashboard_explanations.h"
-#include "tf_matchmaking_dashboard_comp_rank_tooltip.h"
 #include "tf_rating_data.h"
 #include "tf_progression.h"
 
@@ -54,11 +52,7 @@
 #include "icommandline.h"
 #include "vgui/ISystem.h"
 #include "mute_player_dialog.h"
-#include "tf_quest_map_utils.h"
-#include "tf_matchmaking_dashboard.h"
-#include "tf_pvp_rank_panel.h"
 
-#include "econ_paintkit.h"
 #include "ienginevgui.h"
 
 
@@ -95,12 +89,6 @@ void cc_tf_mainmenu_match_panel_type( IConVar *pConVar, const char *pOldString, 
 
 ConVar tf_recent_achievements( "tf_recent_achievements", "0", FCVAR_ARCHIVE );
 ConVar tf_find_a_match_hint_viewed( "tf_find_a_match_hint_viewed", "0", FCVAR_ARCHIVE );
-ConVar tf_training_has_prompted_for_training( "tf_training_has_prompted_for_training", "0", FCVAR_ARCHIVE, "Whether the user has been prompted for training" );
-ConVar tf_training_has_prompted_for_offline_practice( "tf_training_has_prompted_for_offline_practice", "0", FCVAR_ARCHIVE, "Whether the user has been prompted to try offline practice." );
-ConVar tf_training_has_prompted_for_forums( "tf_training_has_prompted_for_forums", "0", FCVAR_ARCHIVE, "Whether the user has been prompted to view the new user forums." );
-ConVar tf_training_has_prompted_for_options( "tf_training_has_prompted_for_options", "0", FCVAR_ARCHIVE, "Whether the user has been prompted to view the TF2 advanced options." );
-ConVar tf_training_has_prompted_for_loadout( "tf_training_has_prompted_for_loadout", "0", FCVAR_ARCHIVE, "Whether the user has been prompted to equip something in their loadout." );
-ConVar cl_ask_bigpicture_controller_opt_out( "cl_ask_bigpicture_controller_opt_out", "0", FCVAR_ARCHIVE, "Whether the user has opted out of being prompted for controller support in Big Picture." );
 ConVar cl_mainmenu_operation_motd_start( "cl_mainmenu_operation_motd_start", "0", FCVAR_ARCHIVE | FCVAR_HIDDEN );
 ConVar cl_mainmenu_operation_motd_reset( "cl_mainmenu_operation_motd_reset", "0", FCVAR_ARCHIVE | FCVAR_HIDDEN );
 ConVar cl_mainmenu_safemode( "cl_mainmenu_safemode", "0", FCVAR_NONE, "Enable safe mode", cc_tf_safemode_toggle );
@@ -149,6 +137,7 @@ CHudMainMenuOverride::CHudMainMenuOverride( IViewPort *pViewPort ) : BaseClass( 
 	m_pVRModeBackground = NULL;
 
 	m_pButtonKV = NULL;
+	m_pCVButton = NULL;
 	m_pQuitButton = NULL;
 	m_pDisconnectButton = NULL;
 	m_pBackToReplaysButton = NULL;
@@ -159,6 +148,7 @@ CHudMainMenuOverride::CHudMainMenuOverride( IViewPort *pViewPort ) : BaseClass( 
 	m_bReloadedAllMOTDs = false;
 	m_iCurrentMOTD = -1;
 	m_bInitMOTD = false;
+	m_bMainMenuInitialized = false;
 
 	m_pMOTDPanel = NULL;
 	m_pMOTDShowPanel = NULL;
@@ -182,10 +172,6 @@ CHudMainMenuOverride::CHudMainMenuOverride( IViewPort *pViewPort ) : BaseClass( 
 
 	m_iCharacterImageIdx = -1;
 
-
-	m_flCheckTrainingAt = 0;
-	m_bWasInTraining = false;
-
 	ScheduleItemCheck();
 
  	m_pToolTip = new CMainMenuToolTip( this );
@@ -195,16 +181,13 @@ CHudMainMenuOverride::CHudMainMenuOverride( IViewPort *pViewPort ) : BaseClass( 
 	m_pToolTipEmbeddedPanel->MoveToFront();
  	m_pToolTip->SetEmbeddedPanel( m_pToolTipEmbeddedPanel );
 	m_pToolTip->SetTooltipDelay( 0 );
-
-	ListenForGameEvent( "gc_new_session" );
-	ListenForGameEvent( "item_schema_initialized" );
-	ListenForGameEvent( "store_pricesheet_updated" );
-	ListenForGameEvent( "gameui_activated" );
-	ListenForGameEvent( "party_updated" );
-	ListenForGameEvent( "server_spawn" );
-
-	m_pRankPanel = new CPvPRankPanel( this, "rankpanel" );
-	m_pRankModelPanel = new CPvPRankPanel( this, "rankmodelpanel" );
+	
+	ListenForGameEvent("gc_new_session");
+	ListenForGameEvent("item_schema_initialized");
+	ListenForGameEvent("store_pricesheet_updated");
+	ListenForGameEvent("gameui_activated");
+	ListenForGameEvent("party_updated");
+	ListenForGameEvent("server_spawn");
 
 	// Create our MOTD scrollable section
 	m_pMOTDPanel = new vgui::EditablePanel( this, "MOTD_Panel" );
@@ -244,6 +227,18 @@ CHudMainMenuOverride::CHudMainMenuOverride( IViewPort *pViewPort ) : BaseClass( 
 
 	//m_pWatchStreamsPanel = new CTFStreamListPanel( this, "StreamListPanel" );
 	m_pCharacterImagePanel = new ImagePanel( this, "TFCharacterImage" );
+
+	//let's create them nyow
+	m_pLeftDataPanel = NULL;
+	m_pRightDataPanel = NULL;
+	m_pAvatarImage = new CAvatarImagePanel(this, "AvatarImage");
+	m_pClassImage = new vgui::ImagePanel(this, "ChallengeClassImage");
+
+	m_pWelcomeLabel = NULL;
+	m_pAchievementsLabel = NULL;
+	m_pChallengeLabel = NULL;
+	m_pSubTextLabel = NULL;
+	m_pChallengeToBeatLabel = NULL;
 
 	vgui::ivgui()->AddTickSignal( GetVPanel(), 50 );
 }
@@ -334,11 +329,305 @@ void CHudMainMenuOverride::AttachToGameUI( void )
 	SetCursor(dc_arrow);
 }
 
+ConVar tf_last_store_pricesheet_version( "tf_last_store_pricesheet_version", "0", FCVAR_CLIENTDLL | FCVAR_ARCHIVE | FCVAR_DONTRECORD | FCVAR_HIDDEN );
+
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-ConVar tf_last_store_pricesheet_version( "tf_last_store_pricesheet_version", "0", FCVAR_CLIENTDLL | FCVAR_ARCHIVE | FCVAR_DONTRECORD | FCVAR_HIDDEN );
+void CHudMainMenuOverride::UpdateWelcome()
+{
+	if (steamapicontext && steamapicontext->SteamUser() && steamapicontext->SteamFriends())
+	{
+		wchar_t wszPlayerName[256];
+		wchar_t wszResult[256];
 
+		const wchar_t* pszBase = g_pVGuiLocalize->Find("#WelcomeBack");
+		if (pszBase)
+		{
+			g_pVGuiLocalize->ConvertANSIToUnicode(
+				steamapicontext->SteamFriends()->GetPersonaName(),
+				wszPlayerName,
+				sizeof(wszPlayerName)
+			);
+
+			//todo: test if this string gets properly replaced for non-english clients
+			V_wcscpy_safe(wszResult, pszBase);
+
+			wchar_t* pToken = wcsstr(wszResult, L"%playername%");
+			if (pToken)
+			{
+				wchar_t wszTemp[256];
+				wcsncpy(wszTemp, pToken + wcslen(L"%playername%"), ARRAYSIZE(wszTemp));
+				wszTemp[ARRAYSIZE(wszTemp) - 1] = L'\0';
+
+				wcsncpy(pToken, wszPlayerName, ARRAYSIZE(wszResult) - (pToken - wszResult));
+				wcsncat(wszResult, wszTemp, ARRAYSIZE(wszResult) - wcslen(wszResult) - 1);
+			}
+
+			///					   !!! CUSTOM HUD/UI WARNING !!!
+			/// If your making custom hud/ui work for TF2 Pre-Conomy, you must include
+			///						WelcomeLabel, AvatarImage
+			/// otherwise the game WILL CRASH on launch.
+
+			//CExLabel* pWelcomeLabel = dynamic_cast<CExLabel*>(FindChildByName("WelcomeLabel"));
+			//CExLabel *pWelcomeLabel = dynamic_cast<CExLabel*>("TopLeftDataPanel", FindChildByName("WelcomeLabel"));
+			if (m_pWelcomeLabel)
+			{
+				m_pWelcomeLabel->SetText(wszResult);
+			}
+
+			//pAvatar = dynamic_cast<CAvatarImagePanel*>(FindChildByName("AvatarImage"));
+			if (m_pAvatarImage)
+			{
+				m_pAvatarImage->SetShouldDrawFriendIcon(false);
+				m_pAvatarImage->SetPlayer(steamapicontext->SteamUser()->GetSteamID(), k_EAvatarSize64x64);
+			}
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CHudMainMenuOverride::UpdateChallenge(void)
+{
+	static const char* s_pszClassImages[] =
+	{
+		"",
+		"../vgui/class_sel_sm_scout_blu",
+		"../vgui/class_sel_sm_sniper_blu",
+		"../vgui/class_sel_sm_soldier_blu",
+		"../vgui/class_sel_sm_demo_blu",
+		"../vgui/class_sel_sm_medic_blu",
+		"../vgui/class_sel_sm_heavy_blu",
+		"../vgui/class_sel_sm_pyro_blu",
+		"../vgui/class_sel_sm_spy_blu",
+		"../vgui/class_sel_sm_engineer_blu",
+	};
+
+	struct StatEntry_t
+	{
+		TFStatType_t    statType;
+		const char* pszStatName;
+	};
+
+	static const StatEntry_t s_StatEntries[] =
+	{
+		{ TFSTAT_POINTSSCORED,      "TF_ClassRecord_Alt_MostPoints"      },
+		{ TFSTAT_KILLS,             "TF_ClassRecord_Alt_MostKills"       },
+		{ TFSTAT_KILLASSISTS,       "TF_ClassRecord_Alt_MostAssists"     },
+		{ TFSTAT_CAPTURES,          "TF_ClassRecord_Alt_MostCaptures"    },
+		{ TFSTAT_DEFENSES,          "TF_ClassRecord_Alt_MostDefenses"    },
+		{ TFSTAT_DAMAGE,            "TF_ClassRecord_Alt_MostDamage"      },
+		{ TFSTAT_BUILDINGSDESTROYED,"TF_ClassRecord_Alt_MostDestruction" },
+		{ TFSTAT_DOMINATIONS,       "TF_ClassRecord_Alt_MostDominations" },
+		{ TFSTAT_PLAYTIME,          "TF_ClassRecord_Alt_LongestLife"     },
+		{ TFSTAT_HEALING,           "TF_ClassRecord_Alt_MostHealing"     },
+		{ TFSTAT_INVULNS,           "TF_ClassRecord_Alt_MostInvulns"     },
+		{ TFSTAT_MAXSENTRYKILLS,    "TF_ClassRecord_Alt_MostSentryKills" },
+		{ TFSTAT_TELEPORTS,         "TF_ClassRecord_Alt_MostTeleports"   },
+		{ TFSTAT_HEADSHOTS,         "TF_ClassRecord_Alt_MostHeadshots"   },
+		{ TFSTAT_BACKSTABS,         "TF_ClassRecord_Alt_MostBackstabs"   },
+	};
+
+	//for those who wonder what in the actual fuck of a clusterfuck is this,
+	//this is the array for stats being filtered for each class.
+	//it starts from Scout up until Engineer and the values set the TFSTAT to show.
+	// 
+	//tldr: Backstabs stats only show up for Spy, 
+	//Healing and ubercharges stats for Medic, etc etc.
+	// 
+	//(this is so horrible but this is the best I could came up with.)
+	static const int s_iValidStats[TF_LAST_NORMAL_CLASS][15] =
+	{
+
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, -1, -1, 13, -1 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -1, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, 9, 10, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, -1, -1, -1, -1 },
+		{ 0, 1, 2, 3, 4, 5, 6, 7, 8, -1, -1, -1, -1, -1, 14 },
+		{ 0, 1, 2, 3, 4, 5, -1, 7, 8, -1, -1, 11, 12, -1, -1 },
+	};
+	//if you know a much better for doing this, please submit a PR request
+
+	int iClass = RandomInt(TF_FIRST_NORMAL_CLASS, TF_LAST_NORMAL_CLASS - 1);
+
+	CUtlVector<int> vecValidStats;
+	for (int i = 0; i < ARRAYSIZE(s_iValidStats[0]); i++)
+	{
+		if (s_iValidStats[iClass - 1][i] != -1)
+		{
+			vecValidStats.AddToTail(s_iValidStats[iClass - 1][i]);
+		}
+	}
+
+	int iStatIndex = vecValidStats[RandomInt(0, vecValidStats.Count() - 1)];
+
+	//vgui::ImagePanel* pClassImage = dynamic_cast<vgui::ImagePanel*>(FindChildByName("ChallengeClassImage"));
+	if (m_pClassImage)
+	{
+		m_pClassImage->SetImage(s_pszClassImages[iClass]);
+	}
+
+	//vgui::Label* pChallengeLabel = dynamic_cast<vgui::Label*>(FindChildByName("ChallengeLabel"));
+	if (m_pChallengeLabel)
+	{
+		const wchar_t* pszClassName = g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]);
+		if (pszClassName)
+		{
+			m_pChallengeLabel->SetText(pszClassName);
+		}
+	}
+
+	//vgui::Label* pSubTextLabel = dynamic_cast<vgui::Label*>(FindChildByName("ChallengeSubTextLabel"));
+	if (m_pSubTextLabel)
+	{
+		const char* pszSubTextKey = (iClass == TF_CLASS_PYRO && RandomFloat(0.0f, 1.0f) > 0.5f)
+			? "ChallengeSubTextB"
+			: "ChallengeSubText";
+		const wchar_t* pszSubText = g_pVGuiLocalize->Find(pszSubTextKey);
+		if (pszSubText)
+		{
+			m_pSubTextLabel->SetText(pszSubText);
+		}
+	}
+
+	//vgui::Label* pChallengeToBeatLabel = dynamic_cast<vgui::Label*>(FindChildByName("ChallengeToBeatLabel"));
+	if (m_pChallengeToBeatLabel)
+	{
+		wchar_t wszClassName[128] = L"";
+		wchar_t wszStatValue[128] = L"";
+		wchar_t wszResult[512] = L"";
+
+		const wchar_t* pszClassName = g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]);
+		if (pszClassName)
+		{
+			wcsncpy(wszClassName, pszClassName, ARRAYSIZE(wszClassName));
+			wszClassName[ARRAYSIZE(wszClassName) - 1] = L'\0';
+		}
+
+		ClassStats_t& classStats = CTFStatPanel::GetClassStats(iClass);
+		int iStatValue = classStats.max.m_iStat[s_StatEntries[iStatIndex].statType];
+
+		if (s_StatEntries[iStatIndex].statType == TFSTAT_PLAYTIME)
+		{
+			char szTime[64];
+			Q_strncpy(szTime, FormatSeconds(iStatValue), sizeof(szTime));
+			g_pVGuiLocalize->ConvertANSIToUnicode(szTime, wszStatValue, sizeof(wszStatValue));
+		}
+		else
+		{
+			_snwprintf(wszStatValue, ARRAYSIZE(wszStatValue), L"%d", iStatValue);
+		}
+
+		wcsncat(wszStatValue, L" ", ARRAYSIZE(wszStatValue) - wcslen(wszStatValue) - 1);
+		const wchar_t* pszStatName = g_pVGuiLocalize->Find(s_StatEntries[iStatIndex].pszStatName);
+		if (pszStatName)
+		{
+			wcsncat(wszStatValue, pszStatName, ARRAYSIZE(wszStatValue) - wcslen(wszStatValue) - 1);
+		}
+
+		const wchar_t* pszChallengeDetails = g_pVGuiLocalize->Find("ChallengeDetails");
+		if (pszChallengeDetails)
+		{
+			g_pVGuiLocalize->ConstructString(
+				wszResult,
+				sizeof(wszResult),
+				pszChallengeDetails,
+				2,
+				wszStatValue,
+				wszClassName
+			);
+		}
+
+		m_pChallengeToBeatLabel->SetText(wszResult[0] ? wszResult : L"");
+	}
+
+#ifdef DEBUG
+	//sanity check ourselves
+	Msg("UpdateChallenge: iClass=%d iStatIndex=%d\n", iClass, iStatIndex);
+	Msg("ValidStats count=%d\n", vecValidStats.Count());
+	FOR_EACH_VEC(vecValidStats, i)
+	{
+		Msg(" ValidStats[%d]=%d\n", i, vecValidStats[i]);
+	}
+
+	ClassStats_t& classStats = CTFStatPanel::GetClassStats(iClass);
+	int iStatValue = classStats.max.m_iStat[s_StatEntries[iStatIndex].statType];
+	Msg("StatType=%d StatValue=%d StatName=%s\n", s_StatEntries[iStatIndex].statType, iStatValue, s_StatEntries[iStatIndex].pszStatName);
+#endif
+
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CHudMainMenuOverride::UpdateAchievements(void)
+{
+	IAchievementMgr* pAchievementMgr = engine->GetAchievementMgr();
+	if (!pAchievementMgr)
+		return;
+
+	int iTotalAchievements = pAchievementMgr->GetAchievementCount();
+	int iEarnedAchievements = 0;
+
+	for (int i = 0; i < iTotalAchievements; i++)
+	{
+		IAchievement* pAchievement = pAchievementMgr->GetAchievementByIndex(i);
+		if (pAchievement && pAchievement->IsAchieved())
+		{
+			iEarnedAchievements++;
+		}
+	}
+
+	//pAchievementsLabel = dynamic_cast<CExLabel*>(FindChildByName("RecentAchievementsLabel"));
+	if (!m_pAchievementsLabel)
+		return;
+
+	const wchar_t* pszBase = g_pVGuiLocalize->Find("#MMenu_NoRecentAchievements");
+	if (!pszBase)
+	{
+		m_pAchievementsLabel->SetText(L"");
+		return;
+	}
+
+	wchar_t wszResult[512];
+	wcsncpy(wszResult, pszBase, ARRAYSIZE(wszResult));
+	wszResult[ARRAYSIZE(wszResult) - 1] = L'\0';
+
+	wchar_t* pToken = wcsstr(wszResult, L"%currentachievements%");
+	if (pToken)
+	{
+		wchar_t wszTemp[512];
+		wchar_t wszCount[16];
+		_snwprintf(wszCount, ARRAYSIZE(wszCount), L"%d", iEarnedAchievements);
+		wcsncpy(wszTemp, pToken + wcslen(L"%currentachievements%"), ARRAYSIZE(wszTemp));
+		wszTemp[ARRAYSIZE(wszTemp) - 1] = L'\0';
+		wcsncpy(pToken, wszCount, ARRAYSIZE(wszResult) - (pToken - wszResult));
+		wcsncat(wszResult, wszTemp, ARRAYSIZE(wszResult) - wcslen(wszResult) - 1);
+	}
+
+	pToken = wcsstr(wszResult, L"%totalachievements%");
+	if (pToken)
+	{
+		wchar_t wszTemp[512];
+		wchar_t wszCount[16];
+		_snwprintf(wszCount, ARRAYSIZE(wszCount), L"%d", iTotalAchievements);
+		wcsncpy(wszTemp, pToken + wcslen(L"%totalachievements%"), ARRAYSIZE(wszTemp));
+		wszTemp[ARRAYSIZE(wszTemp) - 1] = L'\0';
+		wcsncpy(pToken, wszCount, ARRAYSIZE(wszResult) - (pToken - wszResult));
+		wcsncat(wszResult, wszTemp, ARRAYSIZE(wszResult) - wcslen(wszResult) - 1);
+	}
+
+	m_pAchievementsLabel->SetText(wszResult);
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
 void CHudMainMenuOverride::FireGameEvent( IGameEvent *event )
 {
 	const char * type = event->GetName();
@@ -473,7 +762,6 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 	KeyValues *pConditions = NULL;
 	const char *pszHoliday = UTIL_GetActiveHolidayString();
 
-
 	if ( pszHoliday && pszHoliday[0] )
 	{
 		pConditions = new KeyValues( "conditions" );
@@ -524,11 +812,40 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 		pConditions->deleteThis();
 	}
 
-	m_pQuitButton = dynamic_cast<CExButton*>( FindChildByName("QuitButton") );
-	m_pDisconnectButton = dynamic_cast<CExButton*>( FindChildByName("DisconnectButton") );
+	m_pCVButton = dynamic_cast<CExImageButton*>( FindChildByName("CallVoteButton") );
+	m_pQuitButton = dynamic_cast<CExImageButton*>( FindChildByName("QuitButton") );
+	m_pDisconnectButton = dynamic_cast<CExImageButton*>( FindChildByName("DisconnectButton") );
 	m_pBackToReplaysButton = dynamic_cast<CExButton*>( FindChildByName("BackToReplaysButton") );
 	m_pStoreHasNewItemsImage = dynamic_cast<ImagePanel*>( FindChildByName( "StoreHasNewItemsImage", true ) );
 	m_pStoreButton = dynamic_cast<CExButton*>(FindChildByName("GeneralStoreButton"));
+
+	m_pLeftDataPanel = dynamic_cast<vgui::EditablePanel*>(FindChildByName("TopLeftDataPanel"));
+	m_pRightDataPanel = dynamic_cast<vgui::EditablePanel*>(FindChildByName("TopRightDataPanel"));
+
+	m_pClassImage = dynamic_cast<ImagePanel*>(FindChildByName("ChallengeClassImage"));
+	m_pWelcomeLabel = dynamic_cast<CExLabel*>(m_pLeftDataPanel->FindChildByName("WelcomeLabel"));
+	m_pAvatarImage = dynamic_cast<CAvatarImagePanel*>(FindChildByName("AvatarImage"));
+	m_pChallengeLabel = dynamic_cast<Label*>(m_pRightDataPanel->FindChildByName("ChallengeLabel"));
+	m_pSubTextLabel = dynamic_cast<Label*>(m_pRightDataPanel->FindChildByName("ChallengeSubTextLabel"));
+	m_pChallengeToBeatLabel = dynamic_cast<Label*>(m_pRightDataPanel->FindChildByName("ChallengeToBeatLabel"));
+	m_pAchievementsButton = dynamic_cast<CExButton*>(m_pLeftDataPanel->FindChildByName("AchievementsButton"));
+	m_pAchievementsLabel = dynamic_cast<CExLabel*>(m_pLeftDataPanel->FindChildByName("RecentAchievementsLabel"));
+	if (m_pAchievementsButton)
+	{
+		// so 2010 valve did this to get it working...
+		m_pAchievementsButton->AddActionSignalTarget(this);
+		m_pAchievementsButton->SetCommand("OpenAchievementsDialog");
+	}
+
+#ifdef DEBUG
+	Msg("CHudMainMenuOverride: m_pClassImage found at address %p\n", m_pClassImage);
+	Msg("CHudMainMenuOverride: m_pWelcomeLabel found at address %p\n", m_pWelcomeLabel);
+	Msg("CHudMainMenuOverride: m_pAvatarImage found at address %p\n", m_pAvatarImage);
+	Msg("CHudMainMenuOverride: m_pChallengeLabel found at address %p\n", m_pChallengeLabel);
+	Msg("CHudMainMenuOverride: m_pChallengeToBeatLabel found at address %p\n", m_pChallengeToBeatLabel);
+	Msg("CHudMainMenuOverride: m_pAchievementsLabel found at address %p\n", m_pAchievementsLabel);
+#endif
+
 	if (m_pStoreButton)
 	{
 		m_pStoreButton->SetVisible(false);
@@ -614,25 +931,20 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 	// Add tooltips for various buttons
 	auto lambdaAddTooltip = [&]( const char* pszPanelName, const char* pszTooltipText )
 	{
-		Panel* pPanelToAddTooltipTipTo = FindChildByName( pszPanelName );
+		//Tooltips properly show up for each button on the main menu
+		CExImageButton* pPanelToAddTooltipTipTo = dynamic_cast<CExImageButton*>(FindChildByName(pszPanelName));
 		if ( pPanelToAddTooltipTipTo)
 		{
 			pPanelToAddTooltipTipTo->SetTooltip( m_pToolTip, pszTooltipText );
-
-			pPanelToAddTooltipTipTo->SetVisible(false);
 		}
 	};
 
-	lambdaAddTooltip( "CommentaryButton", "#MMenu_Tooltip_Commentary" );
-	lambdaAddTooltip( "CoachPlayersButton", "#MMenu_Tooltip_Coach" );
-	lambdaAddTooltip( "ReportBugButton", "#MMenu_Tooltip_ReportBug" );
-	lambdaAddTooltip( "AchievementsButton", "#MMenu_Tooltip_Achievements" );
-	lambdaAddTooltip( "NewUserForumsButton", "#MMenu_Tooltip_NewUserForum" );
-	lambdaAddTooltip( "ReplayButton", "#MMenu_Tooltip_Replay" );
-	lambdaAddTooltip( "WorkshopButton", "#MMenu_Tooltip_Workshop" );
-	lambdaAddTooltip( "SettingsButton", "#MMenu_Tooltip_Options" );
-	lambdaAddTooltip( "TF2SettingsButton", "#MMenu_Tooltip_AdvOptions" );
-
+	lambdaAddTooltip("ReportBugButton", "#MMenu_Tooltip_ReportBug");
+	lambdaAddTooltip("NewUserForumsButton", "#MMenu_Tooltip_NewUserForum");
+	lambdaAddTooltip("MutePlayersButton", "#MMenu_MutePlayers");
+	lambdaAddTooltip("TutorialButton", "#MMenu_Tooltip_Training");
+	lambdaAddTooltip("CommentaryButton", "#MMenu_Tooltip_Commentary");
+	lambdaAddTooltip("CallVoteButton", "#MMenu_CallVote");
 
 	LoadCharacterImageFile();
 
@@ -642,12 +954,23 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 	UpdateNotifications();
 	UpdatePromotionalCodes();
 
-	ScheduleTrainingCheck( false );
-
 	PerformKeyRebindings();
 
-	GetMMDashboard();
-	GetCompRanksTooltip();
+	//static bool m_bMainMenuInitialized = false;
+
+	// It's better off that we left it here at ApplySchemeSettings.
+	// PerformLayout may causes a NULL point for all of the labels 
+	// and that's why they don't properly update first time.
+	if (!m_bMainMenuInitialized)
+	{
+		/*if (!pWelcomeLabel || !pAvatar || !pClassImage || !pClassImage || !pChallengeLabel || !pChallengeToBeatLabel || !pAchievementsLabel || !pSubTextLabel)
+		return Warning("CHudMainMenuOverride::PerformLayout failed in m_bInitMainMenu\n\nChallengeClassImage: %p, WelcomeLabel: %p, AvatarImage: %p, ChallengeLabel: %p, ChallengeToBeatLabel: %p, ChallengeSubTextLabel: %p, RecentAchievementsLabel: %p", pClassImage, pWelcomeLabel, pAvatar, pChallengeLabel, pChallengeToBeatLabel, pSubTextLabel, pAchievementsLabel);
+		*/
+		UpdateWelcome();
+		UpdateChallenge();
+		UpdateAchievements();
+		m_bMainMenuInitialized = true;
+	}
 }
 
 //-----------------------------------------------------------------------------
@@ -675,7 +998,7 @@ void CHudMainMenuOverride::LoadCharacterImageFile( void )
 	{
 		CUtlVector<KeyValues *> vecUseableCharacters;
 
-		const char* pszActiveWarName = NULL;
+		/*const char* pszActiveWarName = NULL;
 		const WarDefinitionMap_t& mapWars = GetItemSchema()->GetWarDefinitions();
 		FOR_EACH_MAP_FAST( mapWars, i )
 		{
@@ -685,9 +1008,9 @@ void CHudMainMenuOverride::LoadCharacterImageFile( void )
 				pszActiveWarName = pWarDef->GetDefName();
 				break;
 			}
-		}
+		}*/
 
-		bool bActiveOperation = false;
+		//bool bActiveOperation = false;
 
 		// Uncomment if another operation happens
 		//FOR_EACH_MAP_FAST( GetItemSchema()->GetOperationDefinitions(), iOperation )
@@ -703,31 +1026,33 @@ void CHudMainMenuOverride::LoadCharacterImageFile( void )
 		// Count the number of possible characters.
 		FOR_EACH_SUBKEY( pCharacterFile, pCharacter )
 		{
-			bool bIsOperationCharacter = bActiveOperation && pCharacter->GetBool( "operation", false );
+			//bool bIsOperationCharacter = bActiveOperation && pCharacter->GetBool( "operation", false );
 
 			EHoliday eHoliday = (EHoliday)UTIL_GetHolidayForString( pCharacter->GetString( "holiday_restriction" ) );
 
 
-			const char* pszAssociatedWar = pCharacter->GetString( "war_restriction" );
+			//const char* pszAssociatedWar = pCharacter->GetString( "war_restriction" );
 
 			int iWeight = pCharacter->GetInt( "weight", 1 );
 
 			// If a War is active, that's all we want to show.  If not, then bias towards holidays
-			if ( pszActiveWarName != NULL )
+			/*if ( pszActiveWarName != NULL )
 			{
 				if ( !FStrEq( pszAssociatedWar, pszActiveWarName ) )
 				{
 					iWeight = 0;
 				}
-			}
-			else if ( eHoliday != kHoliday_None )
+			}*/
+
+			//check for Holiday only.
+			if ( eHoliday != kHoliday_None )
 			{
 				iWeight = UTIL_IsHolidayActive( eHoliday ) ? MAX( iWeight, 6 ) : 0;
 			}
-			else if ( bActiveOperation && !bIsOperationCharacter )
+			/*else if ( bActiveOperation && !bIsOperationCharacter )
 			{
 				iWeight = 0;
-			}
+			}*/
 			else
 			{
 				// special cases for summer, halloween, fullmoon, and christmas...turn off anything not covered above
@@ -754,15 +1079,6 @@ void CHudMainMenuOverride::LoadCharacterImageFile( void )
 		{
 			KeyValues *pCharacter = vecUseableCharacters[m_iCharacterImageIdx];
 
-			if ( IsFreeTrialAccount( ) && GetQuestMapPanel()->IsVisible() )
-			{
-				const char* text = pCharacter->GetString( "store_text" );
-				if ( text )
-				{
-					StartHighlightAnimation( MMHA_STORE )->SetDialogVariable( "highlighttext", g_pVGuiLocalize->Find( text ) );
-				}
-			}
-
 			const char* image_name = pCharacter->GetString( "image" );
 			m_pCharacterImagePanel->SetImage( image_name );
 		}
@@ -776,7 +1092,7 @@ void CHudMainMenuOverride::LoadCharacterImageFile( void )
 //-----------------------------------------------------------------------------
 void CHudMainMenuOverride::LoadMenuEntries( void )
 {
-	KeyValuesAD datafile("GameMenu");
+	KeyValues *datafile = new KeyValues("GameMenu");
 	datafile->UsesEscapeSequences( true );	// VGUI uses escape sequences
 	bool bLoaded = datafile->LoadFromFile( g_pFullFileSystem, "Resource/GameMenu.res", "custom_mod" );
 	if ( !bLoaded )
@@ -886,6 +1202,7 @@ void CHudMainMenuOverride::RemoveAllMenuEntries( void )
 	m_pMMButtonEntries.Purge();
 }
 
+
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
@@ -950,6 +1267,59 @@ void CHudMainMenuOverride::PerformLayout( void )
 	m_pEventPromoContainer->SetVisible(false);
 
 	UpdateRankPanelVisibility();
+
+	// update the wide of each top panel determined by player screen
+	int screenW, screenH;
+	vgui::surface()->GetScreenSize(screenW, screenH);
+	float flAspect = (float)screenW / (float)screenH;
+
+	this->m_pLeftDataPanel = dynamic_cast<vgui::EditablePanel*>(FindChildByName("TopLeftDataPanel"));
+	this->m_pRightDataPanel = dynamic_cast<vgui::EditablePanel*>(FindChildByName("TopRightDataPanel"));
+
+#ifdef DEBUG
+	Msg("CHudMainMenuOverride::PerformLayout: m_pLeftDataPanel=%p, m_pRightDataPanel=%p\n", m_pLeftDataPanel, m_pRightDataPanel);
+#endif
+
+	if (m_pLeftDataPanel && m_pRightDataPanel)
+	{
+		// future-proofing(OS): Prevent garbage values eventually ending up here.
+		int nLPanelWidth = 0;
+		int nRPanelWidth = 0;
+
+		// 16:9
+		if (flAspect >= 1.7f) 
+		{
+			nLPanelWidth = scheme()->GetProportionalScaledValue(407);
+			nRPanelWidth = scheme()->GetProportionalScaledValue(406);
+		}
+		// 16:10
+		else if (flAspect >= 1.6f)
+		{
+			nLPanelWidth = scheme()->GetProportionalScaledValue(365);
+			nRPanelWidth = scheme()->GetProportionalScaledValue(364);
+		}
+		// 4:3
+		else if (flAspect >= 1.3f)
+		{
+			nLPanelWidth = scheme()->GetProportionalScaledValue(300);
+			nRPanelWidth = scheme()->GetProportionalScaledValue(295);
+		}
+		// 4:3 (Flat)
+		else if (flAspect >= 1.2f)
+		{
+			nLPanelWidth = scheme()->GetProportionalScaledValue(281);
+			nRPanelWidth = scheme()->GetProportionalScaledValue(281);
+		}
+
+		// invalid resolutions catching go here, maybe someone using -w and -h
+		// or a new fancy monitor standard that we haven't encountered for yet?
+		else {
+			Warning("WARNING: The top panels for screen resolution %dx%d are not yet supported and will not scale correctly!\n", ScreenWidth, ScreenHeight);
+		}
+
+		m_pLeftDataPanel->SetWide(nLPanelWidth);
+		m_pRightDataPanel->SetWide(nRPanelWidth);
+	}
 }
 
 
@@ -1037,7 +1407,7 @@ void CHudMainMenuOverride::OnUpdateMenu( void )
 		}
 	}
 
-	if ( m_pQuitButton && m_pDisconnectButton && m_pBackToReplaysButton )
+	if ( m_pQuitButton && m_pDisconnectButton /*&& m_pBackToReplaysButton*/)
 	{
 		bool bShowQuit = !( bInGame || bInReplay );
 		bool bShowDisconnect = bInGame && !bInReplay;
@@ -1045,16 +1415,18 @@ void CHudMainMenuOverride::OnUpdateMenu( void )
 		if ( m_pQuitButton->IsVisible() != bShowQuit )
 		{
 			m_pQuitButton->SetVisible( bShowQuit );
+			m_pCVButton->SetVisible( false );
 		}
 
-		if ( m_pBackToReplaysButton->IsVisible() != bInReplay )
+		/*if ( m_pBackToReplaysButton->IsVisible() != bInReplay )
 		{
 			m_pBackToReplaysButton->SetVisible( bInReplay );
-		}
+		}*/
 
 		if ( m_pDisconnectButton->IsVisible() != bShowDisconnect )
 		{
 			m_pDisconnectButton->SetVisible( bShowDisconnect );
+			m_pCVButton->SetVisible( bShowDisconnect );
 		}
 
 		if ( bShowDisconnect )
@@ -1107,12 +1479,6 @@ void CHudMainMenuOverride::OnUpdateMenu( void )
 		InvalidateLayout();
 
 		ScheduleItemCheck();
-	}
-
-	if ( !bInGame && m_flCheckTrainingAt && m_flCheckTrainingAt < engine->Time() )
-	{
-		m_flCheckTrainingAt = 0;
-		CheckTrainingStatus();
 	}
 
 	if ( !bInGame && m_flCheckUnclaimedItems && m_flCheckUnclaimedItems < engine->Time() )
@@ -1464,24 +1830,6 @@ void CHudMainMenuOverride::SetMOTDVisible( bool bVisible )
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-void CHudMainMenuOverride::SetQuestMapVisible( bool bVisible )
-{
-	return;
-
-	if ( bVisible )
-	{
-		GetQuestMapPanel()->InvalidateLayout( true );
-		SetMOTDVisible( false );
-		SetNotificationsPanelVisible( false );
-		//SetWatchStreamVisible( false );
-	}
-
-	GetQuestMapPanel()->SetVisible( bVisible );
-}
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
 //void CHudMainMenuOverride::SetWatchStreamVisible( bool bVisible )
 //{
 //	m_pWatchStreamsPanel->SetVisible( bVisible );
@@ -1620,7 +1968,6 @@ void CHudMainMenuOverride::SetNotificationsPanelVisible( bool bVisible )
 			m_pNotificationsScroller->GetScrollbar()->SetValue( 0 );
 
 			SetMOTDVisible( false );
-			SetQuestMapVisible( false );
 			//SetWatchStreamVisible( false );
 
 			m_pNotificationsShowPanel->SetVisible( false );
@@ -1743,25 +2090,6 @@ bool CHudMainMenuOverride::IsVisible( void )
 }
 
 //-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-CExplanationPopup* CHudMainMenuOverride::StartHighlightAnimation( mm_highlight_anims iAnim )
-{
-	switch( iAnim )
-	{
-		case MMHA_TUTORIAL:		return ShowDashboardExplanation( "TutorialHighlight" );
-		case MMHA_PRACTICE:		return ShowDashboardExplanation( "PracticeHighlight" );
-		case MMHA_NEWUSERFORUM:	return ShowDashboardExplanation( "NewUserForumHighlight" );
-		case MMHA_OPTIONS:		return ShowDashboardExplanation( "OptionsHighlightPanel" );
-		case MMHA_LOADOUT:		return ShowDashboardExplanation( "LoadoutHighlightPanel" );
-		case MMHA_STORE:		return ShowDashboardExplanation( "StoreHighlightPanel" );
-	}
-
-	Assert( false );
-	return NULL;
-}
-
-//-----------------------------------------------------------------------------
 // Purpose: Make the glows behind the update buttons stop pulsing
 //-----------------------------------------------------------------------------
 void CHudMainMenuOverride::StopUpdateGlow()
@@ -1792,8 +2120,6 @@ void CHudMainMenuOverride::UpdateRankPanelVisibility()
 {
 	bool bConnectedToGC = GTFGCClientSystem()->BConnectedtoGC();
 
-	m_pRankPanel->SetVisible( bConnectedToGC );
-	m_pRankModelPanel->SetVisible( bConnectedToGC );
 	SetControlVisible( "CycleRankTypeButton", bConnectedToGC );
 	SetControlVisible( "NoGCMessage", !bConnectedToGC, true );
 	SetControlVisible( "NoGCImage", !bConnectedToGC, true );
@@ -1890,26 +2216,15 @@ void CHudMainMenuOverride::OnCommand( const char *command )
 			UpdateNotifications();
 		}
 	}
-	else if ( !Q_stricmp( command, "test_anim" ) )
+	else if (!Q_stricmp(command, "offlinepractice"))
 	{
-		InvalidateLayout( true, true );
-
-		StartHighlightAnimation( MMHA_TUTORIAL );
-		StartHighlightAnimation( MMHA_PRACTICE );
-		StartHighlightAnimation( MMHA_NEWUSERFORUM );
-		StartHighlightAnimation( MMHA_OPTIONS );
-		StartHighlightAnimation( MMHA_STORE );
-		StartHighlightAnimation( MMHA_LOADOUT );
-	}
-	else if ( !Q_stricmp( command, "offlinepractice" ) )
-	{
-		GetClientModeTFNormal()->GameUI()->SendMainMenuCommand( "engine training_showdlg" );
+		GetClientModeTFNormal()->GameUI()->SendMainMenuCommand("engine OpenOfflinePracticeDialog");
 	}
 	else if ( !Q_stricmp( command, "armory_open" ) )
 	{
 		GetClientModeTFNormal()->GameUI()->SendMainMenuCommand( "engine open_charinfo_armory" );
 	}
-	else if ( !Q_stricmp( command, "engine disconnect" ) && engine->IsInGame() && TFGameRules() && ( TFGameRules()->IsMannVsMachineMode() || TFGameRules()->IsCompetitiveMode() ) )
+	else if ( !Q_stricmp( command, "engine disconnect" ) && engine->IsInGame() && TFGameRules() && ( TFGameRules()->IsCompetitiveMode() ) )
 	{
 		// If we're playing MvM, "New Game" should take us back to MvM matchmaking
 		CTFDisconnectConfirmDialog *pDialog = BuildDisconnectConfirmDialog();
@@ -1950,19 +2265,6 @@ void CHudMainMenuOverride::OnCommand( const char *command )
 
 		pEditor->Exit_ShowDialogs();
 #endif // REPLAY_ENABLED
-	}
-	else if ( FStrEq( "questlog", command ) )
-	{
-		SetQuestMapVisible( !GetQuestMapPanel()->IsVisible() );
-	}
-	else if ( FStrEq( "watch_stream", command ) )
-	{
-		//SetWatchStreamVisible( !m_pWatchStreamsPanel->IsVisible() );
-		vgui::system()->ShellExecute( "open", "https://www.twitch.tv/directory/game/Team%20Fortress%202" );
-	}
-	else if ( FStrEq( "close_quest_map", command ) )
-	{
-		SetQuestMapVisible( false );
 	}
 	else if ( FStrEq( "view_update_page", command ) )
 	{
@@ -2101,88 +2403,6 @@ void CHudMainMenuOverride::OnKeyCodePressed( KeyCode code )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-void CHudMainMenuOverride::CheckTrainingStatus( void )
-{
-	bool bNeedsTraining = tf_training_has_prompted_for_training.GetInt() <= 0;
-	bool bNeedsPractice = tf_training_has_prompted_for_offline_practice.GetInt() <= 0;
-	bool bShowForum = tf_training_has_prompted_for_forums.GetInt() <= 0;
-	bool bShowOptions = tf_training_has_prompted_for_options.GetInt() <= 0;
-	bool bWasInTraining = m_bWasInTraining;
-	bool bDashboardSidePanels = GetMMDashboard()->BAnySidePanelsShowing();
-	m_bWasInTraining = false;
-
-	bool bShowLoadout = false;
-	if ( tf_training_has_prompted_for_loadout.GetInt() <= 0 )
-	{
-		// See if we have any items in our inventory.
-		int iNumItems = TFInventoryManager()->GetLocalTFInventory()->GetItemCount();
-		if ( iNumItems > 0 )
-		{
-			bShowLoadout = true;
-		}
-	}
-
-	if ( !tf_find_a_match_hint_viewed.GetBool() )
-	{
-		tf_find_a_match_hint_viewed.SetValue( true );
-		ShowDashboardExplanation( "FindAMatch" );
-	}
-	else if ( !bDashboardSidePanels && bShowLoadout )
-	{
-		tf_training_has_prompted_for_loadout.SetValue( 1 );
-		StartHighlightAnimation( MMHA_LOADOUT );
-	}
-	else if ( bDashboardSidePanels && bNeedsTraining)
-	{
-		tf_training_has_prompted_for_training.SetValue( 1 );
-
-		auto pExplanation = StartHighlightAnimation( MMHA_TUTORIAL );
-		pExplanation->AddActionSignalTarget( this );
-
-		if ( pExplanation )
-		{
-			if ( UTIL_HasLoadedAnyMap() )
-			{
-				pExplanation->SetDialogVariable( "highlighttext", g_pVGuiLocalize->Find( "#MMenu_TutorialHighlight_Title2" ) );
-			}
-			else
-			{
-				pExplanation->SetDialogVariable( "highlighttext", g_pVGuiLocalize->Find( "#MMenu_TutorialHighlight_Title" ) );
-			}
-		}
-
-		
-	}
-	else if ( bDashboardSidePanels && bWasInTraining && Training_IsComplete() == false && tf_training_has_prompted_for_training.GetInt() < 2 )
-	{
-		tf_training_has_prompted_for_training.SetValue( 2 );
-
-		auto pExplanation = StartHighlightAnimation( MMHA_TUTORIAL );
-		if ( pExplanation )
-		{
-			pExplanation->SetDialogVariable( "highlighttext", g_pVGuiLocalize->Find( "#MMenu_TutorialHighlight_Title3" ) );
-		}
-	}
-	else if ( bDashboardSidePanels && bNeedsPractice )
-	{
-		tf_training_has_prompted_for_offline_practice.SetValue( 1 );
-		StartHighlightAnimation( MMHA_PRACTICE );
-	}
-	else if ( bShowForum )
-	{
-		tf_training_has_prompted_for_forums.SetValue( 1 );
-		StartHighlightAnimation( MMHA_NEWUSERFORUM );
-	}
-	else if ( bShowOptions )
-	{
-		tf_training_has_prompted_for_options.SetValue( 1 );
-		StartHighlightAnimation( MMHA_OPTIONS );
-	}
-}
-
 void CHudMainMenuOverride::UpdateRankPanelType()
 {
 	ETFMatchGroup eMatchGroup = (ETFMatchGroup)tf_mainmenu_match_panel_type.GetInt();
@@ -2199,14 +2419,6 @@ void CHudMainMenuOverride::UpdateRankPanelType()
 		eMatchGroup = k_eTFMatchGroup_Casual_12v12;
 	}
 
-	m_pRankPanel->SetMatchGroup( eMatchGroup );
-	m_pRankPanel->InvalidateLayout( true, true );
-	m_pRankModelPanel->SetMatchGroup( eMatchGroup );
-	m_pRankModelPanel->InvalidateLayout( true, true );
-
-	m_pRankPanel->OnCommand( "begin_xp_lerp" );
-	m_pRankModelPanel->OnCommand( "begin_xp_lerp" );
-
 	// Show the comp ranks tooltip mouseover panel? (the little '(i)' image)
 	bool bShowCompRankTooltip = false;
 	auto pMatchGroup = GetMatchGroupDescription( eMatchGroup );
@@ -2214,13 +2426,6 @@ void CHudMainMenuOverride::UpdateRankPanelType()
 		 && GTFGCClientSystem()->BConnectedtoGC() )
 	{
 		bShowCompRankTooltip = true;
-	}
-
-	Panel* pRankTooltipPanel = FindChildByName( "RankTooltipPanel" );
-	if( pRankTooltipPanel )
-	{
-		pRankTooltipPanel->SetVisible( bShowCompRankTooltip );
-		pRankTooltipPanel->SetTooltip( GetCompRanksTooltip(), nullptr );
 	}
 }
 
@@ -2273,7 +2478,7 @@ public:
 
 		//V_strcpy_safe( uilanguage, "german" );
 
-		KeyValuesAD pEntriesKV( "motd_entries");
+		KeyValues *pEntriesKV = new KeyValues( "motd_entries");
 
 		// Try and load the cache file. If we fail, we'll just create a new one.
 		if ( !pMMPanel->ReloadedAllMOTDs() )
@@ -2440,7 +2645,3 @@ void CMainMenuToolTip::SetText(const char *pszText)
 		m_pEmbeddedPanel->SetDialogVariable( "tipsubtext", "" );
 	}
 }
-
-//-----------------------------------------------------------------------------
-// Purpose: Reload the .res file
-//-----------------------------------------------------------------------------

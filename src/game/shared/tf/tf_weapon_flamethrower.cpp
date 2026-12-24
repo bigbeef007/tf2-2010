@@ -39,7 +39,7 @@
 	#include "tf_logic_robot_destruction.h"
 
 	ConVar  tf_flamethrower_velocity( "tf_flamethrower_velocity", "2300.0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "Initial velocity of flame damage entities." );
-	ConVar	tf_flamethrower_drag("tf_flamethrower_drag", "0.87", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "Air drag of flame damage entities." );
+	ConVar	tf_flamethrower_drag("tf_flamethrower_drag", "0.89", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "Air drag of flame damage entities." );
 	ConVar	tf_flamethrower_float("tf_flamethrower_float", "50.0", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "Upward float velocity of flame damage entities." );
 	ConVar  tf_flamethrower_vecrand("tf_flamethrower_vecrand", "0.05", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "Random vector added to initial velocity of flame damage entities." );
 
@@ -63,8 +63,8 @@ const float	tf_flamethrower_airblast_cone_angle = 35.0f;
 
 #include "tf_pumpkin_bomb.h"
 
-const float	tf_flamethrower_new_flame_fire_delay = 0.02f;
-const float	tf_flamethrower_damage_per_tick = 13.f;
+const float	tf_flamethrower_new_flame_fire_delay = 0.04f;
+const float	tf_flamethrower_damage_per_tick = 6.2f;
 ConVar  tf_flamethrower_burstammo("tf_flamethrower_burstammo", "20", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "How much ammo does the air burst use per shot." );
 ConVar  tf_flamethrower_flametime("tf_flamethrower_flametime", "0.5", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "Time to live of flame damage entities." );
 
@@ -79,7 +79,7 @@ ConVar	tf_flamethrower_waterfall_damage_per_tick( "tf_flamethrower_waterfall_dam
 
 #if defined( GAME_DLL )
 // TODO These should be cheat upon shipping probably
-ConVar tf_airblast_cray( "tf_airblast_cray", "1", FCVAR_CHEAT,
+ConVar tf_airblast_cray( "tf_airblast_cray", "0", FCVAR_CHEAT,
                          "Use alternate cray airblast logic globally." );
 ConVar tf_airblast_cray_debug( "tf_airblast_cray_debug", "0", FCVAR_CHEAT,
                                "Enable debugging overlays & output for cray airblast.  "
@@ -111,7 +111,7 @@ ConVar tf_airblast_cray_ground_reflect( "tf_airblast_cray_ground_reflect", "1", 
                                         "If set, cray airblast reflects any airblast power directed into the ground "
                                         "off of it, to prevent ground-stuck and provide a bit more control over "
                                         "up-vs-forward vectoring" );
-ConVar tf_airblast_cray_ground_minz( "tf_airblast_cray_ground_minz", "100", FCVAR_CHEAT,
+ConVar tf_airblast_cray_ground_minz( "tf_airblast_cray_ground_minz", "268.3281572999747", FCVAR_CHEAT,
                                      "If set, cray airblast ensures the target has this minimum Z velocity after "
                                      "reflections and impulse have been applied. "
                                      "Set to 268.3281572999747 for exact old airblast Z behavior." );
@@ -295,7 +295,7 @@ const char *CTFFlameThrower::GetNewFlameEffectInternal( int nTeam, bool bCrit )
 			const CEconItemAttributeDefinition *pAttrDef = ( nTeam == TF_TEAM_BLUE ) ? ( bCrit ? pAttrDef_FireParticleBlueCrit : pAttrDef_FireParticleBlue ) : ( bCrit ? pAttrDef_FireParticleRedCrit : pAttrDef_FireParticleRed );
 			if ( !pItem->FindAttribute( pAttrDef, &attrModule ) || !attrModule.has_value() )
 			{
-				V_strncpy( pszParticleEffect, bCrit ? ( ( nTeam == TF_TEAM_BLUE ) ? "new_flame_crit_blue" : "new_flame_crit_red" ) : "new_flame", MAX_PARTICLE_EFFECT_NAME_LENGTH );
+				V_strncpy( pszParticleEffect, bCrit ? ( ( nTeam == TF_TEAM_BLUE ) ? "flamethrower_crit_blue" : "flamethrower_crit_red" ) : "flamethrower", MAX_PARTICLE_EFFECT_NAME_LENGTH );
 			}
 			else
 			{
@@ -853,40 +853,19 @@ void CTFFlameThrower::PrimaryAttack()
 		{
 			flDamage = tf_flamethrower_damage_per_tick;
 		}
-#ifdef WATERFALL_FLAMETHROWER_TEST
-		int iWaterfallMode = 0;
-		CALL_ATTRIB_HOOK_INT( iWaterfallMode, flame_waterfall );
-		if ( iWaterfallMode )
-		{
-			flDamage = tf_flamethrower_waterfall_damage_per_tick.GetFloat();
-		}
-#endif
+
 		CALL_ATTRIB_HOOK_FLOAT( flDamage, mult_dmg );
 
 		int iCritFromBehind = 0;
 		CALL_ATTRIB_HOOK_INT( iCritFromBehind, set_flamethrower_back_crit );
 
-		{
-			if ( !m_hFlameManager )
-			{
-				m_hFlameManager = CTFFlameManager::Create( this );
-				// This is a hack(?).  Right now, the flame manager goes outside of the shooter's
-				// own PVS when they get very close to a wall (or just looks down), so we end
-				// up creating flame managers repeatedly for the same burst of flames.  This
-				// call ensures that the new manager will create particle effects.
-				//
-				// The *real* fix is to figure out how to get the flame manager to not go out
-				// of the shooter's PVS ever.
-				m_hFlameManager->StartFiring();
-			}
-
-			if ( m_hFlameManager )
-			{
-				// update damage state
-				m_hFlameManager->UpdateDamage( iDmgType, flDamage, tf_flamethrower_burn_frequency, iCritFromBehind == 1 );
-				m_hFlameManager->AddPoint( TIME_TO_TICKS( gpGlobals->curtime ) );
-			}
-		}
+		CTFFlameEntity::Create( GetFlameOriginPos(),
+						pOwner->EyeAngles(),
+						this,
+						tf_flamethrower_velocity.GetFloat(),
+						iDmgType,
+						flDamage,
+						iCritFromBehind == 1 );
 
 		// Pyros can become invis in some game modes.  Hitting fire normally handles this,
 		// but in the case of flamethrowers it's likely that stealth will be applied while
@@ -2532,7 +2511,7 @@ const char* CTFFlameThrower::FlameEffectName( bool bIsFirstPersonView )
 	// Halloween Spell
 	if ( m_bHasHalloweenSpell )
 	{
-		return "flamethrower_halloween_new_flame";
+		return "flamethrower_halloween";
 	}
 
 	switch ( GetFlameThrowerMode() )
@@ -2559,7 +2538,7 @@ const char* CTFFlameThrower::FlameCritEffectName( bool bIsFirstPersonView )
 	// Halloween Spell
 	if ( m_bHasHalloweenSpell )
 	{
-		return ( pOwner->GetTeamNumber() == TF_TEAM_BLUE ? "flamethrower_halloween_crit_blue_new_flame" : "flamethrower_halloween_crit_red_new_flame" );
+		return ( pOwner->GetTeamNumber() == TF_TEAM_BLUE ? "flamethrower_halloween_crit_blue" : "flamethrower_halloween_crit_red" );
 	}
 
 	switch ( GetFlameThrowerMode() )

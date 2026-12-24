@@ -21,11 +21,11 @@ else
     fi
 fi
 
-solution_out="_vpc_/sdk_everything"
+solution_out="_vpc_/sdk_tf"
 build_dir="${solution_out}_$BUILD_MODE"
 
 if [[ ! -e "$build_dir/build.ninja" ]]; then
-    devtools/bin/vpc /hl2mp /tf /linux64 /ninja /define:SOURCESDK +everything /nosrcctl /mksln "$solution_out"
+    devtools/bin/vpc /tf /linux64 /ninja /define:SOURCESDK +game /nosrcctl /mksln "$solution_out"
 fi
 
 # Remove some unsupported clang commands.
