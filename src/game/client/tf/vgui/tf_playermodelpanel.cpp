@@ -1491,7 +1491,8 @@ CEconItemView *CTFPlayerModelPanel::GetLoadoutItemFromMDLHandle( loadout_positio
 	{
 		CEconItemView *pItem = m_ItemsToCarry[i];
 		int iLoadoutSlot = pItem->GetStaticData()->GetLoadoutSlot( m_iCurrentClassIndex );
-		if ( ( IsMiscSlot( iLoadoutSlot ) && IsMiscSlot( iPosition ) ) ||
+		if (IsHeadSlot(iLoadoutSlot) && IsHeadSlot(iPosition) ||
+			(IsMiscSlot(iLoadoutSlot) && IsMiscSlot(iPosition)) ||
 			 ( ( iLoadoutSlot == iPosition ) && ( iLoadoutSlot <= LOADOUT_POSITION_PDA2 ) && ( iLoadoutSlot >= LOADOUT_POSITION_PRIMARY ) ) )
 		{
 			const char * pDisplayModel = pItem->GetPlayerDisplayModel( m_iCurrentClassIndex, m_iTeam );
