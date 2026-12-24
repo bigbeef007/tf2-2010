@@ -26,7 +26,6 @@
 #include "item_model_panel.h"
 #include "motd.h"
 #include "gcsdk/gcclientsdk.h"
-#include "quest_log_panel.h"
 #include "local_steam_shared_object_listener.h"
 
 
@@ -51,6 +50,7 @@ enum mm_button_styles
 	MMBS_CUSTOM,
 };
 
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -64,11 +64,12 @@ class CHudMainMenuOverride : public vgui::EditablePanel, public IViewPortPanel, 
 		MMHA_PRACTICE,
 		MMHA_NEWUSERFORUM,
 		MMHA_OPTIONS,
-		MMHA_LOADOUT,
-		MMHA_STORE,
+		//MMHA_LOADOUT,
+		//MMHA_STORE,
 
 		NUM_ANIMS
 	};
+
 
 public:
 	CHudMainMenuOverride( IViewPort *pViewPort );
@@ -92,6 +93,13 @@ public:
 	virtual void ApplySchemeSettings( IScheme *scheme );
 	virtual void PerformLayout( void );
 
+	//AI was used for ghidra decompilation
+	//but the code is written by a human, enjoy :)
+	void UpdateWelcome(void);
+	void UpdateChallenge(void);
+	void UpdateAchievements(void);
+	bool m_bMainMenuInitialized;
+
 	void OnCommand( const char *command );
 
 	void OnKeyCodePressed( KeyCode code );
@@ -109,7 +117,6 @@ public:
 
 	void		 SetMOTDButtonVisible( bool bVisible );
 	void		 SetMOTDVisible( bool bVisible );
-	void		 SetQuestMapVisible( bool bVisible );
 //	void		 SetWatchStreamVisible( bool bVisible );
 	void		 UpdateMOTD( bool bNewMOTDs );
 	bool		 ReloadedAllMOTDs( void ) { return m_bReloadedAllMOTDs; }
@@ -119,14 +126,15 @@ public:
 
 	void		 UpdatePromotionalCodes( void );
 
-	void		 CheckTrainingStatus( void );
-	CExplanationPopup*	 StartHighlightAnimation( mm_highlight_anims iAnim );
+	CExplanationPopup* StartHighlightAnimation(mm_highlight_anims iAnim);
 
 	MESSAGE_FUNC( OnUpdateMenu, "UpdateMenu" );
 	MESSAGE_FUNC_PARAMS( OnConfirm, "ConfirmDlgResult", data );
 	MESSAGE_FUNC( OnMainMenuStabilized, "MainMenuStabilized" );
 
-	void		ScheduleTrainingCheck( bool bWasInTraining ) { m_flCheckTrainingAt = (engine->Time() + 1.5); m_bWasInTraining = bWasInTraining; }
+	// Training popups were removed with the new menu; kept so callers still build.
+	void		ScheduleTrainingCheck( bool bWasInTraining ) {}
+	void		CheckTrainingStatus( void ) {}
 	void		ScheduleItemCheck( void ) { m_flCheckUnclaimedItems = (engine->Time() + 1.5); }
 
 	void		CheckUnclaimedItems();
@@ -196,9 +204,23 @@ private:
 	vgui::ImagePanel		*m_pCharacterImagePanel;
 	int						 m_iCharacterImageIdx;
 
-	CExButton				*m_pQuitButton;
-	CExButton				*m_pDisconnectButton;
+	CExImageButton			*m_pCVButton;
+	CExImageButton			*m_pQuitButton;
+	CExImageButton			*m_pDisconnectButton;
 	bool					m_bIsDisconnectText;
+
+	// Main Menu 2.0 buttons
+	// fixes a bug where it wasnt able to find the proper labels
+	vgui::EditablePanel			*m_pLeftDataPanel;
+	vgui::EditablePanel			*m_pRightDataPanel;
+	CAvatarImagePanel		*m_pAvatarImage;
+	vgui::ImagePanel		*m_pClassImage;
+	CExLabel				*m_pWelcomeLabel;
+	CExLabel				*m_pAchievementsLabel;
+	CExButton				*m_pAchievementsButton;
+	vgui::Label				*m_pChallengeLabel;
+	vgui::Label				*m_pChallengeToBeatLabel;
+	vgui::Label				*m_pSubTextLabel;
 
 	CExButton				*m_pBackToReplaysButton;
 	ImagePanel				*m_pStoreHasNewItemsImage;
@@ -209,9 +231,6 @@ private:
 
 	KeyValues				*m_pButtonKV;
 	bool					m_bReapplyButtonKVs;
-
-	float					m_flCheckTrainingAt;
-	bool					m_bWasInTraining;
 
 	float					m_flCheckUnclaimedItems;
 
@@ -247,8 +266,6 @@ private:
 	bool m_bBackgroundUsesCharacterImages;
 	const char* m_pszForcedCharacterImage = NULL;
 
-	CPvPRankPanel*	m_pRankPanel = NULL;
-	CPvPRankPanel*	m_pRankModelPanel = NULL;
 	vgui::Menu*		m_pRankTypeMenu = NULL;
 
 	CPanelAnimationVarAliasType( int, m_iButtonXOffset, "button_x_offset", "0", "proportional_int" );
