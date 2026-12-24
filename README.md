@@ -1,6 +1,6 @@
-# Team Fortress 2: Pre-conomy
+# Team Fortress 2: Pre-Conomy
 
-Source repository for Team Fortress 2: Pre-conomy, rebuilt on top of the Team Fortress 2 code from Source SDK 2013 Multiplayer.
+Source repository for Team Fortress 2: Pre-Conomy, rebuilt on top of the Team Fortress 2 code from Source SDK 2013 Multiplayer.
 
 Note: This is in very early stages!!! Expect crashes or missing weapon reverts.
 
