@@ -15,11 +15,11 @@ jobs:
           - os: windows-2025
             build_script: createallprojects.bat
             build_cmd: msbuild game.sln /p:Configuration=Release /p:Platform=win64 /m
-            artifact_name: mod_tf-windows
+            artifact_name: tf2pc-windows
           - os: ubuntu-latest
             build_script: ./buildallprojects
             build_cmd: ""
-            artifact_name: mod_tf-linux
+            artifact_name: tf2pc-linux
 
     steps:
       - name: Checkout repository
@@ -66,9 +66,9 @@ jobs:
       - name: Clean and strip (Linux)
         if: runner.os == 'Linux'
         run: |
-          find game/mod_tf/bin/linux64 -type f -executable -exec strip --strip-all {} +
-          if [ -f game/mod_tf_linux64 ]; then
-            strip --strip-all game/mod_tf_linux64
+          find game/tf2pc/bin/linux64 -type f -executable -exec strip --strip-all {} +
+          if [ -f game/tf2pc_linux64 ]; then
+            strip --strip-all game/tf2pc_linux64
           fi
         shell: bash
 
@@ -87,7 +87,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}-binaries
-          path: game/mod_tf/bin
+          path: game/tf2pc/bin
 
       - name: Upload Game Folder
         uses: actions/upload-artifact@v4
