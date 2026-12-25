@@ -76,7 +76,7 @@ void cc_scoreboard_convar_changed( IConVar *pConVar, const char *pOldString, flo
 		pScoreboard->Reset();
 	}
 }
-ConVar tf_scoreboard_ping_as_text( "tf_scoreboard_ping_as_text", "0", FCVAR_ARCHIVE, "Show ping values as text in the scoreboard.", cc_scoreboard_convar_changed );
+ConVar tf_scoreboard_ping_as_text( "tf_scoreboard_ping_as_text", "1", FCVAR_ARCHIVE, "Show ping values as text in the scoreboard.", cc_scoreboard_convar_changed );
 ConVar tf_scoreboard_alt_class_icons( "tf_scoreboard_alt_class_icons", "0", FCVAR_ARCHIVE, "Show alternate class icons in the scoreboard." );
 
 extern bool IsInCommentaryMode( void );
@@ -1034,7 +1034,7 @@ void CTFClientScoreBoardDialog::UpdateTeamInfo()
 	}
 
 	bool bMvM = TFGameRules() && TFGameRules()->IsMannVsMachineMode();
-	bool bTournament = mp_tournament.GetBool() && !bMvM;
+	bool bTournament = !bMvM; // this layout uses the RED and BLU labels in every mode
 	if ( m_pRedTeamName->IsVisible() != bTournament )
 	{
 		m_pRedTeamName->SetVisible( bTournament );
@@ -1776,6 +1776,8 @@ static void PopulateDuelPanel( CTFClientScoreBoardDialog::duel_panel_t &duelPane
 	duelPanel.m_pPanel->SetDialogVariable( "score", unScore );
 }
 
+const wchar_t *GetPointsString( int iPoints );
+
 //-----------------------------------------------------------------------------
 // Purpose: Updates details about a player
 //-----------------------------------------------------------------------------
@@ -1863,84 +1865,85 @@ void CTFClientScoreBoardDialog::UpdatePlayerDetails()
 		Color cGreen = Color( 0, 255, 0, 255 );
 		Color cWhite = Color( 255, 255, 255, 255 );
 
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "kills", g_TF_PR->GetPlayerScore( playerIndex ) );
+		SetDialogVariable( "kills", g_TF_PR->GetPlayerScore( playerIndex ) );
 		if ( m_pKillsLabel )
 		{
 			m_pKillsLabel->SetFgColor( g_TF_PR->GetPlayerScore( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "deaths", g_TF_PR->GetDeaths( playerIndex ) );
+		SetDialogVariable( "deaths", g_TF_PR->GetDeaths( playerIndex ) );
 		if ( m_pDeathsLabel )
 		{
 			m_pDeathsLabel->SetFgColor( g_TF_PR->GetDeaths( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "assists", pSelectedPlayer->m_Shared.GetKillAssists( playerIndex ) );
+		SetDialogVariable( "assists", pSelectedPlayer->m_Shared.GetKillAssists( playerIndex ) );
 		if ( m_pAssistLabel )
 		{
 			m_pAssistLabel->SetFgColor( pSelectedPlayer->m_Shared.GetKillAssists( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "destruction", pSelectedPlayer->m_Shared.GetBuildingsDestroyed( playerIndex ) );
+		SetDialogVariable( "destruction", pSelectedPlayer->m_Shared.GetBuildingsDestroyed( playerIndex ) );
 		if ( m_pDestructionLabel )
 		{
 			m_pDestructionLabel->SetFgColor( pSelectedPlayer->m_Shared.GetBuildingsDestroyed( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "captures", pSelectedPlayer->m_Shared.GetCaptures( playerIndex ) );
+		SetDialogVariable( "captures", pSelectedPlayer->m_Shared.GetCaptures( playerIndex ) );
 		if ( m_pCapturesLabel )
 		{
 			m_pCapturesLabel->SetFgColor( pSelectedPlayer->m_Shared.GetCaptures( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "defenses", pSelectedPlayer->m_Shared.GetDefenses( playerIndex ) );
+		SetDialogVariable( "defenses", pSelectedPlayer->m_Shared.GetDefenses( playerIndex ) );
 		if ( m_pDefensesLabel )
 		{
 			m_pDefensesLabel->SetFgColor( pSelectedPlayer->m_Shared.GetDefenses( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "dominations", pSelectedPlayer->m_Shared.GetDominations( playerIndex ) );
+		SetDialogVariable( "dominations", pSelectedPlayer->m_Shared.GetDominations( playerIndex ) );
 		if ( m_pDominationsLabel )
 		{
 			m_pDominationsLabel->SetFgColor( pSelectedPlayer->m_Shared.GetDominations( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "revenge", pSelectedPlayer->m_Shared.GetRevenge( playerIndex ) );
+		SetDialogVariable( "revenge", pSelectedPlayer->m_Shared.GetRevenge( playerIndex ) );
 		if ( m_pRevengeLabel )
 		{
 			m_pRevengeLabel->SetFgColor( pSelectedPlayer->m_Shared.GetRevenge( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "healing", pSelectedPlayer->m_Shared.GetHealPoints( playerIndex ) );
+		SetDialogVariable( "healing", pSelectedPlayer->m_Shared.GetHealPoints( playerIndex ) );
 		if ( m_pHealingLabel )
 		{
 			m_pHealingLabel->SetFgColor( pSelectedPlayer->m_Shared.GetHealPoints( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "invulns", pSelectedPlayer->m_Shared.GetInvulns( playerIndex ) );
+		SetDialogVariable( "invulns", pSelectedPlayer->m_Shared.GetInvulns( playerIndex ) );
 		if ( m_pInvulnsLabel )
 		{
 			m_pInvulnsLabel->SetFgColor( pSelectedPlayer->m_Shared.GetInvulns( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "teleports", pSelectedPlayer->m_Shared.GetTeleports( playerIndex ) );
+		SetDialogVariable( "teleports", pSelectedPlayer->m_Shared.GetTeleports( playerIndex ) );
 		if ( m_pTeleportsLabel )
 		{
 			m_pTeleportsLabel->SetFgColor( pSelectedPlayer->m_Shared.GetTeleports( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "headshots", pSelectedPlayer->m_Shared.GetHeadshots( playerIndex ) );
+		SetDialogVariable( "headshots", pSelectedPlayer->m_Shared.GetHeadshots( playerIndex ) );
 		if ( m_pHeadshotsLabel )
 		{
 			m_pHeadshotsLabel->SetFgColor( pSelectedPlayer->m_Shared.GetHeadshots( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "backstabs", pSelectedPlayer->m_Shared.GetBackstabs( playerIndex ) );
+		SetDialogVariable( "backstabs", pSelectedPlayer->m_Shared.GetBackstabs( playerIndex ) );
 		if ( m_pBackstabsLabel )
 		{
 			m_pBackstabsLabel->SetFgColor( pSelectedPlayer->m_Shared.GetBackstabs( playerIndex ) ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "bonus", pSelectedPlayer->m_Shared.GetBonusPoints( playerIndex ) );
+		SetDialogVariable( "bonus", pSelectedPlayer->m_Shared.GetBonusPoints( playerIndex ) );
+		SetDialogVariable( "playerscore", GetPointsString( g_TF_PR->GetTotalScore( playerIndex ) ) );
 		if ( m_pBonusLabel )
 		{
 			m_pBonusLabel->SetFgColor( pSelectedPlayer->m_Shared.GetBonusPoints( playerIndex ) ? cGreen : cWhite );
 		}
 
 		int nSupport = TFGameRules() ? TFGameRules()->CalcPlayerSupportScore( NULL, playerIndex ) : 0;
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "support", nSupport );
+		SetDialogVariable( "support", nSupport );
 		if ( m_pSupportLabel )
 		{
 			m_pSupportLabel->SetFgColor( nSupport ? cGreen : cWhite );
 		}
-		m_pLocalPlayerStatsPanel->SetDialogVariable( "damage", g_TF_PR->GetDamage( playerIndex ) );
+		SetDialogVariable( "damage", g_TF_PR->GetDamage( playerIndex ) );
 		if ( m_pDamageLabel )
 		{
 			m_pDamageLabel->SetFgColor( g_TF_PR->GetDamage( playerIndex ) ? cGreen : cWhite );
@@ -2265,7 +2268,7 @@ void CTFClientScoreBoardDialog::FireGameEvent( IGameEvent *event )
 		SetDialogVariable( "server", wzServerLabel );
 		const char *pMapName = event->GetString( "mapname" );
 		SetDialogVariable( "mapname", GetMapDisplayName( pMapName ) );
-		// m_pLocalPlayerStatsPanel->SetDialogVariable( "gametype", g_pVGuiLocalize->Find( GetMapType( pMapName ) ) );
+		SetDialogVariable( "gametype", g_pVGuiLocalize->Find( GetMapType( pMapName ) ) );
 	}
 
 	if ( IsVisible() )

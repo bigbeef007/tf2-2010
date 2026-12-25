@@ -1003,7 +1003,11 @@ CEquippableItemsForSlotGenerator::CEquippableItemsForSlotGenerator(int iClass, i
 	}
 	else
 	{
-		if (IsMiscSlot(iSearchSlot))
+		if (IsHeadSlot(iSearchSlot))
+		{
+			iSearchSlot = LOADOUT_POSITION_HEAD;
+		}
+		else if (IsMiscSlot(iSearchSlot))
 		{
 			iSearchSlot = LOADOUT_POSITION_MISC;
 		}

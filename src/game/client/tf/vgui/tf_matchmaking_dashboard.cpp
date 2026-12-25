@@ -560,6 +560,9 @@ void CTFMatchmakingDashboard::OnTick()
 		return;
 	}
 
+	// never draw the live TF2 top bar
+	SetVisible( false );
+
 	if ( m_pContextMenu )
 	{
 		m_pContextMenu->MoveToFront();

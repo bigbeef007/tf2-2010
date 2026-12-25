@@ -522,7 +522,7 @@ void CTFStatsSummaryPanel::ShowMapInfo( bool bShowMapInfo, bool bIsMVM /*= false
 	{
 		m_pMainBackground->SetVisible( true );
 	}
-	m_pPlayerData->SetVisible( true );
+	m_pPlayerData->SetVisible( m_bInteractive || m_iTotalSpawns > 0 );
 	m_pNextTipButton->SetVisible( m_bInteractive && !bShowMapInfo );
 	m_pResetStatsButton->SetVisible( m_bInteractive && !bShowMapInfo );
 
