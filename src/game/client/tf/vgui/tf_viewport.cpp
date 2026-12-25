@@ -236,6 +236,8 @@ CON_COMMAND( togglescores, "Toggles score panel")
 TFViewport::TFViewport()
 {
 	ivgui()->AddTickSignal( GetVPanel(), 0 );
+
+	m_bPlayGameStartupMusic = false;
 }
 
 //-----------------------------------------------------------------------------
@@ -252,6 +254,8 @@ TFViewport::~TFViewport()
 void TFViewport::Start( IGameUIFuncs *pGameUIFuncs, IGameEventManager2 * pGameEventManager )
 {
 	BaseClass::Start( pGameUIFuncs, pGameEventManager );
+
+	m_bPlayGameStartupMusic = true;
 }
 
 void TFViewport::ApplySchemeSettings( vgui::IScheme *pScheme )
@@ -455,4 +459,16 @@ void TFViewport::OnScreenSizeChanged( int iOldWide, int iOldTall )
 void TFViewport::OnTick()
 {
 	m_pAnimController->UpdateAnimations( gpGlobals->curtime );
+
+	if ( m_bPlayGameStartupMusic )
+	{
+		m_bPlayGameStartupMusic = false;
+
+		CUniformRandomStream random;
+		random.SetSeed( (int)time( NULL ) );
+
+		char szCommand[64];
+		V_sprintf_safe( szCommand, "play #ui/gamestartup%d.mp3", random.RandomInt( 1, 10 ) );
+		engine->ClientCmd_Unrestricted( szCommand );
+	}
 }

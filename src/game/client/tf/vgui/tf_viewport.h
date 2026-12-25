@@ -46,6 +46,9 @@ public:
 	virtual void OnTick() OVERRIDE;
 
 private:
+	bool m_bPlayGameStartupMusic;
+
+private:
 	void CenterWindow( vgui::Frame *win );
 
 };
