@@ -7,6 +7,7 @@
 #include "tf_projectile_flare.h"
 #include "soundent.h"
 #include "tf_fx.h"
+#include "tf_player.h"
 
 //=============================================================================
 //
@@ -74,7 +75,7 @@ CTFProjectile_Flare *CTFProjectile_Flare::Create( CBaseEntity *pLauncher, const 
 	Vector vecForward, vecRight, vecUp;
 	AngleVectors( vecAngles, &vecForward, &vecRight, &vecUp );
 
-	Vector vecVelocity = vecForward * flLaunchSpeed;
+	Vector vecVelocity = vecForward * FLARE_SPEED;
 	pFlare->SetAbsVelocity( vecVelocity );	
 	pFlare->SetupInitialTransmittedGrenadeVelocity( vecVelocity );
 
@@ -213,8 +214,6 @@ void CTFProjectile_Flare::Explode( trace_t *pTrace, CBaseEntity *pOther )
 
 	CTakeDamageInfo info( this, pAttacker, m_hLauncher, vec3_origin, vecOrigin, GetDamage(), GetDamageType(), TF_DMG_CUSTOM_BURNING_FLARE );
 	pOther->TakeDamage( info );
-
-	ApplyProjectileImpulseToPhysicsProp( pOther, GetAbsVelocity(), vecOrigin, 3.0f );
 
 	// Remove the flare.
 	if ( m_bImpact )

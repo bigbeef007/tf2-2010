@@ -6068,25 +6068,6 @@ bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity 
 				info.SetCritType( CTakeDamageInfo::CRIT_MINI );
 				eBonusEffect = kBonusEffect_MiniCrit;
 			}
-			else if ( ( info.GetDamageType() & DMG_IGNITE ) && pVictim && pVictim->m_Shared.InCond( TF_COND_BURNING ) && info.GetDamageCustom() == TF_DMG_CUSTOM_BURNING_FLARE )
-			{
-				CTFFlareGun *pFlareGun = dynamic_cast< CTFFlareGun* >( pWeapon );
-				if ( pFlareGun )
-				{
-					info.SetCritType( CTakeDamageInfo::CRIT_MINI );
-					eBonusEffect = kBonusEffect_MiniCrit;
-				}
-			}
-			else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_FLARE_PELLET )
-			{
-				CBaseEntity *pInflictor = info.GetInflictor();
-				CTFProjectile_Flare *pFlare = dynamic_cast< CTFProjectile_Flare* >( pInflictor );
-				if ( pFlare && pFlare->IsFromTaunt() && pFlare->GetTimeAlive() < 0.05f )
-				{
-					// Taunt crits fired from the scorch shot at short range are super powerful!
-					flDamage += Max( 400.f, flDamage );
-				}
-			}
 			else if( pTFAttacker && pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_CANNON && ( info.GetDamageType() & DMG_BLAST ) )
 			{
 				CTFGrenadeLauncher* pGrenadeLauncher = static_cast<CTFGrenadeLauncher*>( pWeapon );
@@ -11367,16 +11348,6 @@ void CTFGameRules::PlayerKilled( CBasePlayer *pVictim, const CTakeDamageInfo &in
 				{
 					EconEntity_OnOwnerKillEaterEvent( pAttackerEconWeapon, pTFPlayerScorer, pTFPlayerVictim, kKillEaterEvent_TauntKill );
 				}
-				// Scorch Shot Taunt is Different
-				else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_FLARE_PELLET )
-				{
-					CBaseEntity *pInflictor = info.GetInflictor();
-					CTFProjectile_Flare *pFlare = dynamic_cast<CTFProjectile_Flare*>(pInflictor);
-					if ( pFlare && pFlare->IsFromTaunt() )
-					{
-						EconEntity_OnOwnerKillEaterEvent( pAttackerEconWeapon, pTFPlayerScorer, pTFPlayerVictim, kKillEaterEvent_TauntKill );
-					}
-				}
 
 				// Optional: also track "killed X players of this specific class".
 				int iVictimClassIndex = pTFPlayerVictim->GetPlayerClass()->GetClassIndex();
@@ -11875,23 +11846,6 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 				if ( pBaseRocket->GetDeflected() )
 				{
 					killer_weapon_name = "deflect_flare";
-				}
-			}
-		}
-	}
-	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_FLARE_EXPLOSION )
-	{
-		killer_weapon_name = "tf_weapon_detonator";
-		*iWeaponID = TF_WEAPON_FLAREGUN;
-
-		if ( pInflictor && pInflictor->IsPlayer() == false )
-		{
-			CTFBaseRocket *pBaseRocket = dynamic_cast<CTFBaseRocket*>( pInflictor );
-			if ( pBaseRocket )
-			{
-				if ( pBaseRocket->GetDeflected() )
-				{
-					killer_weapon_name = "deflect_flare_detonator";
 				}
 			}
 		}

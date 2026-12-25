@@ -34,7 +34,7 @@ public:
 #endif
 
 	CTFFlareGun();
-	~CTFFlareGun();
+	~CTFFlareGun() {}
 
 	virtual void	Precache();
 	virtual int		GetWeaponID( void ) const			{ return TF_WEAPON_FLAREGUN; }

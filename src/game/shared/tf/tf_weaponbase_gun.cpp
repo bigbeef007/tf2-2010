@@ -683,11 +683,6 @@ CBaseEntity *CTFWeaponBaseGun::FireFlare( CTFPlayer *pPlayer )
 		pProjectile->SetLauncher( this );
 		pProjectile->SetCritical( IsCurrentAttackACrit() );
 		pProjectile->SetDamage( GetProjectileDamage() );
-		CTFFlareGun *pFlareGun = dynamic_cast<CTFFlareGun *>( this );
-		if ( pFlareGun && pFlareGun->GetFlareGunType() == FLAREGUN_DETONATE )
-		{
-			pFlareGun->AddFlare( pProjectile );
-		}
 	}
 	return pProjectile;
 

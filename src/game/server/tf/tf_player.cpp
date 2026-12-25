@@ -9403,17 +9403,6 @@ void CTFPlayer::ApplyPushFromDamage( const CTakeDamageInfo &info, Vector vecDir 
 			{
 				vecForce = vecDir * -DamageForce( WorldAlignSize(), info.GetDamage(), tf_damageforcescale_other.GetFloat() ) * 1.25f;
 			}
-			else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_FLARE_PELLET)
-			{
-				float flTimeAlive = 0.0f;
-				CTFProjectile_Flare *pFlare = dynamic_cast< CTFProjectile_Flare* >( info.GetInflictor() );
-				if ( pFlare )
-				{
-					flTimeAlive = pFlare->GetTimeAlive();
-				}
-				vecForce = vecDir * -DamageForce( WorldAlignSize(), info.GetDamage(), TF_FLARE_PELLET_FORCE * RemapValClamped( flTimeAlive, 0.1f, 1.0f, 1.0f, TF_FLARE_PELLET_FORCE_DISTANCE_SCALE ) );
-				vecForce.z = ( ( GetPlayerClass()->GetClassIndex() == TF_CLASS_HEAVYWEAPONS ) ? ( TF_FLARE_PELLET_FORCE_UPWARD_HEAVY ) : ( TF_FLARE_PELLET_FORCE_UPWARD ) );
-			}
 			else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_KART )
 			{
 				vecForce = info.GetDamageForce();
