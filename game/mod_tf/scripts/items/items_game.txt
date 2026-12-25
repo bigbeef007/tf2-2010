@@ -2266,8 +2266,9 @@
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"inspect_panel_dist"		"25"
-			"attach_to_hands"		"1"
-			"model_player"		"models/weapons/c_models/c_sapper/c_sapper.mdl"
+			"attach_to_hands"		"0"
+			"model_player"		"models/weapons/v_models/v_sapper_spy.mdl"
+			"model_world"		"models/weapons/w_models/w_sapper.mdl"
 			"used_by_classes"
 			{
 				"spy"		"1"
