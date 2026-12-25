@@ -50,7 +50,7 @@ void C_TFProjectile_Flare::OnDataChanged( DataUpdateType_t updateType )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-const char *GetFlareTrailParticleName( int iTeamNumber, bool bCritical, int nType )
+const char *GetFlareTrailParticleName( int iTeamNumber, bool bCritical )
 {
 	if ( iTeamNumber == TF_TEAM_BLUE )
 	{
@@ -76,5 +76,5 @@ void C_TFProjectile_Flare::CreateTrails( void )
 		pEffect = NULL;
 	}
 
-	pEffect = ParticleProp()->Create( GetFlareTrailParticleName( GetTeamNumber(), m_bCritical, nType ), PATTACH_ABSORIGIN_FOLLOW );
+	pEffect = ParticleProp()->Create( GetFlareTrailParticleName( GetTeamNumber(), m_bCritical ), PATTACH_ABSORIGIN_FOLLOW );
 }
