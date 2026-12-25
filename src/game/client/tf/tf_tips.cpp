@@ -109,7 +109,7 @@ const wchar_t *CTFTips::GetRandomTip( int &iClassUsed )
 		abuseHintChance = 33;
 	}
 
-	if ( RandomInt( 1, 100 ) <= abuseHintChance )
+	if ( g_pVGuiLocalize->Find( "Tip_Abuse_Report" ) && RandomInt( 1, 100 ) <= abuseHintChance )
 	{
 		iClassUsed = RandomInt( TF_FIRST_NORMAL_CLASS, TF_LAST_NORMAL_CLASS );
 		return GetAbuseReportTip();

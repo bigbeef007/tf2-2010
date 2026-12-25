@@ -1517,8 +1517,9 @@
 			"image_inventory"		"backpack/weapons/w_models/w_grenadelauncher"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"		"models/weapons/c_models/c_grenadelauncher/c_grenadelauncher.mdl"
-			"attach_to_hands"		"1"
+			"model_player"		"models/weapons/v_models/v_grenadelauncher_demo.mdl"
+			"model_world"		"models/weapons/w_models/w_grenadelauncher.mdl"
+			"attach_to_hands"		"0"
 			"inspect_panel_dist"		"55"
 			"used_by_classes"
 			{
@@ -1754,11 +1755,6 @@
 				{
 					"attribute_class"		"kill_eater_score_type"
 					"value"		"4"
-				}
-				"extinguish reduces cooldown"
-				{
-					"attribute_class"		"extinguish_reduces_cooldown"
-					"value"		"0.8"
 				}
 			}
 			"visuals"
@@ -3785,9 +3781,8 @@
 			"image_inventory"		"backpack/weapons/c_models/c_backburner/c_backburner"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
-			"model_player"		"models/weapons/v_models/v_flamethrower_pyro.mdl"
-			"model_world"		"models/weapons/w_models/w_flamethrower.mdl"
-			"attach_to_hands"		"0"
+			"model_player"		"models/weapons/c_models/c_flamethrower/c_backburner.mdl"
+			"attach_to_hands"		"1"
 			"item_quality"		"unique"
 			"propername"		"1"
 			"min_ilevel"		"10"
@@ -3807,16 +3802,7 @@
 				"sound_burst"	"Weapon_BackBurner.FireLoopCrit"
 				"attached_models"
 				{
-					"0"
-					{
-						"model"		"models/weapons/c_models/c_v_backburner/c_v_backburner.mdl"
-						"model_display_flags"	"2"
-					}
-					"1"
-					{
-						"model"		"models/weapons/c_models/c_backburner/c_backburner.mdl"
-						"model_display_flags"	"1"
-					}
+					"model"	"models/weapons/c_models/c_flamethrower/c_flamethrower_pilotlight.mdl"
 				}
 			}
 			"mouse_pressed_sound"		"ui/item_heavy_gun_pickup.wav"
@@ -4198,6 +4184,8 @@
 			"item_type_name"		"#TF_Wearable_Lantern"
 			"item_description"		"#TF_Engineer_Hat_1_Desc"
 			"image_inventory"		"backpack/player/items/engineer/mining_hat"
+			"item_slot"	"head"
+			"equip_region"	"hat"
 			"model_player"		"models/player/items/engineer/mining_hat.mdl"
 			"used_by_classes"
 			{
@@ -4359,39 +4347,6 @@
 			{
 				"limited quantity item"		"1"
 			}
-			"visuals"
-			{
-				"styles"
-				{
-					"0"
-					{
-						"name"		"#TF_HatAndHeadphones_Style"
-						"skin_red"		"0"
-						"skin_blu"		"1"
-					}
-					"1"
-					{
-						"name"		"#TF_NoHat_NoHeadphones_Style"
-						"skin_red"		"0"
-						"skin_blu"		"1"
-						"additional_hidden_bodygroups"
-						{
-							"hat"		"1"
-							"headphones"		"1"
-						}
-					}
-					"2"
-					{
-						"name"		"#TF_NoHat_Style"
-						"skin_red"		"0"
-						"skin_blu"		"1"
-						"additional_hidden_bodygroups"
-						{
-							"hat"		"1"
-						}
-					}
-				}
-			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
 		}
@@ -4451,6 +4406,7 @@
 			"show_in_armory"		"1"
 			"item_name"		"#TF_Soldier_Hat_1"
 			"item_description"		"#TF_Soldier_Hat_1_Desc"
+			"equip_region"	"hat"
 			"item_slot"		"head"
 			"item_quality"		"unique"
 			"image_inventory"		"backpack/player/items/soldier/soldier_hat"
@@ -5367,7 +5323,7 @@
 			"item_name"		"#TF_Sniper_Jarate_Headband"
 			"item_description"		"#TF_Sniper_Jarate_Headband_Desc"
 			"item_slot"		"head"
-			"equip_region"		"sniper_headband"
+			"equip_region"		"hat"
 			"item_quality"		"unique"
 			"image_inventory"		"backpack/player/items/sniper/jarate_headband"
 			"image_inventory_size_w"		"128"
@@ -5504,19 +5460,19 @@
 			"loadondemand"		"1"
 			"show_in_armory"		"1"
 			"item_type_name"		"#TF_Wearable_Hat"
-			"item_name"		"#TF_Domination_Hat_Ghastlierest"
-			"item_description"		"#TF_Domination_Hat_Ghastlierest_Desc"
+			"item_name"		"#TF_Gibus_Style_Ghastly"
+			"item_description"		"#TF_Gibus_Style_Ghastly_Desc"
 			"item_slot"		"head"
 			"equip_region"		"hat"
 			"item_quality"		"unique"
 			"min_ilevel"		"10"
 			"max_ilevel"		"10"
-			"image_inventory"		"backpack/player/items/all_class/all_domination_b_demo"
+			"image_inventory"		"backpack/player/items/all_class/all_domination"
 			"image_inventory_size_w"		"128"
 			"image_inventory_size_h"		"82"
 			"model_player_per_class"
 			{
-				"basename"		"models/player/items/all_class/all_domination_b_%s.mdl"
+				"basename"		"models/player/items/all_class/all_domination_%s.mdl"
 			}
 			"drop_type"		"drop"
 			"used_by_classes"
@@ -5550,41 +5506,6 @@
 				{
 					"hat"		"1"
 					"headphones"		"1"
-				}
-				"styles"
-				{
-					"0"
-					{
-						"model_player_per_class"
-						{
-							"basename"		"models/player/items/all_class/all_domination_2009_%s.mdl"
-						}
-						"name"		"#TF_Gibus_Style_Ghastlier"
-					}
-					"1"
-					{
-						"model_player_per_class"
-						{
-							"basename"		"models/player/items/all_class/all_domination_%s.mdl"
-						}
-						"name"		"#TF_Gibus_Style_Ghastly"
-					}
-					"2"
-					{
-						"model_player_per_class"
-						{
-							"basename"		"models/player/items/all_class/all_domination_b_%s.mdl"
-						}
-						"name"		"#TF_Gibus_Style_Ghastlierest"
-					}
-					"3"
-					{
-						"model_player_per_class"
-						{
-							"basename"		"models/player/items/all_class/ghostly_gibus_%s.mdl"
-						}
-						"name"		"#TF_Gibus_Style_Ghostly"
-					}
 				}
 			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
@@ -5699,22 +5620,6 @@
 			{
 				"demoman"		"1"
 			}
-			"visuals"
-			{
-				"styles"
-				{
-					"0"
-					{
-						"skin"		"0"
-						"name"		"#TF_StovePipe_Style0"
-					}
-					"1"
-					{
-						"skin"		"1"
-						"name"		"#TF_StovePipe_Style1"
-					}
-				}
-			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
 			"drop_sound"		"ui/item_hat_drop.wav"
 		}
@@ -5824,6 +5729,102 @@
 					"value"		"1"
 				}
 			}
+		}
+		"124"
+		{
+			"name"	"CheatDetectedHonesty"
+			"first_sale_date"	"2010/09/29"
+			"expiration_date"	"2014-09-29 06:00:00"
+			"prefab"		"base_misc"
+			"loadondemand"	"1"
+			"hidden"	"1"
+			"item_class"	"tf_wearable"
+			"item_type_name"	"CheatDetector"
+			"item_name"	"#TF_HonestyReward"
+			"item_slot"	"misc"
+			"equip_region"	"hat"
+			"item_quality"	"unique"
+			"min_ilevel"	"100"
+			"max_ilevel"	"100"
+			"image_inventory"	""
+			"image_inventory_size_w"		"128"
+			"image_inventory_size_h"		"82"
+			"model_player"	""
+			"used_by_classes"
+			{
+			}
+			"attributes"
+			{
+				"cannot trade"
+				{
+					"attribute_class"	"cannot_trade"
+					"value"				"1"
+				}
+			}
+		}
+		"125"
+		{
+			"name"	"Honest Halo"
+			"first_sale_date"	"2010/09/29"
+			"prefab"		"base_hat"
+			"hidden"	"0"
+			"item_class"	"tf_wearable"
+			"capabilities"
+			{
+				"nameable"		"1"
+			}
+			"loadondemand" "1"
+			"show_in_armory"	"1"
+			"item_type_name"	"#TF_Wearable_HonestyHalo"
+			"item_name"	"#TF_HonestyHalo"
+			"item_description"	"#TF_HonestyHalo_Desc"
+			"item_slot"	"head"
+			"item_quality"	"unique"
+			"min_ilevel"	"1"
+			"max_ilevel"	"1"
+			"image_inventory"	"backpack/player/items/all_class/all_halo"
+			"image_inventory_size_w"		"128"
+			"image_inventory_size_h"		"82"
+			"model_player"	"models/player/items/all_class/all_halo.mdl"
+			"drop_type"	"none"
+			"used_by_classes"
+			{
+				"scout"	"1"
+				"sniper"	"1"
+				"soldier"	"1"
+				"demoman"	"1"
+				"medic"	"1"
+				"heavy"	"1"
+				"spy" "1"
+				"engineer" "1"
+				"pyro" "1"
+			}
+			"visuals"
+			{
+				"player_bodygroups"
+				{
+					"hat"			"0"
+				}
+			}
+			"attributes"
+			{
+				"attach particle effect static"
+				{
+					"attribute_class"	"set_attached_particle_static"
+					"value"	"5"
+				}
+				"cannot trade"
+				{
+					"attribute_class"	"cannot_trade"
+					"value"				"1"
+				}
+			}
+			"static_attrs"
+			{
+				"limited quantity item"		"1"
+			}
+			"mouse_pressed_sound"	"ui/item_metal_tiny_pickup.wav"
+			"drop_sound"		"ui/item_metal_tiny_drop.wav"
 		}
 		"126"
 		{
@@ -6121,11 +6122,6 @@
 			}
 			"attributes"
 			{
-				"fire rate bonus"
-				{
-					"attribute_class"		"mult_postfiredelay"
-					"value"		"0.75"
-				}
 				"sticky detonate mode"
 				{
 					"attribute_class"		"set_detonate_mode"
@@ -6149,7 +6145,7 @@
 				"sticky arm time penalty"
 				{
 					"attribute_class"		"sticky_arm_time"
-					"value"		"0.8"
+					"value"		"0.4"
 				}
 			}
 			"mouse_pressed_sound"		"ui/item_heavy_gun_pickup.wav"
@@ -6884,33 +6880,6 @@
 					"hat"		"1"
 					"headphones"		"1"
 				}
-				"styles"
-				{
-					"0"
-					{
-						"skin_red"		"0"
-						"skin_blu"		"1"
-						"name"		"#TF_ScoutBeanie_Style0"
-					}
-					"1"
-					{
-						"skin_red"		"4"
-						"skin_blu"		"5"
-						"name"		"#TF_ScoutBeanie_Style1"
-					}
-					"2"
-					{
-						"skin_red"		"2"
-						"skin_blu"		"3"
-						"name"		"#TF_ScoutBeanie_Style2"
-					}
-					"3"
-					{
-						"skin_red"		"6"
-						"skin_blu"		"7"
-						"name"		"#TF_ScoutBeanie_Style3"
-					}
-				}
 			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
 			"drop_sound"		"ui/item_hat_drop.wav"
@@ -7486,6 +7455,7 @@
 			"item_type_name"		"#TF_Wearable_Hat"
 			"item_name"		"#TF_TTG_MaxsHat"
 			"item_description"		"#TF_TTG_MaxsHat_Desc"
+			"equip_region"	"hat"
 			"item_slot"		"head"
 			"item_quality"		"unique"
 			"image_inventory"		"backpack/player/items/medic/medic_ttg_max"
@@ -8449,46 +8419,6 @@
 			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
-		}
-		"335"
-		{
-			"name"		"KF Pyro Mask"
-			"prefab"		"base_misc"
-			"item_class"		"tf_wearable"
-			"loadondemand"		"1"
-			"capabilities"
-			{
-				"nameable"		"1"
-				"paintable"		"1"
-			}
-			"show_in_armory"		"1"
-			"item_type_name"		"#TF_Wearable_Mask"
-			"item_name"		"#TF_KF_Pyro_Mask"
-			"item_slot"		"misc"
-			"equip_region"		"pyro_head_replacement"
-			"item_quality"		"unique"
-			"image_inventory"		"backpack/player/items/pyro/pyro_tripwire_mask"
-			"image_inventory_size_w"		"128"
-			"image_inventory_size_h"		"82"
-			"model_player"		"models/player/items/pyro/pyro_tripwire_mask.mdl"
-			"used_by_classes"
-			{
-				"pyro"		"1"
-			}
-			"visuals"
-			{
-				"player_bodygroups"
-				{
-					"hat"		"1"
-					"head"		"1"
-				}
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
-			"mouse_pressed_sound"		"ui/item_default_pickup.wav"
-			"drop_sound"		"ui/item_default_drop.wav"
 		}
 		"1155"
 		{

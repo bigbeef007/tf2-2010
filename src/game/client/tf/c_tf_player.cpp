@@ -9634,19 +9634,6 @@ void C_TFPlayer::GetTargetIDDataString( bool bIsDisguised, OUT_Z_BYTECAP(iMaxLen
 						g_pVGuiLocalize->ConstructString( sDataString, iMaxLenInBytes, g_pVGuiLocalize->Find( "#TF_playerid_noheal_unknown" ), 0 );
 					}
 				}
-
-				// Show target's clip state to attached medics
-				if ( !sDataString[0] && m_nActiveWpnClip >= 0 )
-				{
-					C_TFPlayer *pTFHealTarget = ToTFPlayer( pLocalPlayer->MedicGetHealTarget() );
-					if ( pTFHealTarget && pTFHealTarget == this )
-					{
-						wchar_t wszClip[10];
-						V_snwprintf( wszClip, ARRAYSIZE(wszClip) - 1, L"%d", m_nActiveWpnClip );
-						g_pVGuiLocalize->ConstructString( sDataString, iMaxLenInBytes, g_pVGuiLocalize->Find( "#TF_playerid_ammo" ), 1, wszClip );
-						bIsAmmoData = true;
-					}
-				}
 			}
 		}
 
