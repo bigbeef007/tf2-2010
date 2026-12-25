@@ -11878,17 +11878,6 @@ const char *CTFGameRules::GetKillingWeaponName( const CTakeDamageInfo &info, CTF
 				}
 			}
 		}
-
-		CTFWeaponBase *pWeapon = dynamic_cast< CTFWeaponBase * >( info.GetWeapon() );
-		if ( pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_FLAREGUN_REVENGE )
-		{
-			CEconItemView *pItem = pWeapon->GetAttributeContainer()->GetItem();
-			if ( pItem && pItem->GetStaticData() && pItem->GetStaticData()->GetIconClassname() )
-			{
-				killer_weapon_name = pItem->GetStaticData()->GetIconClassname();
-				*iWeaponID = pWeapon->GetWeaponID();
-			}
-		}
 	}
 	else if ( info.GetDamageCustom() == TF_DMG_CUSTOM_FLARE_EXPLOSION )
 	{
@@ -21245,7 +21234,7 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 	case 335:		// "clip size bonus upgrade"
 		{
 			return ( pWeapon && !pWeapon->IsBlastImpactWeapon() && pWeapon->UsesClipsForAmmo1() && pWeapon->GetMaxClip1() > 1 
-					 && iWeaponID != TF_WEAPON_FLAREGUN_REVENGE && iWeaponID != TF_WEAPON_SPELLBOOK );
+					  && iWeaponID != TF_WEAPON_SPELLBOOK );
 		}
 		break;
 	case 375:		// "generate rage on damage"

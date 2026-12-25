@@ -193,8 +193,7 @@ void CTFProjectile_Flare::Explode( trace_t *pTrace, CBaseEntity *pOther )
 
 	bool bNoRandomCrit = false;
 
-	// Flares that hit a burning player crit
-	// hoovy: update to make mid-to-long range!
+	// Flares that hit a burning player at mid-to-long range will Crit.
 	if ( pTFVictim && pTFVictim->m_Shared.InCond( TF_COND_BURNING ) && !bNoRandomCrit )
 	{
 		if (pAttacker)

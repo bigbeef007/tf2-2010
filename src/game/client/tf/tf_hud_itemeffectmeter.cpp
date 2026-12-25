@@ -323,7 +323,6 @@ void CHudItemEffectMeter::CreateHudElementsForClass( C_TFPlayer* pPlayer, CUtlVe
 	case TF_CLASS_PYRO:
 	{
 		DECLARE_ITEM_EFFECT_METER( CTFFlameThrower, TF_WEAPON_FLAMETHROWER, true, "resource/UI/HudItemEffectMeter_Pyro.res" );
-		DECLARE_ITEM_EFFECT_METER( CTFFlareGun_Revenge, TF_WEAPON_FLAREGUN_REVENGE, false, "resource/UI/HUDItemEffectMeter_Engineer.res" );
 		break;
 	}
 	case TF_CLASS_MEDIC:
@@ -979,30 +978,6 @@ template <>
 int CHudItemEffectMeter_Weapon<CTFShotgun_Revenge>::GetCount( void )
 {
 	CTFShotgun_Revenge *pWeapon = GetWeapon();
-	if ( pWeapon )
-	{
-		return pWeapon->GetCount();
-	}
-	else
-	{
-		return 0.f;
-	}
-}
-
-template <>
-bool CHudItemEffectMeter_Weapon<CTFFlareGun_Revenge>::IsEnabled( void )
-{
-	if ( !m_pPlayer )
-		return false;
-
-	CTFFlareGun_Revenge *pWeapon = GetWeapon();
-	return pWeapon && pWeapon->IsActiveByLocalPlayer();
-}
-
-template <>
-int CHudItemEffectMeter_Weapon<CTFFlareGun_Revenge>::GetCount( void )
-{
-	CTFFlareGun_Revenge *pWeapon = GetWeapon();
 	if ( pWeapon )
 	{
 		return pWeapon->GetCount();
