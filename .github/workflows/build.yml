@@ -40,6 +40,7 @@ jobs:
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
+          sudo apt-get update
           sudo apt-get install -y g++-multilib ninja-build lib32z1-dev podman
 
       - name: Setup MSBuild (Windows only)
