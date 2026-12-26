@@ -35,6 +35,10 @@ BEGIN_DATADESC( CTFFlareGun )
 END_DATADESC()
 #endif
 
+#ifdef GAME_DLL
+const float tf_flaregun_afterburn_rate = 7.5f; // hoovy: used to be 10 seconds, need to decrease tick damage down to 3
+#endif // GAME_DLL
+
 //=============================================================================
 //
 // Weapon Flare Gun functions.
@@ -85,3 +89,13 @@ void CTFFlareGun::PrimaryAttack( void )
 		}
 	}
 }
+
+#ifdef GAME_DLL
+//-----------------------------------------------------------------------------
+// Purpose: 
+//-----------------------------------------------------------------------------
+float CTFFlareGun::GetAfterburnRateOnHit() const
+{
+	return tf_flaregun_afterburn_rate;
+}
+#endif // GAME_DLL

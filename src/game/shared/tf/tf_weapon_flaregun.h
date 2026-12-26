@@ -10,6 +10,9 @@
 #endif
 
 #include "tf_weaponbase_gun.h"
+#ifdef GAME_DLL
+#include "tf_projectile_flare.h"
+#endif
 
 // Client specific.
 #ifdef CLIENT_DLL
@@ -39,6 +42,12 @@ public:
 	virtual void	Precache();
 	virtual int		GetWeaponID( void ) const			{ return TF_WEAPON_FLAREGUN; }
 	virtual void	PrimaryAttack();
+
+#ifdef GAME_DLL
+	void			AddFlare( CTFProjectile_Flare *pFlare );
+
+	virtual float	GetAfterburnRateOnHit() const OVERRIDE;
+#endif
 
 private:
 
