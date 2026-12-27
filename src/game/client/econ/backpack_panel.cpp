@@ -2036,10 +2036,6 @@ void CBackpackPanel::OpenContextMenu()
 				contextMenuBuilder.AddMenuItem( "#GetDuckToken", new KeyValues( "Context_GetItemFromStore" ), "primaryaction" );
 			}
 		}
-		else if ( pItem->GetItemDefinition() == ContrackerItemDef )
-		{
-			contextMenuBuilder.AddMenuItem( "#Context_ConTracker", new KeyValues( "Context_OpenConTracker" ), "primaryaction" );
-		}
 
 		// 3D Inspect
 		float flInspect = 0;
