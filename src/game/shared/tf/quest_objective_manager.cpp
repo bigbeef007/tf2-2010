@@ -46,16 +46,8 @@ CSOTrackerManager::SOTrackerMap_t::KeyType_t CQuestObjectiveManager::GetKeyForOb
 
 bool CQuestObjectiveManager::ShouldTrackObject( const CSteamID & steamIDOwner, const CSharedObject *pObject ) const
 {
-	// We only care about quests!
-	if( pObject->GetTypeID() != CQuest::k_nTypeID )
-		return false;
-
-	CQuest* pQuest = (CQuest*)( pObject );
-	if ( !pQuest->Obj().active() || !pQuest->GetDefinition()->BActive() )
-		return false;
-
-	SO_TRACKER_SPEW( CFmtStr( "Accepting quest %llu with defindex %d.\n", pQuest->GetID(), pQuest->GetDefinition()->GetDefIndex() ), SO_TRACKER_SPEW_TRACKER_ACCEPTANCE );
-	return true;
+	// Don't track any contracts
+	return false;
 }
 
 int CQuestObjectiveManager::CompareRecords( const ::google::protobuf::Message* pNewProtoMsg, const ::google::protobuf::Message* pExistingProtoMsg ) const
