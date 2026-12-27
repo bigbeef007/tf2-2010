@@ -1101,12 +1101,6 @@ void CTFPlayerInventory::OnHasNewItems()
 #endif
 }
 
-{
-#ifdef CLIENT_DLL
-
-#endif
-}
-
 #ifdef _DEBUG
 #ifdef CLIENT_DLL
 CON_COMMAND( cl_newitem_test, "Tests the new item ui notification." )
