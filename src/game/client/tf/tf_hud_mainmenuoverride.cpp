@@ -35,8 +35,6 @@
 #include "materialsystem/imaterialsystem.h"
 #include "materialsystem/materialsystem_config.h"
 #include "tf_item_inventory.h"
-#include "quest_log_panel.h"
-#include "econ_quests.h"
 #include "tf_matchmaking_shared.h"
 #include "tf_lobby_container_frame_comp.h"
 #include "tf_lobby_container_frame_casual.h"
@@ -856,13 +854,6 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 	{
 		m_pWatchStreamButton->SetVisible(false);
 		m_pWatchStreamButton->SetEnabled(false);
-	}
-
-	m_pQuestLogButton = dynamic_cast<EditablePanel*>(FindChildByName("QuestLogButton"));
-	if (m_pQuestLogButton)
-	{
-		m_pQuestLogButton->SetVisible(false);
-		m_pQuestLogButton->SetEnabled(false);
 	}
 
 	{

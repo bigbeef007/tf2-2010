@@ -25,7 +25,6 @@
 #include "econ/econ_item_preset.h"
 #include "tf_shared_content_manager.h"
 #include "c_playerresource.h"
-#include "quest_log_panel.h"
 #include "backpack_panel.h"
 #include "materialsystem/itexture.h"
 
@@ -301,10 +300,6 @@ int	CTFInventoryManager::GetAllUsableItemsForSlot( int iClass, int iSlot, CUtlVe
 {
 	bool bIsAccountIndex = iClass == GEconItemSchema().GetAccountIndex();
 	if ( bIsAccountIndex )
-	{
-		Assert( IsQuestSlot( iSlot ) );
-	}
-	else
 	{
 		Assert( iClass >= TF_FIRST_NORMAL_CLASS && iClass < TF_CLASS_COUNT );
 		Assert( iSlot >= -1 && iSlot < CLASS_LOADOUT_POSITION_COUNT );
@@ -629,11 +624,6 @@ bool CTFInventoryManager::CheckForRoomAndForceDiscard( void )
 bool CTFInventoryManager::SlotContainsBaseItems( EEquipType_t eType, int iSlot )
 {
 	Assert( eType != EEquipType_t::EQUIP_TYPE_INVALID );
-
-	if ( eType == EEquipType_t::EQUIP_TYPE_ACCOUNT )
-	{
-		return !IsQuestSlot( iSlot );
-	}
 
 	// Halloween spellbook
 	if ( iSlot == LOADOUT_POSITION_ACTION )
@@ -1111,7 +1101,6 @@ void CTFPlayerInventory::OnHasNewItems()
 #endif
 }
 
-void CTFPlayerInventory::OnHasNewQuest()
 {
 #ifdef CLIENT_DLL
 
@@ -1793,14 +1782,6 @@ bool CTFPlayerInventory::AddEconItem( CEconItem * pItem, bool bUpdateAckFile, bo
 {
 	if ( BaseClass::AddEconItem( pItem, bUpdateAckFile, bWriteAckFile, bCheckForNewItems ) )
 	{
-		if ( bCheckForNewItems && InventoryManager()->GetLocalInventory() == this )
-		{
-			if ( IsUnacknowledged( pItem->GetInventoryToken() ) )
-			{
-				OnHasNewQuest();
-			}
-		}
-
 		return true;
 	}
 

@@ -208,13 +208,6 @@ enum TFStunAnimState_t
 	STUN_ANIM_END
 };
 
-enum TFCYOAPDAAnimState_t
-{
-	CYOA_PDA_ANIM_NONE = 0,
-	CYOA_PDA_ANIM_IDLE,
-	CYOA_PDA_ANIM_OUTRO
-};
-
 //=============================================================================
 //
 // Shared player class.
@@ -1183,9 +1176,6 @@ public:
 
 	CNetworkVar( bool, m_bArenaFirstBloodBoost );
 
-	// hoovy: until we remove cyoa animations this might need to stay, unless it causes errors, then we gotta get it out now.
-	float m_flCYOAPDAAnimStateTime;
-	TFCYOAPDAAnimState_t m_iCYOAPDAAnimState; 
 private:
 	CNetworkVar( float, m_flHolsterAnimTime );
 	CNetworkHandle( CBaseCombatWeapon, m_hSwitchTo );
