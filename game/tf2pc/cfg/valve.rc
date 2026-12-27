@@ -18,6 +18,6 @@ stuffcmds
 
 sv_unlockedchapters 99
 
-sv_voicecodec vaudio_speex
+sv_voicecodec steam
 
 net_disconnect_reason 1

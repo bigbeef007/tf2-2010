@@ -17,7 +17,6 @@
 #include "GameEventListener.h"
 
 class C_TFPlayer;
-class CTFPlayerModelPanel;
 namespace vgui
 {
 	class Label;
@@ -60,16 +59,12 @@ protected:
 	virtual void OnThink();
 
 private:
-	void UpdateModelPanel();
-
 	float				m_flNextThink;
 
 	CTFClassImage		*m_pClassImage;
 	CTFImagePanel		*m_pClassImageBG;
 	CTFImagePanel		*m_pSpyImage; // used when spies are disguised
 	CTFImagePanel		*m_pSpyOutlineImage;
-	CTFPlayerModelPanel	*m_pPlayerModelPanel;
-	CTFImagePanel		*m_pPlayerModelPanelBG;
 	EditablePanel		*m_pCarryingWeaponPanel;
 	CExLabel			*m_pCarryingLabel;
 	vgui::Label			*m_pCarryingOwnerLabel;
@@ -81,11 +76,8 @@ private:
 	int					m_nDisguiseClass;
 	EHANDLE				m_hDisguiseWeapon;
 	int					m_nCloakLevel;
-	int					m_nLoadoutPosition;
-	int					m_nKillStreak;
 
 	
-	bool				m_bUsePlayerModel;
 };
 
 //-----------------------------------------------------------------------------
