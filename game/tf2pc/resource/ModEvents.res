@@ -929,6 +929,24 @@
 		"healer"	"short"
 		"amount"	"short"
 	}
+
+	"npc_hurt"
+	{
+		"entindex"			"short"
+		"health"			"short"
+		"attacker_player"	"short"
+		"weaponid"			"short"
+		"damageamount"		"short"
+		"crit"				"bool"
+	}
+
+	"building_healed"
+	{
+		"priority"	"short"
+		"building"	"short"
+		"healer"	"short"
+		"amount"	"short"
+	}
 }
 
 
