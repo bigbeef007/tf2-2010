@@ -20,7 +20,6 @@
 #endif // REPLAY_ENABLED
 #include "tf_weapon_bonesaw.h"
 #include "sourcevr/isourcevirtualreality.h"
-#include "tf_revive.h"
 #include "tf_logic_robot_destruction.h"
 #include "entity_capture_flag.h"
 #include "vgui_avatarimage.h"

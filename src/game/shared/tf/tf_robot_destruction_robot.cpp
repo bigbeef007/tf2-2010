@@ -12,7 +12,6 @@
 #include "debugoverlay_shared.h"
 #ifdef  GAME_DLL
 	#include "tf_ammo_pack.h"
-	#include "entity_bonuspack.h"
 	#include "entity_capture_flag.h"
 	#include "effect_dispatch_data.h"
 	#include "te_effect_dispatch.h"
@@ -29,7 +28,6 @@
 #endif
 
 #define ADD_POINTS_CONTEXT "add_points_context"
-#define SPEW_BARS_CONTEXT "spew_bars_context"
 #define SELF_DESTRUCT_THINK "self_destruct_think"
 #define ANIMS_THINK	"anims_think"
 
@@ -517,14 +515,10 @@ void CTFRobotDestruction_Robot::Event_Killed( const CTakeDamageInfo &info )
 		ResetSequence( LookupSequence("idle") );
 
 		m_takedamage = DAMAGE_NO;
-		SetContextThink( &CTFRobotDestruction_Robot::SpewBarsThink, gpGlobals->curtime, SPEW_BARS_CONTEXT );
 		SetContextThink( &CTFRobotDestruction_Robot::SelfDestructThink, gpGlobals->curtime + 5.f, SELF_DESTRUCT_THINK );
 
 		return;
 	}
-
-	// Spew our points
-	SpewBars( m_spawnData.m_nNumGibs );
 
 	// Spew ammo gibs out
 	SpewGibs();
@@ -716,64 +710,10 @@ void CTFRobotDestruction_Robot::InputStopAndUseComputer( inputdata_t &inputdata 
 	// TODO: Fire off into the AI
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Shoot bars out as we die
-//-----------------------------------------------------------------------------
-void CTFRobotDestruction_Robot::SpewBars( int nNumToSpew )
-{
-	for( int i=0; i < nNumToSpew; ++i )
-	{
-		CBonusPack *pBonusPack = assert_cast< CBonusPack* >( CreateEntityByName( "item_bonuspack" ) );
-		if ( pBonusPack )
-		{
-			pBonusPack->ChangeTeam( GetEnemyTeam( GetTeamNumber() ) );
-			pBonusPack->SetDisabled( false );
-			pBonusPack->SetAbsOrigin( GetAbsOrigin() + Vector(0,0,20) );
-			pBonusPack->SetAbsAngles( QAngle( 0.f, RandomFloat( 0, 360.f ), 0.f ) );
-			// Calculate the initial impulse on the cores
-			Vector vecImpulse( random->RandomFloat( -0.5, 0.5 ), random->RandomFloat( -0.5, 0.5 ), random->RandomFloat( 1.0, 1.25 ) );
-			VectorNormalize( vecImpulse );
-			vecImpulse *= random->RandomFloat( 125.f, 150.f );
-
-			// Cap the impulse.
-			float flSpeed = vecImpulse.Length();
-			if ( flSpeed > tf_obj_gib_maxspeed.GetFloat() )
-			{
-				VectorScale( vecImpulse, tf_obj_gib_maxspeed.GetFloat() / flSpeed, vecImpulse );
-			}
-
-			pBonusPack->SetCollisionGroup( COLLISION_GROUP_DEBRIS );
-			pBonusPack->AddSpawnFlags( SF_NORESPAWN );
-			pBonusPack->m_nSkin = GetTeamNumber() == TF_TEAM_RED ? 0 : 1;
-
-			DispatchSpawn( pBonusPack );
-			pBonusPack->DropSingleInstance( vecImpulse, NULL, 0, 0 );
-			pBonusPack->SetCycle( RandomFloat( 0.f, 1.f ) );
-			pBonusPack->SetGravity( 0.2f );
-		}
-	}
-}
-
-void CTFRobotDestruction_Robot::SpewBarsThink()
-{
-	int nNumToSpew = 1;
-	m_nPointsSpewed += nNumToSpew;
-	SpewBars( nNumToSpew );
-
-	if ( m_nPointsSpewed >= m_spawnData.m_nNumGibs )
-	{
-		SelfDestructThink();
-	}
-	else
-	{
-		SetContextThink( &CTFRobotDestruction_Robot::SpewBarsThink, gpGlobals->curtime + 0.1f, SPEW_BARS_CONTEXT );
-	}
-}
 
 void CTFRobotDestruction_Robot::SelfDestructThink()
 {
 	SpewGibs();
-	SpewBars( m_spawnData.m_nNumGibs - m_nPointsSpewed );
 	PlayDeathEffects();
 	UTIL_Remove( this );
 }

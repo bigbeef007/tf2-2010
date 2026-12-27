@@ -62,7 +62,6 @@ class CTeamTrainWatcher;
 class CPhysicsProp;
 class CObjectSentrygun;
 class CGhost;
-class CUpgrades;
 
 extern ConVar	tf_avoidteammates;
 extern ConVar	tf_avoidteammates_pushaway;
@@ -610,8 +609,6 @@ bool IsCreepWaveMode( void ) const;
 	bool GameModeUsesMiniBosses( void ) { return IsMannVsMachineMode() || IsBountyMode(); }
 	bool GameModeUsesEscortPushLogic( void );
 
-	bool IsPasstimeMode() const { return m_nGameType == TF_GAMETYPE_PASSTIME; }
-
 	bool IsMannVsMachineRespecEnabled( void ) { return IsMannVsMachineMode() && tf_mvm_respec_enabled.GetBool(); }
 	bool CanPlayerUseRespec( CTFPlayer *pTFPlayer );
 
@@ -816,13 +813,11 @@ bool IsCreepWaveMode( void ) const;
 	virtual bool ClientCommand( CBaseEntity *pEdict, const CCommand &args );
 	virtual void Think();
 
-	void PeriodicHalloweenUpdate();
 
 	virtual bool SwitchToNextBestWeapon( CBaseCombatCharacter *pPlayer, CBaseCombatWeapon *pCurrentWeapon );
 
 	bool CheckWinLimit( bool bAllowEnd = true, int nAddValueWhenChecking = 0 ) OVERRIDE;
 	bool SetCtfWinningTeam();
-	bool SetPasstimeWinningTeam();
 	bool CheckCapsPerRound();
 	virtual void CheckRespawnWaves();
 	virtual void PlayWinSong( int team ) OVERRIDE;
@@ -949,7 +944,6 @@ bool IsCreepWaveMode( void ) const;
 #endif // TF_RAID_MODE
 
 	// Currency awarding
-	int		CalculateCurrencyAmount_CustomPack( int nAmount );											// If we should drop a custom currency pack, and how much money to put in - 0 means don't drop
 	int		CalculateCurrencyAmount_ByType( CurrencyRewards_t nType );									// How much to give players for specific items and events, i.e. cash collection bonus, small packs
 	int		DistributeCurrencyAmount( int nAmount, CTFPlayer *pTFPlayer = NULL, bool bShared = true, bool bCountAsDropped = false, bool bIsBonus = false );	// Distributes nAmount to a specific player or team
 
@@ -1014,9 +1008,6 @@ public:
 	bool ShouldDropBonusDuck( void );
 	bool ShouldDropBonusDuckFromPlayer( CTFPlayer *pScorer, CTFPlayer *pVictim );
 	void DropBonusDuck( const Vector& vPosition, CTFPlayer *pScorer = NULL, CTFPlayer *pAssistor = NULL, CTFPlayer *pVictim = NULL, bool bCrit = false, bool bObjective = false ) const;
-
-	void DropHalloweenSoulPackToTeam( int nAmount, const Vector& vecPosition, int nTeamNumber, int nSourceTeam );
-	void DropHalloweenSoulPack( int nAmount, const Vector& vecSource, CBaseEntity *pTarget, int nSourceTeam );
 
 	void MatchSummaryStart( void );
 	void MatchSummaryEnd( void );
@@ -1394,8 +1385,6 @@ public:
 	PlayerHistoryInfo_t *PlayerHistory_GetPlayerInfo( CTFPlayer *pTFPlayer );
 	int PlayerHistory_GetTimeSinceLastSeen( CTFPlayer *pTFPlayer );
 
-	CUtlVector< Vector > *GetHalloweenSpawnLocations() { return &m_halloweenGiftSpawnLocations; }
-
 	bool BAttemptMapVoteRollingMatch();
 	bool BIsManagedMatchEndImminent( void );
 
@@ -1415,7 +1404,6 @@ private:
 
 	bool	m_bMapCycleNeedsUpdate;
 
-	CUtlVector< Vector > m_halloweenGiftSpawnLocations;		// vector of valid gift spawn locations from the map
 	float	m_flCompModeRespawnPlayersAtMatchStart;
 
 	CHandle< CEntitySoldierStatue > m_hSoldierStatue = nullptr;

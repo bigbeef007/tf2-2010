@@ -100,10 +100,6 @@
 #include "econ_notifications.h"
 #include "tf_weapon_buff_item.h"
 #include "tf_hud_notification_panel.h"
-#include "tf_hud_passtime_reticle.h"
-#include "passtime_convars.h"
-#include "c_tf_passtime_logic.h"
-#include "tf_weapon_passtime_gun.h"
 #include "eiface.h"
 #include "filesystem.h"
 #include "debugoverlay_shared.h"
@@ -356,17 +352,6 @@ static ConVar tf_medieval_cam_idealpitch( "tf_medieval_cam_idealpitch", "0", FCV
 extern ConVar cam_idealpitch;
 extern ConVar tf_allow_taunt_switch;
 
-static void PromptAcceptReviveCallback( bool bCancel, void *pContext )
-{
-	if ( bCancel )
-	{
-		KeyValues *kv = new KeyValues( "MVM_Revive_Response" );
-		kv->SetBool( "accepted", false );
-		engine->ServerCmdKeyValues( kv );
-	}
-}
-
-
 C_TFPlayerPreviewEffect g_PlayerPreviewEffect;
 
 
@@ -466,9 +451,6 @@ public:
 			case PLAYERANIMEVENT_STUN_BEGIN:
 			case PLAYERANIMEVENT_STUN_MIDDLE:
 			case PLAYERANIMEVENT_STUN_END:
-			case PLAYERANIMEVENT_PASSTIME_THROW_BEGIN:
-			case PLAYERANIMEVENT_PASSTIME_THROW_MIDDLE:
-			case PLAYERANIMEVENT_PASSTIME_THROW_END:
 			case PLAYERANIMEVENT_CYOAPDA_BEGIN:
 			case PLAYERANIMEVENT_CYOAPDA_MIDDLE:
 			case PLAYERANIMEVENT_CYOAPDA_END:
@@ -3972,8 +3954,6 @@ C_TFPlayer::C_TFPlayer() :
 
 	m_flChangeClassTime = 0.f;
 
-	m_hRevivePrompt = NULL;
-
 	m_bIsDisplayingTranqMark = false;
 
 	m_pKart = NULL;
@@ -3985,9 +3965,6 @@ C_TFPlayer::C_TFPlayer() :
 	m_flHelpmeButtonPressTime = 0.f;
 	m_bViewingCYOAPDA = false;
 	m_bRegenerating = false;
-
-	m_pPasstimePlayerReticle = NULL;
-	m_pPasstimeAskForBallReticle = NULL;
 
 	m_iPlayerSkinOverride = 0;
 
@@ -4001,8 +3978,6 @@ C_TFPlayer::C_TFPlayer() :
 	ListenForGameEvent( "sticky_jump_landed" );
 	ListenForGameEvent( "player_spawn" );
 	ListenForGameEvent( "damage_resisted" );
-	ListenForGameEvent( "revive_player_notify" );
-	ListenForGameEvent( "revive_player_stopped" );
 	ListenForGameEvent( "player_changeclass" );
 	ListenForGameEvent( "player_abandoned_match" );
 
@@ -4033,8 +4008,6 @@ C_TFPlayer::~C_TFPlayer()
 
 	StopTauntSoundLoop();
 
-	delete m_pPasstimePlayerReticle;
-	delete m_pPasstimeAskForBallReticle;
 
 	if ( IsLocalPlayer() )
 	{
@@ -4084,15 +4057,6 @@ void C_TFPlayer::Spawn( void )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::InventoryUpdated( CPlayerInventory *pInventory )
 { 
-	if ( TFGameRules() && TFGameRules()->GameModeUsesUpgrades() )
-	{
-		CHudUpgradePanel *pUpgradePanel = GET_HUDELEMENT( CHudUpgradePanel );
-		if ( pUpgradePanel && pUpgradePanel->IsVisible() )
-		{
-			pUpgradePanel->PlayerInventoryChanged( this );
-		}
-	}
-
 	return;
 }
 
@@ -5091,7 +5055,7 @@ void C_TFPlayer::UpdatedMarkedForDeathEffect( bool bForceStop )
 	if ( IsLocalPlayer() )
 		return;
 
-	bool bShow = m_Shared.InCond( TF_COND_MARKEDFORDEATH ) || m_Shared.InCond( TF_COND_MARKEDFORDEATH_SILENT ) || m_Shared.InCond( TF_COND_PASSTIME_PENALTY_DEBUFF );
+	bool bShow = m_Shared.InCond( TF_COND_MARKEDFORDEATH ) || m_Shared.InCond( TF_COND_MARKEDFORDEATH_SILENT );
 
 	// force stop
 	if ( bForceStop || m_Shared.IsStealthed() || m_Shared.InCond( TF_COND_DISGUISED ) )
@@ -5920,41 +5884,6 @@ void C_TFPlayer::ClientThink()
 	}
 
 	UpdatedMarkedForDeathEffect();
-
-	if ( TFGameRules() && TFGameRules()->IsPasstimeMode() )
-	{
-	    // 
-	    // Passtime player reticle
-	    //
-	    if ( !IsLocalPlayer() && !m_pPasstimePlayerReticle )
-	    {
-		    m_pPasstimePlayerReticle = new C_PasstimePlayerReticle( this );
-	    }
-	    if ( m_pPasstimePlayerReticle )
-	    {
-		    m_pPasstimePlayerReticle->OnClientThink();
-	    }
-    
-	    // 
-	    // Passtime ask for ball reticle
-	    //
-	    if ( !IsLocalPlayer() && !m_pPasstimeAskForBallReticle )
-	    {
-		    m_pPasstimeAskForBallReticle = new C_PasstimeAskForBallReticle( this );
-	    }
-	    if ( m_pPasstimeAskForBallReticle )
-	    {
-		    m_pPasstimeAskForBallReticle->OnClientThink();
-	    }
-    
-		// 
-		// Passtime ask for ball button
-		//
-	    if ( m_afButtonPressed & IN_ATTACK3 )
-	    {
-		    engine->ClientCmd("voicemenu 1 8");
-	    }
-	}
 }
 
 void C_TFPlayer::UpdateTimers( void )
@@ -6136,12 +6065,6 @@ void C_TFPlayer::AvoidPlayers( CUserCmd *pCmd )
 	C_TFTeam *pTeam = (C_TFTeam*)GetTeam();
 	if ( !pTeam )
 		return;
-	
-	CHudUpgradePanel *pHudVote = GET_HUDELEMENT( CHudUpgradePanel );
-	if ( pHudVote && pHudVote->IsActive() )
-	{
-		return;
-	}
 
 	// Up vector.
 	static Vector vecUp( 0.0f, 0.0f, 1.0f );
@@ -6520,9 +6443,6 @@ bool C_TFPlayer::PlayAnimEventInPrediction( PlayerAnimEvent_t event )
 	case PLAYERANIMEVENT_STUN_BEGIN:
 	case PLAYERANIMEVENT_STUN_MIDDLE:
 	case PLAYERANIMEVENT_STUN_END:
-	case PLAYERANIMEVENT_PASSTIME_THROW_BEGIN:
-	case PLAYERANIMEVENT_PASSTIME_THROW_MIDDLE:
-	case PLAYERANIMEVENT_PASSTIME_THROW_END:
 	case PLAYERANIMEVENT_CYOAPDA_BEGIN:
 	case PLAYERANIMEVENT_CYOAPDA_MIDDLE:
 	case PLAYERANIMEVENT_CYOAPDA_END:
@@ -6887,19 +6807,6 @@ void C_TFPlayer::UpdateIDTarget()
 	if ( IsObserver() )
 	{
 		UTIL_TraceLine( vecStart, vecEnd, MASK_SOLID, GetObserverTarget(), COLLISION_GROUP_NONE, &tr );
-	}
-	else
-	{
-		// Add DEBRIS when a medic has revive (for tracing against revive markers)
-		int iReviveMedic = 0;
-		CALL_ATTRIB_HOOK_INT( iReviveMedic, revive );
-		if ( TFGameRules() && TFGameRules()->GameModeUsesUpgrades() && pLocalPlayer->IsPlayerClass( TF_CLASS_MEDIC ) )
-		{
-			iReviveMedic = 1;
-		}
-
-		int nMask = MASK_SOLID | CONTENTS_DEBRIS;
-		UTIL_TraceLine( vecStart, vecEnd, nMask, this, COLLISION_GROUP_NONE, &tr );
 	}
 
 	bool bIsEnemyPlayer = false;
@@ -7777,12 +7684,6 @@ void C_TFPlayer::ClientPlayerRespawn( void )
 #endif
 
 		SetAppropriateCamera( this );
-
-		if ( m_hRevivePrompt )
-		{
-			m_hRevivePrompt->MarkForDeletion();
-			m_hRevivePrompt = NULL;
-		}
 
 		// make sure the chat window has been restored to the appropriate place
 		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "CompetitiveGame_RestoreChatWindow", false );
@@ -9322,14 +9223,8 @@ bool C_TFPlayer::IsAllowedToSwitchWeapons( void )
 	if ( IsWeaponLowered() == true )
 		return false;
 
-	if ( TFGameRules() )
-	{
-		if ( TFGameRules()->IsPasstimeMode() && m_Shared.HasPasstimeBall() )
+	if ( TFGameRules() && TFGameRules()->ShowMatchSummary() )
 			return false;
-
-		if ( TFGameRules()->ShowMatchSummary() )
-			return false;
-	}
 
 	// Can't weapon switch during a taunt.
 	if( m_Shared.InCond( TF_COND_TAUNTING ) && tf_allow_taunt_switch.GetInt() <= 1 )
@@ -10903,37 +10798,6 @@ void C_TFPlayer::FireGameEvent( IGameEvent *event )
 		if ( index_ == entindex() )
 		{
 			m_flLastResistTime = gpGlobals->curtime;
-		}
-	}
-	else if ( FStrEq( event->GetName(), "revive_player_notify" ) )
-	{
-		if ( !pLocalPlayer )
-			return;
-
-		const int index_ = event->GetInt( "entindex" );
-		if ( pLocalPlayer == this && entindex() == index_ && !m_hRevivePrompt )
-		{
-			const int nMarkerIndex = event->GetInt( "marker_entindex" );
-			CBaseEntity *pMarker = ClientEntityList().GetEnt( nMarkerIndex );
-			if ( pMarker )
-			{
-				m_hRevivePrompt = ShowRevivePrompt( pMarker, "#TF_Prompt_Revive_Title", "#TF_Prompt_Revive_Message", "#TF_Prompt_Revive_Cancel", &PromptAcceptReviveCallback, NULL, NULL );
-				if ( m_hRevivePrompt )
-				{
-					m_hRevivePrompt->SetKeyBoardInputEnabled( false );
-				}
-			}
-		}
-	}
-	else if ( FStrEq( event->GetName(), "revive_player_stopped" ) )
-	{
-		if ( !pLocalPlayer )
-			return;
-
-		if ( m_hRevivePrompt )
-		{
-			m_hRevivePrompt->MarkForDeletion();
-			m_hRevivePrompt = NULL;
 		}
 	}
 	else if ( FStrEq( event->GetName(), "player_changeclass" ) )

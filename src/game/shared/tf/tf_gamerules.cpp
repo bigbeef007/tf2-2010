@@ -28,7 +28,6 @@
 	#include "c_tf_team.h"
 	#include "dt_utlvector_recv.h"
 	#include "tf_autorp.h"
-	#include "player_vs_environment/c_tf_upgrades.h"
 	#include "video/ivideoservices.h"
 	#include "tf_gc_client.h"
 	#include "c_tf_playerresource.h"
@@ -101,10 +100,8 @@
 	#include "raid/tf_raid_logic.h"
 	#include "player_vs_environment/tf_boss_battle_logic.h"
 	#include "player_vs_environment/tf_mann_vs_machine_logic.h"
-	#include "player_vs_environment/tf_upgrades.h"
 
 	#include "tf_wheel_of_doom.h"
-	#include "tf_halloween_souls_pickup.h"
 	#include "halloween/zombie/zombie.h"
 	#include "teamplay_round_timer.h"
 	#include "halloween/spell/tf_spell_pickup.h"
@@ -116,9 +113,7 @@
 	#include "tf_obj_sentrygun.h"
 	#include "entity_halloween_pickup.h"
 	#include "workshop/maps_workshop.h"
-	#include "tf_passtime_logic.h"
 	#include "cdll_int.h"
-	#include "halloween/halloween_gift_spawn_locations.h"
 	#include "tf_weapon_invis.h"
 	#include "tf_gc_server.h"
 	#include "gcsdk/msgprotobuf.h"
@@ -141,10 +136,7 @@
 
 #include "econ_holidays.h"
 #include "rtime.h"
-#include "tf_revive.h"
 #include "tf_duckleaderboard.h"
-
-#include "passtime_convars.h"
 
 #include "tier3/tier3.h"
 // memdbgon must be the last include file in a .cpp file!!!
@@ -368,10 +360,6 @@ static MapInfo_t s_CommunityMaps[] = {
 	{ "cp_hardwood_final", "Hardwood", "#TF_AttackDefend" },
 	{ "ctf_pelican_peak", "Pelican Peak", "#Gametype_CTF" },
 	{ "pd_selbyen", "Selbyen", "#Gametype_PlayerDestruction" },
-	{ "vsh_tinyrock", "Tiny Rock", "#GameType_VSH" },
-	{ "vsh_distillery", "Distillery", "#GameType_VSH" },
-	{ "vsh_skirmish", "Skirmish", "#GameType_VSH" },
-	{ "vsh_nucleus", "Nucleus VSH", "#GameType_VSH" },
 	{ "arena_perks", "Perks", "#Gametype_Arena" },
 	{ "koth_slime", "Slime", "#Gametype_Koth" },
 	{ "cp_lavapit_final", "Lava Pit", "#TF_AttackDefend" },
@@ -379,11 +367,6 @@ static MapInfo_t s_CommunityMaps[] = {
 	{ "cp_degrootkeep_rats", "Sandcastle", "#TF_MedievalAttackDefend" },
 	{ "pl_spineyard", "Spineyard", "#Gametype_Escort" },
 	{ "pl_corruption", "Corruption", "#Gametype_Escort" },
-	{ "zi_murky", "Murky", "#GameType_ZI" },
-	{ "zi_atoll", "Atoll", "#GameType_ZI" },
-	{ "zi_woods", "Woods", "#GameType_ZI" },
-	{ "zi_sanitarium", "Sanitarium", "#GameType_ZI" },
-	{ "zi_devastation_final1", "Devastation", "#GameType_ZI" },
 	{ "koth_snowtower", "Snowtower", "#Gametype_Koth" },
 	{ "koth_krampus", "Krampus", "#Gametype_Koth" },
 	{ "ctf_haarp", "Haarp", "#TF_AttackDefend" },
@@ -409,14 +392,11 @@ static MapInfo_t s_CommunityMaps[] = {
 	{ "cp_freaky_fair", "Freaky Fair", "#Gametype_CP" },
 	{ "tow_dynamite", "Dynamite", "#GameType_TOW" },
 	{ "pd_circus", "Circus", "#Gametype_PlayerDestruction" },
-	{ "vsh_outburst", "Outburst", "#GameType_VSH" },
-	{ "zi_blazehattan", "Blazehattan", "#GameType_ZI" },
 	{ "koth_overcast_final", "Overcast", "#Gametype_Koth" },
 	{ "cp_fortezza", "Fortezza", "#TF_AttackDefend" },
 	{ "ctf_penguin_peak", "Penguin Peak", "#Gametype_CTF" },
 	{ "pl_patagonia", "Patagonia", "#Gametype_Escort" },
 	{ "plr_cutter", "Cutter", "#Gametype_EscortRace" },
-	{ "vsh_maul", "Maul", "#GameType_VSH" },
 	{ "pl_citadel", "Citadel", "#Gametype_Escort" },
 	{ "pl_aquarius", "Aquarius", "#Gametype_Escort" },
 	{ "cp_fulgur", "Fulgur", "#TF_AttackDefend" },
@@ -574,10 +554,6 @@ static FeaturedWorkshopMap_t s_FeaturedWorkshopMaps[] = {
 	{ "cp_hardwood_final", 		2944867157 },
 	{ "ctf_pelican_peak", 		2886563496 },
 	{ "pd_selbyen", 			2889125525 },
-	{ "vsh_tinyrock", 			2959976540 },
-	{ "vsh_distillery", 		2967856987 },
-	{ "vsh_skirmish", 			2965961179 },
-	{ "vsh_nucleus", 			2973250677 },
 
 	// Halloween 2023
 	{ "arena_perks", 			3029918524 },
@@ -587,11 +563,6 @@ static FeaturedWorkshopMap_t s_FeaturedWorkshopMaps[] = {
 	{ "cp_degrootkeep_rats", 	3031036719 },
 	{ "pl_spineyard", 			3028181847 },
 	{ "pl_corruption", 			2858934869 },
-	{ "zi_murky", 				3030503176 },
-	{ "zi_atoll", 				3030515121 },
-	{ "zi_woods", 				3030549855 },
-	{ "zi_sanitarium", 			3030548510 },
-	{ "zi_devastation_final1", 	3031246748 },
 
 	// Smissmas 2023
 	{ "koth_snowtower",			2781286631 },
@@ -623,8 +594,6 @@ static FeaturedWorkshopMap_t s_FeaturedWorkshopMaps[] = {
 	{ "cp_freaky_fair",			3326591381 },
 	{ "tow_dynamite",			3320549037 },
 	{ "pd_circus",				3025095795 },
-	{ "vsh_outburst",			3028713660 },
-	{ "zi_blazehattan",			3031862054 },
 
 	// Smissmas 2024
 	{ "koth_overcast_final",	3089995488 },
@@ -632,7 +601,6 @@ static FeaturedWorkshopMap_t s_FeaturedWorkshopMaps[] = {
 	{ "ctf_penguin_peak",		2888338683 },
 	{ "pl_patagonia",			3236427113 },
 	{ "plr_cutter",				3363801747 },
-	{ "vsh_maul",				3069796653 },
 
 	// Summer 2025
 	{ "pl_citadel",				3474587494 },
@@ -966,11 +934,6 @@ ConVar tf_mvm_respec_credit_goal( "tf_mvm_respec_credit_goal", "2000", FCVAR_CHE
 ConVar tf_mvm_buybacks_method( "tf_mvm_buybacks_method", "0", FCVAR_REPLICATED | FCVAR_HIDDEN, "When set to 0, use the traditional, currency-based system.  When set to 1, use finite, charge-based system.", true, 0.0, true, 1.0 );
 ConVar tf_mvm_buybacks_per_wave( "tf_mvm_buybacks_per_wave", "3", FCVAR_REPLICATED | FCVAR_HIDDEN, "The fixed number of buybacks players can use per-wave." );
 
-
-#ifdef GAME_DLL
-enum { kMVM_CurrencyPackMinSize = 1, };
-#endif // GAME_DLL
-
 extern ConVar mp_tournament;
 extern ConVar mp_tournament_post_match_period;
 
@@ -1058,18 +1021,6 @@ static bool BIsCvarIndicatingHolidayIsActive( int iCvarValue, /*EHoliday*/ int e
 	return false;
 }
 
-#ifdef GAME_DLL
-bool IsCustomGameMode( const char *pszMapName )
-{
-	return ( MapHasPrefix( pszMapName, "vsh_" ) || MapHasPrefix( pszMapName, "zi_" ) );
-}
-
-bool IsCustomGameMode()
-{
-	return IsCustomGameMode( STRING( gpGlobals->mapname ) );
-}
-#endif
-
 // Fetch holiday setting taking into account convars, etc, but NOT
 // taking into consideration the current game rules, map, etc.
 //
@@ -1145,7 +1096,6 @@ ConVar tf_gamemode_tc ( "tf_gamemode_tc", "0", FCVAR_REPLICATED | FCVAR_NOTIFY |
 ConVar tf_beta_content ( "tf_beta_content", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
 ConVar tf_gamemode_payload ( "tf_gamemode_payload", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
 ConVar tf_gamemode_mvm ( "tf_gamemode_mvm", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
-ConVar tf_gamemode_passtime ( "tf_gamemode_passtime", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
 ConVar tf_gamemode_misc ( "tf_gamemode_misc", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
 
 ConVar tf_bot_count( "tf_bot_count", "0", FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY );
@@ -2557,12 +2507,6 @@ bool CTFGameRules::ReportMatchResultsToGC( CMsgGC_Match_Result_Status nCode )
 		//		a chance to score points.
 		flBlueScoreRatio = RemapValClamped( pTFTeamBlue->GetScore(), 0.f, pTFTeamBlue->GetScore() + pTFTeamRed->GetScore() , 0.f, 1.f );
 	}
-	else if ( tf_gamemode_ctf.GetInt() || tf_gamemode_passtime.GetInt() )
-	{
-		// Flag captures
-		// Passtime effectively is CTF. In both modes we don't use rounds so our best metric is individual flag captures.
-		flBlueScoreRatio = RemapValClamped( pTFTeamBlue->GetTotalFlagCaptures(), 0.f, pTFTeamBlue->GetTotalFlagCaptures() + pTFTeamRed->GetTotalFlagCaptures(), 0.f, 1.f );
-	}
 	else if ( m_bPlayingKoth )
 	{
 		// Time capped
@@ -3249,7 +3193,6 @@ CTFGameRules::CTFGameRules()
 	, m_flSafeToLeaveTimer( -1.f )
 	, m_flCompModeRespawnPlayersAtMatchStart( -1.f )
 	, m_bMapForcedTruceDuringBossFight( false )
-	, m_flNextHalloweenGiftUpdateTime( -1 )
 #else
 	: m_bRecievedBaseline( false )
 #endif
@@ -3526,9 +3469,6 @@ void CTFGameRules::Precache( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-//#ifdef GAME_DLL
-//extern void AddHalloweenGiftPositionsForMap( const char *pszMapName, CUtlVector<Vector> &vLocations );
-//#endif
 
 void CTFGameRules::LevelInitPostEntity( void )
 {
@@ -3537,23 +3477,6 @@ void CTFGameRules::LevelInitPostEntity( void )
 #ifdef GAME_DLL
 	// Refind our proxy, because we might have had it deleted due to a mapmaker placed one
 	m_hGamerulesProxy = dynamic_cast<CTFGameRulesProxy*>( gEntList.FindEntityByClassname( NULL, "tf_gamerules" ) );
-
-	// Halloween
-	// Flush Halloween Gift Location and grab locations if applicable.  NonHalloween maps will have these as zero
-	m_halloweenGiftSpawnLocations.Purge();
-
-	if ( IsHolidayActive( kHoliday_Halloween ) )
-	{
-		for ( int i=0; i<IHalloweenGiftSpawnAutoList::AutoList().Count(); ++i )
-		{
-			CHalloweenGiftSpawnLocation* pGift = static_cast< CHalloweenGiftSpawnLocation* >( IHalloweenGiftSpawnAutoList::AutoList()[i] );
-			m_halloweenGiftSpawnLocations.AddToTail( pGift->GetAbsOrigin() );
-			UTIL_Remove( pGift );
-		}
-
-		// Ask Halloween System if there are any locations
-		AddHalloweenGiftPositionsForMap( STRING(gpGlobals->mapname), m_halloweenGiftSpawnLocations );
-	}
 
 	m_flMatchSummaryTeleportTime = -1.f;
 
@@ -4167,7 +4090,6 @@ static const char *s_PreserveEnts[] =
 	"entity_carrier",
 	"entity_sign",
 	"entity_saucer",
-	"tf_halloween_gift_pickup",
 	"tf_logic_competitive",
 	"tf_wearable_razorback",
 	"entity_soldier_statue",
@@ -4192,7 +4114,6 @@ void CTFGameRules::Activate()
 	tf_gamemode_pd.SetValue( 0 );
 	tf_gamemode_tc.SetValue( 0 );
 	tf_beta_content.SetValue( 0 );
-	tf_gamemode_passtime.SetValue( 0 );
 	tf_gamemode_misc.SetValue( 0 );
 
 	tf_bot_count.SetValue( 0 );
@@ -4322,13 +4243,6 @@ void CTFGameRules::Activate()
 		m_nGameType.Set( TF_GAMETYPE_CP );
 		tf_gamemode_cp.SetValue( 1 );
 	}
-	
-	auto *pPasstime = dynamic_cast<CTFPasstimeLogic*> ( gEntList.FindEntityByClassname( NULL, "passtime_logic" ) );
-	if ( pPasstime )
-	{
-		m_nGameType.Set( TF_GAMETYPE_PASSTIME );
-		tf_gamemode_passtime.SetValue( 1 );
-	}
 
 	// the game is in training mode if this entity is found
 	m_hTrainingModeLogic = dynamic_cast< CTrainingModeLogic * > ( gEntList.FindEntityByClassname( NULL, "tf_logic_training_mode" ) );
@@ -4457,16 +4371,6 @@ void CTFGameRules::Activate()
 	if ( !IsInTraining() && IsHolidayActive( kHoliday_Soldier ) )
 	{
 		CreateSoldierStatue();
-	}
-
-	if ( IsCompetitiveMode() && IsCustomGameMode() )
-	{
-		m_bAwaitingReadyRestart.Set( false );
-		tf_gamemode_community.SetValue( 1 );
-		tf_gamemode_misc.SetValue( 1 );
-		mp_tournament.SetValue( false );
-		mp_tournament_readymode.SetValue( false );
-		SetAllowBetweenRounds( false );
 	}
 }
 
@@ -4662,23 +4566,6 @@ void CTFGameRules::CleanUpMap( void )
 	{
 		m_bHasSpawnedSoccerBall[ i ] = false;
 		m_hasSpawnedToy[ i ] = false;
-	}
-
-	// If we're in a mode with upgrades, we force the players to recreate their weapons on next spawn.
-	// This clears out any weapon upgrades they had in the previous round.
-	if ( g_hUpgradeEntity )
-	{
-		for ( int i = 1; i <= gpGlobals->maxClients; i++ )
-		{
-			CTFPlayer *pTFPlayer = ToTFPlayer( UTIL_PlayerByIndex( i ) );
-			if ( !pTFPlayer )
-				continue;
-
-			pTFPlayer->ForceItemRemovalOnRespawn();
-
-			// Remove all player upgrades as well
-			pTFPlayer->RemovePlayerAttributes( false );
-		}
 	}
 #endif
 }
@@ -6013,8 +5900,7 @@ bool CTFGameRules::ApplyOnDamageModifyRules( CTakeDamageInfo &info, CBaseEntity 
 
 			if ( pVictim && ( pVictim->m_Shared.InCond( TF_COND_URINE ) ||
 			                  pVictim->m_Shared.InCond( TF_COND_MARKEDFORDEATH ) ||
-			                  pVictim->m_Shared.InCond( TF_COND_MARKEDFORDEATH_SILENT ) ||
-			                  pVictim->m_Shared.InCond( TF_COND_PASSTIME_PENALTY_DEBUFF ) ) )
+			                  pVictim->m_Shared.InCond( TF_COND_MARKEDFORDEATH_SILENT ) ) )
 			{
 				bAllSeeCrit = true;
 				info.SetCritType( CTakeDamageInfo::CRIT_MINI );
@@ -8191,7 +8077,6 @@ void CTFGameRules::Think()
 		m_flNextFlagAlert = gpGlobals->curtime + 5.0f;
 	}
 
-	PeriodicHalloweenUpdate();
 	SpawnHalloweenBoss();
 
 	if ( IsHalloweenScenario( HALLOWEEN_SCENARIO_HIGHTOWER ) )
@@ -8362,49 +8247,6 @@ void CTFGameRules::Think()
 
 	BaseClass::Think();
 }
-
-#ifdef GAME_DLL
-
-void CTFGameRules::PeriodicHalloweenUpdate()
-{
-	// DEBUG
-
-	// Are we on a Halloween Map?
-	// Do we have Halloween Contracts?
-	if ( !IsHolidayActive( kHoliday_Halloween ) )
-		return;
-	
-	// Loop through each player that has a quest and spawn them a gift
-	if ( m_halloweenGiftSpawnLocations.Count() == 0 )
-		return;
-	
-	// If we've never given out gifts before, set the time
-	if ( m_flNextHalloweenGiftUpdateTime < 0 )
-	{
-		m_flNextHalloweenGiftUpdateTime = gpGlobals->curtime + RandomInt( 7, 12 ) * 60;
-		return;
-	}
-
-	if ( m_flNextHalloweenGiftUpdateTime > gpGlobals->curtime )
-		return;
-
-	m_flNextHalloweenGiftUpdateTime = gpGlobals->curtime + RandomInt( 7, 12 ) * 60;
-
-	CUtlVector< CTFPlayer* > playerVector;
-	CollectPlayers( &playerVector );
-	FOR_EACH_VEC( playerVector, i )
-	{
-		Vector vLocation = m_halloweenGiftSpawnLocations.Element( RandomInt( 0, m_halloweenGiftSpawnLocations.Count() - 1 ) );
-		CHalloweenGiftPickup *pGift = assert_cast<CHalloweenGiftPickup*>( CBaseEntity::CreateNoSpawn( "tf_halloween_gift_pickup", vLocation, vec3_angle, NULL ) );
-		if ( pGift )
-		{
-			pGift->SetTargetPlayer( playerVector[i] );
-			DispatchSpawn( pGift );
-		}
-	}
-	
-}
-#endif
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -9037,42 +8879,7 @@ void CTFGameRules::FrameUpdatePostEntityThink()
 //-----------------------------------------------------------------------------
 bool CTFGameRules::CheckCapsPerRound()
 {
-	return IsPasstimeMode() 
-		? SetPasstimeWinningTeam()
-		: SetCtfWinningTeam();
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-bool CTFGameRules::SetPasstimeWinningTeam()
-{
-	Assert( IsPasstimeMode() );
-
-	int iScoreLimit = tf_passtime_scores_per_round.GetInt();
-	if ( iScoreLimit <= 0 )
-	{
-		// no score limit set, play forever
-		return false;
-	}
-
-	// TODO need to generalize the "flag captures" parts of CTFTeam to avoid 
-	// this confusing overload of the flag captures concept, or maybe defer 
-	// this logic to the specific object that manages the mode.
-	CTFTeamManager *pTeamMgr = TFTeamMgr();
-	int iBlueScore = pTeamMgr->GetFlagCaptures( TF_TEAM_BLUE );
-	int iRedScore = pTeamMgr->GetFlagCaptures( TF_TEAM_RED );
-	if ( ( iBlueScore < iScoreLimit ) && ( iRedScore < iScoreLimit ) )
-	{
-		// no team has exceeded the score limit
-		return false;
-	}
-
-	int iWinnerTeam = ( iBlueScore > iRedScore )
-		? TF_TEAM_BLUE
-		: TF_TEAM_RED;
-	SetWinningTeam( iWinnerTeam, WINREASON_SCORED );
-	return true;
+	return SetCtfWinningTeam();
 }
 
 //-----------------------------------------------------------------------------
@@ -9080,7 +8887,6 @@ bool CTFGameRules::SetPasstimeWinningTeam()
 //-----------------------------------------------------------------------------
 bool CTFGameRules::SetCtfWinningTeam()
 {
-	Assert( !IsPasstimeMode() );
 	if ( tf_flag_caps_per_round.GetInt() > 0 )
 	{
 		int iMaxCaps = -1;
@@ -9407,23 +9213,6 @@ void CTFGameRules::SetWinningTeam( int team, int iWinReason, bool bForceMapReset
 		}
 	}
 
-	if ( IsPasstimeMode() )
-	{
-		CTF_GameStats.m_passtimeStats.summary.nRoundEndReason = iWinReason;
-		CTF_GameStats.m_passtimeStats.summary.nRoundRemainingSec = GetActiveRoundTimer() ? (int) GetActiveRoundTimer()->GetTimeRemaining() : 0;
-		CTF_GameStats.m_passtimeStats.summary.nScoreBlue = GetGlobalTFTeam( TF_TEAM_BLUE )->GetFlagCaptures();
-		CTF_GameStats.m_passtimeStats.summary.nScoreRed = GetGlobalTFTeam( TF_TEAM_RED )->GetFlagCaptures();
-
-		// stats reporting happens as a result of BaseClass::SetWinningTeam, but we need to make sure to
-		// update ball carry data before stats are reported.
-		// FIXME: refactor this so we're not calling it just for its side effects :/
-		CPasstimeBall *pBall = g_pPasstimeLogic->GetBall();
-		if ( pBall )
-		{
-			pBall->SetStateOutOfPlay();
-		}
-	}
-
 	CTeamplayRoundBasedRules::SetWinningTeam( team, iWinReason, bForceMapReset, bSwitchTeams, bDontAddScore, bFinal );
 
 	if ( IsCompetitiveMode() )
@@ -9438,13 +9227,6 @@ void CTFGameRules::SetWinningTeam( int team, int iWinReason, bool bForceMapReset
 void CTFGameRules::SetStalemate( int iReason, bool bForceMapReset /* = true */, bool bSwitchTeams /* = false */ )
 {
 	DuelMiniGame_AssignWinners();
-
-	if ( IsPasstimeMode() )
-	{
-		CTF_GameStats.m_passtimeStats.summary.bStalemate = true;
-		CTF_GameStats.m_passtimeStats.summary.bSuddenDeath = mp_stalemate_enable.GetBool();
-		CTF_GameStats.m_passtimeStats.summary.bMeleeOnlySuddenDeath = mp_stalemate_meleeonly.GetBool();
-	}
 
 	BaseClass::SetStalemate( iReason, bForceMapReset, bSwitchTeams );
 }
@@ -10650,47 +10432,6 @@ void EconEntity_NonEquippedItemKillTracking( CTFPlayer *pOwner, CTFPlayer *pVict
 }
 
 //-----------------------------------------------------------------------------
-// Purpose: Sends a soul with the specified value to every living member of the
-//			specified team, originating from vecPosition.
-//-----------------------------------------------------------------------------
-void CTFGameRules::DropHalloweenSoulPackToTeam( int nAmount, const Vector& vecPosition, int nTeamNumber, int nSourceTeam )
-{
-	for( int iPlayerIndex = 1 ; iPlayerIndex <= MAX_PLAYERS; iPlayerIndex++ )
-	{
-		CTFPlayer *pTFPlayer = ToTFPlayer( UTIL_PlayerByIndex( iPlayerIndex ) );
-		if ( !pTFPlayer || !pTFPlayer->IsConnected() )
-			continue;
-
-		if ( pTFPlayer->GetTeamNumber() != nTeamNumber || !pTFPlayer->IsAlive() || pTFPlayer->m_Shared.InCond( TF_COND_HALLOWEEN_GHOST_MODE ) )
-			continue;
-
-		DropHalloweenSoulPack( nAmount, vecPosition, pTFPlayer, nSourceTeam );
-	}
-}
-
-
-
-
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-void CTFGameRules::DropHalloweenSoulPack( int nAmount, const Vector& vecSource, CBaseEntity *pTarget, int nSourceTeam )
-{
-	QAngle angles(0,0,0);
-	CHalloweenSoulPack *pSoulsPack = assert_cast<CHalloweenSoulPack*>( CBaseEntity::CreateNoSpawn( "halloween_souls_pack", vecSource, angles, NULL ) );
-
-	if ( pSoulsPack )
-	{	
-		pSoulsPack->SetTarget( pTarget );
-		pSoulsPack->SetAmount( nAmount );
-		pSoulsPack->ChangeTeam( nSourceTeam );
-
-		DispatchSpawn( pSoulsPack );
-	}
-}
-
-
-//-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
 bool CTFGameRules::ShouldDropSpellPickup()
@@ -11176,27 +10917,6 @@ void CTFGameRules::PlayerKilled( CBasePlayer *pVictim, const CTakeDamageInfo &in
 			if ( ShouldDropBonusDuckFromPlayer( pTFScorer, pTFVictim ) )
 			{
 				DropBonusDuck( pTFVictim->GetAbsOrigin(), pTFScorer, pAssister, pTFVictim, ( info.GetDamageType() & DMG_CRITICAL ) != 0 );
-			}
-		}
-
-		// Drop a halloween soul!
-		if ( IsHolidayActive( kHoliday_Halloween ) )
-		{
-			CBaseCombatCharacter* pBaseCombatScorer = dynamic_cast< CBaseCombatCharacter*>( pScorer ? pScorer : pKiller );
-			// No souls for a pure suicide
-			if ( pTFVictim != pBaseCombatScorer )
-			{
-				// Only spawn a soul if the target is a base combat character. 
-				if ( pTFVictim && pBaseCombatScorer )
-				{
-					DropHalloweenSoulPack( 1, pVictim->EyePosition(), pBaseCombatScorer, pTFVictim->GetTeamNumber() );
-				}
-
-				// Also spawn one for the assister
-				if ( pAssister )
-				{
-					DropHalloweenSoulPack( 1, pVictim->EyePosition(), pAssister, pTFVictim->GetTeamNumber() );
-				}
 			}
 		}
 	}
@@ -13292,7 +13012,7 @@ void CTFGameRules::SendWinPanelInfo( bool bGameOver )
 		winEvent->SetInt( "winreason", m_iWinReason );
 		winEvent->SetString( "cappers",  ( m_iWinReason == WINREASON_ALL_POINTS_CAPTURED || m_iWinReason == WINREASON_FLAG_CAPTURE_LIMIT ) ?
 							 m_szMostRecentCappers : "" );
-		winEvent->SetInt( "flagcaplimit", IsPasstimeMode() ? tf_passtime_scores_per_round.GetInt() : tf_flag_caps_per_round.GetInt() );
+		winEvent->SetInt( "flagcaplimit", tf_flag_caps_per_round.GetInt() );
 		winEvent->SetInt( "blue_score", iBlueScore );
 		winEvent->SetInt( "red_score", iRedScore );
 		winEvent->SetInt( "blue_score_prev", iBlueScorePrev );
@@ -13459,7 +13179,7 @@ int CTFGameRules::PlayerArenaRoundScoreSortFunc( const PlayerArenaRoundScore_t *
 //-----------------------------------------------------------------------------
 void CTFGameRules::FillOutTeamplayRoundWinEvent( IGameEvent *event )
 {
-	event->SetInt( "flagcaplimit", IsPasstimeMode() ? tf_passtime_scores_per_round.GetInt() : tf_flag_caps_per_round.GetInt() );
+	event->SetInt( "flagcaplimit", tf_flag_caps_per_round.GetInt() );
 
 	// determine the losing team
 	int iLosingTeam;
@@ -14466,53 +14186,6 @@ void CTFGameRules::ManageServerSideVoteCreation( void )
 	m_flVoteCheckThrottle = gpGlobals->curtime + 0.5f;
 }
 
-
-//-----------------------------------------------------------------------------
-// Purpose: Figures out how much money to put in a custom currency pack drop
-//-----------------------------------------------------------------------------
-int CTFGameRules::CalculateCurrencyAmount_CustomPack( int nAmount )
-{
-	// Entities and events that specify a custom currency value should pass in the amount
-	// they're worth, and we figure out if there's enough currency to generate a pack.
-	// If the amount passed in isn't enough to generate a pack, we store it in an accumulator.
-	
-	int nMinDrop = kMVM_CurrencyPackMinSize;
-	if ( nMinDrop > 1 )
-	{
-		// If we're on the last spawn, drop everything
-		if ( TFObjectiveResource()->GetMannVsMachineWaveEnemyCount() == 1 )
-		{
-			nMinDrop = m_nCurrencyAccumulator + nAmount;
-			m_nCurrencyAccumulator = 0;
-			return nMinDrop;
-		}
-
-		// If we're passing in a value above mindrop, just drop it
-		if ( nAmount >= nMinDrop )
-			return nAmount;
-
-		// Accumulate currency if we're getting values below nMinDrop
-		m_nCurrencyAccumulator += nAmount;
-		if ( m_nCurrencyAccumulator >= nMinDrop )
-		{
-			m_nCurrencyAccumulator -= nMinDrop;
-			//DevMsg( "*MIN REACHED* -- %d left\n", m_nCurrencyAccumulator );
-			return nMinDrop;
-		}
-		else
-		{
-			// We don't have enough yet, drop nothing
-			//DevMsg( "*STORE* -- %d stored\n", m_nCurrencyAccumulator );
-			return 0;
-		}
-	}
-	else
-	{
-		// We don't have a PopManager - return the amount passed in
-		return nAmount;
-	}
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: Figures out how much to give for pre-definied events or types
 //-----------------------------------------------------------------------------
@@ -14863,57 +14536,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 					if ( sv_cheats && !sv_cheats->GetBool() && !pTFPlayer->m_Shared.IsInUpgradeZone() )
 						return;
 				}
-
-				if ( g_hUpgradeEntity )
-				{
-					// First sell everything we want to sell
-					KeyValues *pSubKey = pKeyValues->GetFirstTrueSubKey();
-					while ( pSubKey )
-					{
-						int iCount = pSubKey->GetInt("count");
-						if ( iCount < 0 )
-						{
-							int iItemSlot = pSubKey->GetInt("itemslot");
-							int iUpgrade = pSubKey->GetInt("upgrade");
-							bool bFree = pSubKey->GetBool( "free", false );
-
-							// Stop attempting once no more purchases are possible to prevent spoofed messages DoSing
-							// the server.
-							bool bAllowed = true;
-							while ( bAllowed && iCount < 0 )
-							{
-								bAllowed = g_hUpgradeEntity->PlayerPurchasingUpgrade( pTFPlayer, iItemSlot, iUpgrade, true, bFree );
-								++iCount;
-							}
-						}
-
-						pSubKey = pSubKey->GetNextTrueSubKey();
-					}
-
-					// Now buy everything we want to buy
-					pSubKey = pKeyValues->GetFirstTrueSubKey();
-					while ( pSubKey )
-					{
-						int iCount = pSubKey->GetInt("count");
-						if ( iCount > 0 )
-						{
-							int iItemSlot = pSubKey->GetInt("itemslot");
-							int iUpgrade = pSubKey->GetInt("upgrade");
-							bool bFree = ( sv_cheats && sv_cheats->GetBool() ) ? pSubKey->GetBool( "free", false ) : false;	// Never let a client set "free" without sv_cheats 1
-
-							// Stop attempting once no more purchases are possible to prevent spoofed messages DoSing
-							// the server.
-							bool bAllowed = true;
-							while ( bAllowed && iCount > 0 )
-							{
-								bAllowed = g_hUpgradeEntity->PlayerPurchasingUpgrade( pTFPlayer, iItemSlot, iUpgrade, false, bFree );
-								--iCount;
-							}
-						}
-
-						pSubKey = pSubKey->GetNextTrueSubKey();
-					}
-				}
 			}
 		}
 		else if ( FStrEq( pszCommand, "MvM_UpgradesBegin" ) )
@@ -14929,27 +14551,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 				pTFPlayer->SpeakConceptIfAllowed( MP_CONCEPT_MVM_UPGRADE_COMPLETE );
 			}
 		}
-		else if ( FStrEq( pszCommand, "MVM_Revive_Response" ) )
-		{
-			CTFReviveMarker *pReviveMarker = pTFPlayer->GetReviveMarker();
-			if ( pReviveMarker )
-			{
-				if ( pKeyValues->GetBool( "accepted", 0 ) )
-				{
-					pReviveMarker->ReviveOwner();
-				}
-				else
-				{
-					// They hit cancel after their spawn timer was up
-					if ( HasPassedMinRespawnTime( pTFPlayer ) )
-					{
-						pTFPlayer->ForceRespawn();
-					}
-	
-					UTIL_Remove( pReviveMarker );
-				}
-			}
-		}
 		else if ( FStrEq( pszCommand, "MVM_Respec" ) )
 		{
 			if ( GameModeUsesUpgrades() && IsMannVsMachineRespecEnabled() && CanPlayerUseRespec( pTFPlayer ) )
@@ -14958,20 +14559,6 @@ void CTFGameRules::ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValu
 				{
 					if ( sv_cheats && !sv_cheats->GetBool() && !pTFPlayer->m_Shared.IsInUpgradeZone() )
 						return;
-				}
-
-				if ( g_hUpgradeEntity && g_pPopulationManager )
-				{
-					// Consume a respec credit
-					g_pPopulationManager->RemoveRespecFromPlayer( pTFPlayer );
-
-					// Remove the appropriate upgrade info from upgrade histories
-					g_pPopulationManager->RemovePlayerAndItemUpgradesFromHistory( pTFPlayer );
-
-					// Remove upgrade attributes from the player and their items
-					g_hUpgradeEntity->GrantOrRemoveAllUpgrades( pTFPlayer, true );
-
-					pTFPlayer->ForceRespawn();
 				}
 			}
 		}
@@ -17088,7 +16675,7 @@ bool CTFGameRules::ShouldShowPreRoundDoors() const
 //-----------------------------------------------------------------------------
 int CTFGameRules::GetClassLimit( int iClass )
 {
-	if ( IsInTournamentMode() || IsPasstimeMode() )
+	if ( IsInTournamentMode() )
 	{
 		switch ( iClass )
 		{
@@ -18235,7 +17822,6 @@ convar_tags_t convars_to_check_for_tags[] =
 	{ "tf_mm_strict", "hidden", NULL },
 	{ "tf_medieval", "medieval", NULL },
 	{ "mp_holiday_nogifts", "nogifts" },
-	{ "tf_gamemode_passtime", "passtime", NULL },
 	{ "tf_gamemode_misc", "misc", NULL }, // catch-all for matchmaking to identify sd, tc, and pd servers via sv_tags
 };
 
@@ -18391,36 +17977,6 @@ const char *CTFGameRules::FormatVideoName( const char *videoName, bool bWithExte
 			V_strncpy( strFullpath, "media/" "mvm_intro", MAX_PATH );
 		}
 	}
-	else if ( Q_strstr( videoName, "zi_" ) )
-	{
-		char strTempPath[ MAX_PATH ];
-		Q_strncpy( strTempPath, "media/", MAX_PATH );
-		Q_strncat( strTempPath, videoName, MAX_PATH );
-		Q_strncat( strTempPath, FILE_EXTENSION_ANY_MATCHING_VIDEO, MAX_PATH );
-
-		VideoSystem_t vSystem = VideoSystem::NONE;
-
-		// default to zi_intro video if we can't find the specified video
-		if ( !g_pVideo || g_pVideo->LocatePlayableVideoFile( strTempPath, "GAME", &vSystem, strFullpath, sizeof( strFullpath ), VideoSystemFeature::PLAY_VIDEO_FILE_IN_MATERIAL ) != VideoResult::SUCCESS )
-		{
-			V_strncpy( strFullpath, "media/" "zi_intro", MAX_PATH );
-		}
-	}
-	else if ( Q_strstr( videoName, "vsh_" ) )
-	{
-		char strTempPath[ MAX_PATH ];
-		Q_strncpy( strTempPath, "media/", MAX_PATH );
-		Q_strncat( strTempPath, videoName, MAX_PATH );
-		Q_strncat( strTempPath, FILE_EXTENSION_ANY_MATCHING_VIDEO, MAX_PATH );
-
-		VideoSystem_t vSystem = VideoSystem::NONE;
-
-		// default to vsh_intro video if we can't find the specified video
-		if ( !g_pVideo || g_pVideo->LocatePlayableVideoFile( strTempPath, "GAME", &vSystem, strFullpath, sizeof( strFullpath ), VideoSystemFeature::PLAY_VIDEO_FILE_IN_MATERIAL ) != VideoResult::SUCCESS )
-		{
-			V_strncpy( strFullpath, "media/" "vsh_intro", MAX_PATH );
-		}
-	}
 	else
 	{
 		Q_strncat( strFullpath, videoName, MAX_PATH );
@@ -18531,8 +18087,7 @@ const char *GetMapDisplayName( const char *mapName, bool bTitleCase /* = false *
 	{
 		pszSrc +=  4;
 	}
-	else if ( !Q_strncmp( szTempName, "koth_", 5 ) ||
-			  !Q_strncmp( szTempName, "pass_", 5 ) )
+	else if ( !Q_strncmp( szTempName, "koth_", 5 ) )
 	{
 		pszSrc +=  5;
 	}
@@ -18651,10 +18206,6 @@ const char *GetMapType( const char *mapName )
 		else if ( !Q_strnicmp( mapName, "mvm_", 4 ) )
 		{
 			return "#Gametype_MVM";
-		}
-		else if ( !Q_strnicmp( mapName, "pass_", 5 ) )
-		{
-			return "#GameType_Passtime";
 		}
 		else if ( !Q_strnicmp( mapName, "rd_", 3 ) )
 		{
@@ -20853,9 +20404,6 @@ void ApplyProjectileImpulseToPhysicsProp( CBaseEntity *pTarget, const Vector &ve
 	if ( !pTarget || pTarget->IsPlayer() || ( pTarget->GetMoveType() != MOVETYPE_VPHYSICS ) )
 		return;
 
-	if ( g_pPasstimeLogic && ( g_pPasstimeLogic->GetBall() == pTarget ) )
-		return;
-
 	IPhysicsObject *pPhysics = pTarget->VPhysicsGetObject();
 	if ( !pPhysics || !pPhysics->IsMoveable() )
 		return;
@@ -21239,7 +20787,6 @@ bool CTFGameRules::CanUpgradeWithAttrib( CTFPlayer *pPlayer, int iWeaponSlot, at
 			return ( pWeaponGun->GetWeaponProjectileType() == TF_PROJECTILE_ROCKET );
 		}
 	case 499:	// generate rage on heal (shield)
-	case 554:	// revive
 	case 555:	// medigun specialist
 		{
 			return ( iWeaponID == TF_WEAPON_MEDIGUN );
@@ -21496,7 +21043,6 @@ bool	ScriptIsQuickBuildTime()									{ return TFGameRules()->IsQuickBuildTime()
 bool	ScriptGameModeUsesUpgrades()								{ return TFGameRules()->GameModeUsesUpgrades(); }
 bool	ScriptGameModeUsesCurrency()								{ return TFGameRules()->GameModeUsesCurrency(); }
 bool	ScriptGameModeUsesMiniBosses()								{ return TFGameRules()->GameModeUsesMiniBosses(); }
-bool	ScriptIsPasstimeMode()										{ return TFGameRules()->IsPasstimeMode(); }
 bool	ScriptIsMannVsMachineRespecEnabled()						{ return TFGameRules()->IsMannVsMachineRespecEnabled(); }
 bool	ScriptIsCompetitiveMode()									{ return TFGameRules()->IsCompetitiveMode(); }
 bool	ScriptIsMatchTypeCasual()									{ return TFGameRules()->IsMatchTypeCasual(); }
@@ -21551,7 +21097,6 @@ void CTFGameRules::RegisterScriptFunctions()
 	TF_GAMERULES_SCRIPT_FUNC( GameModeUsesUpgrades,						"Does the current gamemode have upgrades?" );
 	TF_GAMERULES_SCRIPT_FUNC( GameModeUsesCurrency,						"Does the current gamemode have currency?" );
 	TF_GAMERULES_SCRIPT_FUNC( GameModeUsesMiniBosses,					"Does the current gamemode have minibosses?" );
-	TF_GAMERULES_SCRIPT_FUNC( IsPasstimeMode,							"No ball games." );
 	TF_GAMERULES_SCRIPT_FUNC( IsMannVsMachineRespecEnabled,				"Are players allowed to refund their upgrades?" );
 	TF_GAMERULES_SCRIPT_FUNC( IsCompetitiveMode,						"Playing competitive?" );
 	TF_GAMERULES_SCRIPT_FUNC( IsMatchTypeCasual,						"Playing casual?" );

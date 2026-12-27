@@ -84,7 +84,6 @@ public:
 	void Event_TeamChange( CTFPlayer* pPlayer, int oldTeam, int newTeam );
 	void Event_PlayerCollectedCurrency( CBasePlayer *pPlayer, int nAmount );
 	void Event_PlayerLoadoutChanged( CTFPlayer *pPlayer, bool bForceReport );
-	void Event_PlayerRevived( CTFPlayer *pPlayer );
 	void Event_PlayerThrowableHit( CTFPlayer *pPlayer );
 	void Event_PlayerThrowableKill( CTFPlayer *pPlayer );
 	void Event_PlayerEarnedKillStreak( CTFPlayer *pPlayer );
@@ -111,9 +110,6 @@ public:
 	void SW_FlagEvent( int iPlayer, int iCarrier, int iEventType );
 	void SW_CapEvent( int iPoint, int iPlayer, const char* pszEventID, int iPoints );
 	void SW_WriteHostsRow();
-
-	// Passtime
-	void SW_PasstimeRoundEnded();
 
 	// Utilities.
 	TF_Gamestats_LevelStats_t	*GetCurrentMap( void )			{ return m_reportedStats.m_pCurrentGame; }
@@ -153,9 +149,6 @@ public:
 
 	// Robot Destruction Struct
 	RobotDestructionStats_t		m_rdStats;
-
-	// Passtime
-	PasstimeStats_t				m_passtimeStats;
 
 private:
 	CUtlMap< CUtlConstString, int > m_MapsPlaytime;
