@@ -1046,28 +1046,6 @@ void CTFGCClientSystem::ConnectToServer( const char *connect )
 		Warning( "Failed to reconnect to game server as engine wasn't ready\n" );
 	}
 }
-void CTFGCClientSystem::SetWorldStatus( CMsgTFWorldStatus &status )
-{
-	if ( !BMessagesAreEqual( &m_WorldStatus, &status ) )
-	{
-		m_WorldStatus = status;
-
-		uint32_t nEngineVer = engine->GetClientVersion();
-		uint32_t nWorldVer = status.active_client_version();
-		// World version 0 is dev-universe for disabled checking
-		bool bOutOfDate = ( nWorldVer > 0 && nEngineVer != nWorldVer );
-		if ( !m_bClientOutOfDate && bOutOfDate )
-			{ Msg( "Client out of date -- world version %u, current version %u\n", nWorldVer, nEngineVer ); }
-		m_bClientOutOfDate = bOutOfDate;
-
-		IGameEvent *pEvent = gameeventmanager->CreateEvent( "world_status_changed" );
-		if ( pEvent )
-		{
-			gameeventmanager->FireEventClientSide( pEvent );
-		}
-	}
-}
-
 bool CTFGCClientSystem::BLocalPlayerInventoryHasMvmTicket( void )
 {
 	CPlayerInventory *pLocalInv = TFInventoryManager()->GetLocalInventory();

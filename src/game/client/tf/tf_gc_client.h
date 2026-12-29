@@ -279,7 +279,6 @@ private:
 	//
 	// World Status
 	//
-	void SetWorldStatus( CMsgTFWorldStatus &status );
 	CMsgTFWorldStatus m_WorldStatus;
 
 	//
