@@ -10927,39 +10927,6 @@ void CTFPlayer::Event_Killed( const CTakeDamageInfo &info )
 		SetPendingMerasmusPlayerBombExplode();
 	}
 
-	// check for MvM achievements
-	if ( TFGameRules()->IsMannVsMachineMode() && IsBot() )
-	{
-		if ( pPlayerAttacker && ( pPlayerAttacker->GetTeamNumber() == TF_TEAM_PVE_DEFENDERS ) )
-		{
-			if ( FStrEq( "mvm_mannhattan", STRING( gpGlobals->mapname ) ) )
-			{
-				CTFBot *pBot = dynamic_cast< CTFBot* >( this );
-				if ( pBot )
-				{
-					// kill gate bots
-					if ( pBot->HasTag( "bot_gatebot" ) )
-					{
-						pPlayerAttacker->AwardAchievement( ACHIEVEMENT_TF_MVM_MAPS_MANNHATTAN_BOMB_BOT_GRIND );
-					}
-				}
-
-				// kill stunned bots
-				if ( m_Shared.InCond( TF_COND_MVM_BOT_STUN_RADIOWAVE ) )
-				{
-					if ( g_pPopulationManager->IsAdvancedPopFile() )
-					{
-						IGameEvent *event = gameeventmanager->CreateEvent( "mvm_adv_wave_killed_stun_radio" );
-						if ( event )
-						{
-							gameeventmanager->FireEvent( event );
-						}
-					}
-				}
-			}
-		}
-	}
-
 	// Reset our model if we were disguised
 	if ( bDisguised )
 	{
@@ -18891,57 +18858,6 @@ void CTFPlayer::ClearSpells()
 void CTFPlayer::InputRoundSpawn( inputdata_t &inputdata )
 {
 	ClearSpells();
-}
-
-//-----------------------------------------------------------------------------
-// Purpose: 
-//-----------------------------------------------------------------------------
-void CTFPlayer::Internal_HandleMapEvent( inputdata_t &inputdata )
-{
-	if ( FStrEq( "mvm_mannhattan", STRING( gpGlobals->mapname ) ) )
-	{
-		if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
-		{
-			if ( GetTeamNumber() == TF_TEAM_PVE_INVADERS )
-			{
-				if ( FStrEq( inputdata.value.String(), "banana" ) )
-				{
-					CTFPlayer *pRecentDamager = TFGameRules()->GetRecentDamager( this, 0, 5.0 );
-					if ( pRecentDamager && ( pRecentDamager->GetTeamNumber() == TF_TEAM_PVE_DEFENDERS ) )
-					{
-						pRecentDamager->AwardAchievement( ACHIEVEMENT_TF_MVM_MAPS_MANNHATTAN_MYSTERY );
-					}
-				}
-				else if ( FStrEq( inputdata.value.String(), "pit" ) )
-				{
-					IGameEvent *event = gameeventmanager->CreateEvent( "mvm_mannhattan_pit" );
-					if ( event )
-					{
-						gameeventmanager->FireEvent( event );
-					}
-				}
-			}
-		}
-	}
-	else if ( FStrEq( "mvm_rottenburg", STRING( gpGlobals->mapname ) ) )
-	{
-		if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
-		{
-			if ( GetTeamNumber() == TF_TEAM_PVE_INVADERS )
-			{
-				if ( FStrEq( inputdata.value.String(), "pit" ) )
-				{
-					CTFPlayer *pRecentDamager = TFGameRules()->GetRecentDamager( this, 0, 5.0 );
-					if ( pRecentDamager && ( pRecentDamager->GetTeamNumber() == TF_TEAM_PVE_DEFENDERS ) )
-					{
-						pRecentDamager->AwardAchievement( ACHIEVEMENT_TF_MVM_MAPS_ROTTENBURG_PIT_GRIND );
-					}
-				}
-			}
-		}
-	}
-
-	BaseClass::Internal_HandleMapEvent( inputdata );
 }
 
 //-----------------------------------------------------------------------------

@@ -244,31 +244,6 @@ void CTFBotMissionSuicideBomber::Detonate( CTFBot *me )
 
 	UTIL_ScreenShake( me->GetAbsOrigin(), 25.0f, 5.0f, 5.0f, 1000.0f, SHAKE_START );
 
-	if ( !m_bWasSuccessful )
-	{
-		if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
-		{
-			TFGameRules()->HaveAllPlayersSpeakConceptIfAllowed( MP_CONCEPT_MVM_SENTRY_BUSTER_DOWN, TF_TEAM_PVE_DEFENDERS );
-
-			// ACHIEVEMENT_TF_MVM_KILL_SENTRY_BUSTER
-			for ( int iDamager = 0 ; iDamager < MAX_ACHIEVEMENT_HISTORY_SLOTS ; iDamager ++ )
-			{	
-				EntityHistory_t *damagerHistory = me->m_AchievementData.GetDamagerHistory( iDamager );
-				if ( damagerHistory )
-				{
-					if ( damagerHistory->hEntity && ( gpGlobals->curtime - damagerHistory->flTimeDamage <= 5.0f ) )
-					{
-						CTFPlayer *pRecentDamager = ToTFPlayer( damagerHistory->hEntity );
-						if ( pRecentDamager )
-						{
-							pRecentDamager->AwardAchievement( ACHIEVEMENT_TF_MVM_KILL_SENTRY_BUSTER );
-						}
-					}
-				}
-			}
-		}
-	}
-
 	CUtlVector< CTFPlayer * > playerVector;
 	CollectPlayers( &playerVector, TF_TEAM_RED, COLLECT_ONLY_LIVING_PLAYERS );
 	CollectPlayers( &playerVector, TF_TEAM_BLUE, COLLECT_ONLY_LIVING_PLAYERS, APPEND_PLAYERS );

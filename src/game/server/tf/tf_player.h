@@ -1098,7 +1098,7 @@ protected:
 	void				RegenAmmoInternal( int iAmmo, float flRegen );
 	void				ResetPlayerClass( void );
 
-	virtual void		Internal_HandleMapEvent( inputdata_t &inputdata ) OVERRIDE;
+//	virtual void		Internal_HandleMapEvent( inputdata_t &inputdata ) OVERRIDE;
 
 private:
 	float				m_flAccumulatedHealthRegen;	// Regeneration can be in small amounts, so we accumulate it and apply when it's > 1
