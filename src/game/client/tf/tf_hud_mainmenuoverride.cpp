@@ -959,9 +959,10 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 		*/
 		UpdateWelcome();
 		UpdateChallenge();
-		UpdateAchievements();
 		m_bMainMenuInitialized = true;
 	}
+
+	UpdateAchievements();
 }
 
 //-----------------------------------------------------------------------------

@@ -38,7 +38,7 @@ public:
 
 	bool StartServer();
 	
-	MESSAGE_FUNC(OnMapSelectionChanged, "TextChanged");
+	MESSAGE_FUNC_PTR(OnMapSelectionChanged, "TextChanged", panel);
 
 private:
 	void LoadMapList();

@@ -223,7 +223,7 @@ void COfflinePracticeServerPanel::LoadMapList()
 
 	if (nSelectedItemID != -1)
 	{
-		m_pMapList->ActivateItem(nSelectedItemID);
+		m_pMapList->SilentActivateItem(nSelectedItemID);
 	}
 	Msg("Final szLastMap='%s' nSelectedItemID=%d\n", szLastMap, nSelectedItemID);
 	UpdateSelectedMapDisplay();
@@ -528,8 +528,11 @@ void COfflinePracticeServerPanel::UpdateSelectedMapDisplay()
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-void COfflinePracticeServerPanel::OnMapSelectionChanged()
+void COfflinePracticeServerPanel::OnMapSelectionChanged(vgui::Panel* panel)
 {
+	if (panel != m_pMapList)
+		return;
+
 	UpdateSelectedMapDisplay();
 }
 
@@ -607,7 +610,7 @@ bool COfflinePracticeServerPanel::StartServer()
 	SaveOfflinePracticeConfig(nBotQuota, nBotDifficulty, bRequestCoach);
 
 	char szCommand[MAX_PATH];
-	V_snprintf(szCommand, sizeof(szCommand), "map %s\n", pMapName);
+	V_snprintf(szCommand, sizeof(szCommand), "progress_enable\nmap %s\n", pMapName);
 	engine->ClientCmd_Unrestricted(szCommand);
 
 	m_bWaitingForServer = true;

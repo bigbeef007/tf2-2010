@@ -31,6 +31,28 @@
 
 DECLARE_HUDELEMENT( CHudInspectPanel );
 
+static float s_flLastInspectDownTime = 0.f;
+
+void InspectDown()
+{
+	s_flLastInspectDownTime = gpGlobals->curtime;
+}
+static ConCommand s_inspect_down_cmd( "+inspect", InspectDown, "", FCVAR_SERVER_CAN_EXECUTE );
+
+void InspectUp()
+{
+	// quick tap on the inspect button, try to inspect players
+	if ( gpGlobals->curtime - s_flLastInspectDownTime <= 0.2f )
+	{
+		CHudElement *pElement = gHUD.FindElement( "CHudInspectPanel" );
+		if ( pElement )
+		{
+			((CHudInspectPanel *)pElement)->UserCmd_InspectTarget();
+		}
+	}
+}
+static ConCommand s_inspect_up_cmd( "-inspect", InspectUp, "", FCVAR_SERVER_CAN_EXECUTE );
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
