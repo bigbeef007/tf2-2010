@@ -1,5 +1,14 @@
 "Resource/UI/HudInspectPanel.res"
 {	
+	"HudInspectPanel"
+	{
+		"fieldName"		"HudInspectPanel"
+		"xpos"			"r270"
+		"ypos"			"300"
+		"wide"			"270"
+		"tall"			"100"
+	}
+
 	"itempanel"
 	{
 		"ControlName"	"CItemModelPanel"
