@@ -607,7 +607,7 @@ bool COfflinePracticeServerPanel::StartServer()
 	SaveOfflinePracticeConfig(nBotQuota, nBotDifficulty, bRequestCoach);
 
 	char szCommand[MAX_PATH];
-	V_snprintf(szCommand, sizeof(szCommand), "map %s\n", pMapName);
+	V_snprintf(szCommand, sizeof(szCommand), "progress_enable\nmap %s\n", pMapName);
 	engine->ClientCmd_Unrestricted(szCommand);
 
 	m_bWaitingForServer = true;
