@@ -603,7 +603,24 @@
 			"defaultFgColor_override" "235 226 202 255"
 		}
 	}		
-	
+	"RecentAchievements"
+{
+	"ControlName"	"CTFRecentAchievementsPanel"
+	"fieldName"		"RecentAchievements"
+	"xpos"			"85"
+	"ypos"			"75"
+	"zpos"			"10"
+	"wide"			"145"
+	"tall"			"20"
+	"visible"		"1"
+	"enabled"		"1"
+	"mouseinputenabled"	"0"
+	"paintbackground"	"0"
+	"if_taller"
+	{
+		"xpos"		"46"
+	}
+}
 	"MOTDPanel"
 	{
 		"ControlName"	"EditablePanel"
