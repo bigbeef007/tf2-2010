@@ -68,6 +68,7 @@ $Project "Client (TF Pre-Conomy)"
 		$File	"$SRCDIR\game\shared\playerclass_info_parse.h"
 		$File	"$SRCDIR\game\shared\teamplay_round_timer.cpp"
 		$File	"$SRCDIR\game\shared\teamplay_round_timer.h"
+		$File   "tf\tf_recent_achievements_panel.cpp"
 
 		$Folder "Common"
 		{
