@@ -4170,10 +4170,6 @@
 			{
 				"demoman"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 		}
 		"48"
 		{
@@ -4191,10 +4187,6 @@
 			"used_by_classes"
 			{
 				"engineer"		"1"
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
@@ -4230,10 +4222,6 @@
 			{
 				"heavy"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
 		}
@@ -4267,10 +4255,6 @@
 			"used_by_classes"
 			{
 				"medic"		"1"
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
@@ -4306,10 +4290,6 @@
 			{
 				"pyro"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
 			"drop_sound"		"ui/item_hat_drop.wav"
 		}
@@ -4343,10 +4323,6 @@
 			"used_by_classes"
 			{
 				"scout"		"1"
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
@@ -4382,10 +4358,6 @@
 			{
 				"sniper"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
 			"drop_sound"		"ui/item_hat_drop.wav"
 		}
@@ -4419,10 +4391,6 @@
 			{
 				"soldier"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
 		}
@@ -4444,10 +4412,6 @@
 			"used_by_classes"
 			{
 				"spy"		"1"
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 		}
 		"56"
@@ -5660,10 +5624,6 @@
 					"medal"		"1"
 				}
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"		"ui/item_metal_tiny_pickup.wav"
 			"drop_sound"		"ui/item_metal_tiny_drop.wav"
 		}
@@ -5820,10 +5780,6 @@
 					"value"				"1"
 				}
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"mouse_pressed_sound"	"ui/item_metal_tiny_pickup.wav"
 			"drop_sound"		"ui/item_metal_tiny_drop.wav"
 		}
@@ -5885,10 +5841,6 @@
 					"attribute_class"		"always_tradable"
 					"value"		"1"
 				}
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 			"mouse_pressed_sound"		"ui/item_hat_pickup.wav"
 			"drop_sound"		"ui/item_hat_drop.wav"
@@ -6631,10 +6583,6 @@
 			"capabilities"
 			{
 				"nameable"		"1"
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 		}
 		"144"
@@ -7421,10 +7369,6 @@
 			{
 				"spy"		"1"
 			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
-			}
 			"visuals"
 			{
 				"attached_models_festive"
@@ -7488,10 +7432,6 @@
 					"hat"		"1"
 					"headphones"		"1"
 				}
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 		}
 		"163"
@@ -7762,7 +7702,6 @@
 			}
 			"static_attrs"
 			{
-				"limited quantity item"		"1"
 				"min_viewmodel_offset"		"10 -2 -9"
 			}
 			"mouse_pressed_sound"		"ui/item_medal_pickup.wav"
@@ -8413,10 +8352,6 @@
 					"hat"		"1"
 					"grenades"		"1"
 				}
-			}
-			"static_attrs"
-			{
-				"limited quantity item"		"1"
 			}
 			"mouse_pressed_sound"		"ui/item_helmet_pickup.wav"
 			"drop_sound"		"ui/item_helmet_drop.wav"
