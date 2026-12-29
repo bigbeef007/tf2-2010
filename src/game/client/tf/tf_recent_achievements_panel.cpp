@@ -43,45 +43,66 @@ public:
 		}
 	}
 
-	// Only runs while visible; only does work when the list changes
+	// Only runs while visible; checks once a second and only redraws when the list changes
 	virtual void OnThink() OVERRIDE
 	{
 		BaseClass::OnThink();
 
+		if ( engine->Time() < m_flNextCheck )
+			return;
+		m_flNextCheck = engine->Time() + 1.0f;
+
 		IAchievementMgr *pMgr = engine->GetAchievementMgr();
-		if ( !pMgr || !Q_strcmp( m_szShown, tf_recent_achievements.GetString() ) )
+		if ( !pMgr )
 			return;
 
-		Q_strncpy( m_szShown, tf_recent_achievements.GetString(), sizeof( m_szShown ) );
+		CUtlVector<CBaseAchievement *> vecShow;
 
 		CUtlStringList vecIDs;
-		V_SplitString( m_szShown, ",", vecIDs );
-
-		int nSlot = 0;
+		V_SplitString( tf_recent_achievements.GetString(), ",", vecIDs );
 		FOR_EACH_VEC( vecIDs, i )
 		{
-			if ( nSlot >= MAX_RECENT_ACHIEVEMENTS )
-				break;
-
-			CBaseAchievement *pAchievement = pMgr->GetAchievementByID( atoi( vecIDs[i] ) );
-			if ( !pAchievement )
-				continue;
-
-			// Resolves to materials/vgui/achievements/<name>.vmt
-			m_pIcons[nSlot]->SetImage( VarArgs( "achievements/%s", pAchievement->GetName() ) );
-			m_pIcons[nSlot]->SetVisible( true );
-			nSlot++;
+			CBaseAchievement *pAchievement = dynamic_cast<CBaseAchievement *>( pMgr->GetAchievementByID( atoi( vecIDs[i] ) ) );
+			if ( pAchievement && pAchievement->IsAchieved() && vecShow.Count() < MAX_RECENT_ACHIEVEMENTS )
+			{
+				vecShow.AddToTail( pAchievement );
+			}
 		}
 
-		for ( ; nSlot < MAX_RECENT_ACHIEVEMENTS; nSlot++ )
+		while ( vecShow.Count() < MAX_RECENT_ACHIEVEMENTS )
 		{
-			m_pIcons[nSlot]->SetVisible( false );
+			CBaseAchievement *pBest = NULL;
+			for ( int i = 0; i < pMgr->GetAchievementCount(); i++ )
+			{
+				CBaseAchievement *pAchievement = dynamic_cast<CBaseAchievement *>( pMgr->GetAchievementByIndex( i ) );
+				if ( !pAchievement || !pAchievement->IsAchieved() || vecShow.HasElement( pAchievement ) )
+					continue;
+
+				if ( !pBest || pAchievement->GetUnlockTime() > pBest->GetUnlockTime() )
+				{
+					pBest = pAchievement;
+				}
+			}
+
+			if ( !pBest )
+				break;
+
+			vecShow.AddToTail( pBest );
+		}
+
+		for ( int i = 0; i < MAX_RECENT_ACHIEVEMENTS; i++ )
+		{
+			if ( i < vecShow.Count() )
+			{
+				m_pIcons[i]->SetImage( VarArgs( "achievements/%s", vecShow[i]->GetName() ) );
+			}
+			m_pIcons[i]->SetVisible( i < vecShow.Count() );
 		}
 	}
 
 private:
 	ImagePanel *m_pIcons[MAX_RECENT_ACHIEVEMENTS];
-	char m_szShown[256] = "";
+	float m_flNextCheck = 0.f;
 };
 
 DECLARE_BUILD_FACTORY( CTFRecentAchievementsPanel );

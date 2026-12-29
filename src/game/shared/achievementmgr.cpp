@@ -933,6 +933,31 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 	}
 	pAchievement->SetAchieved( true );
 
+#if defined( CLIENT_DLL ) && defined( TF_CLIENT_DLL )
+	{
+		ConVarRef recent( "tf_recent_achievements" );
+		CUtlStringList vecOld;
+		V_SplitString( recent.GetString(), ",", vecOld );
+
+		CUtlString strNew;
+		strNew.Format( "%d", iAchievementID );
+
+		int nCount = 1;
+		FOR_EACH_VEC( vecOld, i )
+		{
+			int nID = atoi( vecOld[i] );
+			if ( nID <= 0 || nID == iAchievementID || nCount >= 6 )
+				continue;
+
+			strNew += CFmtStr( ",%d", nID ).Access();
+			nCount++;
+		}
+
+		recent.SetValue( strNew.Get() );
+		engine->ClientCmd_Unrestricted( "host_writeconfig" );
+	}
+#endif
+
 #ifdef CLIENT_DLL
 	if ( gamestats )
 	{
