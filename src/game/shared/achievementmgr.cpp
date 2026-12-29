@@ -884,6 +884,32 @@ void CAchievementMgr::SaveGlobalStateIfDirty( bool bAsync )
 //-----------------------------------------------------------------------------
 // Purpose: awards specified achievement
 //-----------------------------------------------------------------------------
+void CAchievementMgr::SendAchievementEarned( int iAchievementID )
+{
+#ifndef GAME_DLL
+	if ( !g_pGameRules || !g_pGameRules->IsMultiplayer() || !C_BasePlayer::GetLocalPlayer() )
+		return;
+
+	CBaseAchievement *pAchievement = GetAchievementByID( iAchievementID );
+	if ( !pAchievement || !pAchievement->IsAchieved() )
+		return;
+
+#if !defined( TF_CLIENT_DLL ) && !defined( NO_STEAM )
+	uint32 unlockTime;
+	bool bAchieved;
+	if ( steamapicontext->SteamUserStats()->GetAchievementAndUnlockTime( pAchievement->GetName(), &bAchieved, &unlockTime ) && bAchieved )
+	{
+		pAchievement->SetUnlockTime( unlockTime );
+	}
+#endif
+
+	KeyValues *kv = new KeyValues( "AchievementEarned" );
+	kv->SetInt( "achievementID", iAchievementID );
+	engine->ServerCmdKeyValues( kv );
+#endif // GAME_DLL
+}
+
+//-----------------------------------------------------------------------------
 void CAchievementMgr::AwardAchievement( int iAchievementID )
 {
 	CBaseAchievement *pAchievement = GetAchievementByID( iAchievementID );
@@ -907,28 +933,10 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 	}
 	pAchievement->SetAchieved( true );
 
-#if defined( CLIENT_DLL ) && defined( TF_CLIENT_DLL )
+#ifdef CLIENT_DLL
+	if ( gamestats )
 	{
-		ConVarRef recent( "tf_recent_achievements" );
-		CUtlStringList vecOld;
-		V_SplitString( recent.GetString(), ",", vecOld );
-
-		CUtlString strNew;
-		strNew.Format( "%d", iAchievementID );
-
-		int nCount = 1;
-		FOR_EACH_VEC( vecOld, i )
-		{
-			int nID = atoi( vecOld[i] );
-			if ( nID <= 0 || nID == iAchievementID || nCount >= 6 )
-				continue;
-
-			strNew += CFmtStr( ",%d", nID ).Access();
-			nCount++;
-		}
-
-		recent.SetValue( strNew.Get() );
-		engine->ClientCmd_Unrestricted( "host_writeconfig" );
+		gamestats->Event_AchievementProgress( pAchievement->GetAchievementID(), pAchievement->GetName() );
 	}
 #endif
 
@@ -961,7 +969,11 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 
 	if ( IsPC() )
 	{		
-#ifndef NO_STEAM
+#if defined( TF_CLIENT_DLL )
+		pAchievement->SetUnlockTime( (uint32)time( NULL ) );
+		SendAchievementEarned( iAchievementID );
+		CheckMetaAchievements();
+#elif !defined( NO_STEAM )
 		if ( steamapicontext->SteamUserStats() )
 		{
 			VPROF_BUDGET( "AwardAchievement", VPROF_BUDGETGROUP_STEAM );
@@ -1734,36 +1746,7 @@ void CAchievementMgr::Steam_OnUserStatsStored( UserStatsStored_t *pUserStatsStor
 
 		while ( m_AchievementsAwarded.Count() > 0 )
 		{
-#ifndef GAME_DLL
-			// send a message to the server about our achievement
-			if ( g_pGameRules && g_pGameRules->IsMultiplayer() )
-			{
-				C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
-				if ( pLocalPlayer )
-				{
-					int nAchievementID = m_AchievementsAwarded[0];
-					CBaseAchievement* pAchievement = GetAchievementByID( nAchievementID );
-
-					// verify that it is still achieved (it could have been rejected by Steam)
-					if ( pAchievement->IsAchieved() )
-					{
-						// Get the unlocked time from Steam
-						uint32 unlockTime;
-						bool bAchieved;
-						bool bRet = steamapicontext->SteamUserStats()->GetAchievementAndUnlockTime( pAchievement->GetName(), &bAchieved, &unlockTime );
-						if ( bRet && bAchieved )
-						{
-							// set the unlock time
-							pAchievement->SetUnlockTime( unlockTime );
-						}
-
-						KeyValues *kv = new KeyValues( "AchievementEarned" );
-						kv->SetInt( "achievementID", nAchievementID );
-						engine->ServerCmdKeyValues( kv );
-					}
-				}
-			}
-#endif			
+			SendAchievementEarned( m_AchievementsAwarded[0] );
 			m_AchievementsAwarded.Remove( 0 );
 		}
 
@@ -1869,8 +1852,13 @@ void CAchievementMgr::UpdateStateFromSteam_Internal()
 		if ( bRet )
 		{
 			// set local achievement state
-			pAchievement->SetAchieved( bAchieved );
-			pAchievement->SetUnlockTime(unlockTime);
+#ifdef TF_CLIENT_DLL
+			if ( bAchieved || !pAchievement->IsAchieved() )
+#endif
+			{
+				pAchievement->SetAchieved( bAchieved );
+				pAchievement->SetUnlockTime(unlockTime);
+			}
 		}
 		else
 		{
@@ -1885,6 +1873,9 @@ void CAchievementMgr::UpdateStateFromSteam_Internal()
 			bRet = steamapicontext->SteamUserStats()->GetStat( pszProgressName, &iValue );
 			if ( bRet )
 			{
+#ifdef TF_CLIENT_DLL
+				iValue = MAX( iValue, pAchievement->GetCount() );
+#endif
 				pAchievement->SetCount( iValue );
 				pAchievement->EvaluateNewAchievement();
 			}

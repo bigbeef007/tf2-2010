@@ -64,6 +64,7 @@ public:
 	bool	HasAchieved( const char *pchName );
 
 	void UploadUserData();
+	void SendAchievementEarned( int iAchievementID );
 	void DownloadUserData();
 	void SaveGlobalState( bool bAsync = false );
 	void LoadGlobalState();
