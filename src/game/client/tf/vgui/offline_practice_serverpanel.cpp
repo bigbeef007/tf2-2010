@@ -223,7 +223,7 @@ void COfflinePracticeServerPanel::LoadMapList()
 
 	if (nSelectedItemID != -1)
 	{
-		m_pMapList->ActivateItem(nSelectedItemID);
+		m_pMapList->SilentActivateItem(nSelectedItemID);
 	}
 	Msg("Final szLastMap='%s' nSelectedItemID=%d\n", szLastMap, nSelectedItemID);
 	UpdateSelectedMapDisplay();
@@ -528,8 +528,11 @@ void COfflinePracticeServerPanel::UpdateSelectedMapDisplay()
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
-void COfflinePracticeServerPanel::OnMapSelectionChanged()
+void COfflinePracticeServerPanel::OnMapSelectionChanged(vgui::Panel* panel)
 {
+	if (panel != m_pMapList)
+		return;
+
 	UpdateSelectedMapDisplay();
 }
 
