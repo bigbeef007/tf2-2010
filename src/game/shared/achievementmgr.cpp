@@ -907,7 +907,7 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 	}
 	pAchievement->SetAchieved( true );
 
-#ifdef( CLIENT_DLL ) && defined( TF_CLIENT_DLL )
+#if defined( CLIENT_DLL ) && defined( TF_CLIENT_DLL )
 	{
 		ConVarRef recent( "tf_recent_achievements" );
 		CUtlStringList vecOld;
