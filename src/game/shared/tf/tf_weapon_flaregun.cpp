@@ -62,7 +62,7 @@ LINK_ENTITY_TO_CLASS( tf_weapon_flaregun_revenge, CTFFlareGun_Revenge );
 PRECACHE_WEAPON_REGISTER( tf_weapon_flaregun_revenge );
 
 #ifdef GAME_DLL
-const float tf_flaregun_afterburn_rate = 7.5f;
+const float tf_flaregun_afterburn_rate = 10.f;
 #endif // GAME_DLL
 
 
