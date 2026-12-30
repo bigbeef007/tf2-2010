@@ -501,6 +501,13 @@ void CTFPlayerModelPanel::PlayVCD( const char *pszVCD, const char *pszWeaponEnti
 //-----------------------------------------------------------------------------
 void CTFPlayerModelPanel::FireEvent( const char *pszEventName, const char *pszEventOptions )
 {
+	if ( m_bPlayAnimationSounds && V_strcmp( pszEventName, "AE_CL_PLAYSOUND" ) == 0 )
+	{
+		CLocalPlayerFilter filter;
+		C_BaseEntity::EmitSound( filter, SOUND_FROM_UI_PANEL, pszEventOptions );
+		return;
+	}
+
 	//Plat_DebugString( CFmtStr( "********* ANIM EVENT: %s\n", pszEventName ) );
 
 	if ( V_strcmp( pszEventName, "AE_WPN_HIDE" ) == 0 )

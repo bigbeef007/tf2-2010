@@ -43,6 +43,8 @@ public:
 	// Handle animation events
 	virtual void FireEvent( const char *pszEventName, const char *pszEventOptions );
 
+	void SetPlayAnimationSounds( bool bPlay ) { m_bPlayAnimationSounds = bPlay; }
+
 	const CUtlVector<CEconItemView*> &GetCarriedItems() { return m_ItemsToCarry; }
 	int		GetNumCarriedItems() const { return m_ItemsToCarry.Count(); }
 	int		GetPlayerClass() const	{ return m_iCurrentClassIndex; }
@@ -220,6 +222,9 @@ private:
 
 	bool					RenderAttachedModels( CStudioHdr *pStudioHdr, matrix3x4_t *pWorldMatrix );
 	CUtlVector< MDLData_t > m_AttachedModels;
+
+private:
+	bool m_bPlayAnimationSounds = false;
 };
 
 #endif // TF_PLAYERMODELPANEL_H
