@@ -406,6 +406,8 @@ public:
 		}
 
 		InvalidateLayout( true, true );
+		// Chalk the class name above the tips
+		SetDialogVariable("classname", g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]));
 	}
 
 private:

@@ -137,7 +137,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"1"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 1"
@@ -201,7 +201,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"2"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 3"
@@ -265,7 +265,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"3"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 7"
@@ -354,7 +354,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"4"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 4"
@@ -416,7 +416,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"5"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 6"
@@ -477,7 +477,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"6"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 9"
@@ -567,7 +567,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"7"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 5"
@@ -630,7 +630,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"8"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 2"
@@ -693,7 +693,7 @@
 		"visible"			"1"
 		"enabled"			"1"
 		"tabPosition"		"0"
-		"labelText"			"9"	[$WIN32]
+		"labelText"			""	[$WIN32]
 		"labelText"			""		[$X360]
 		"textAlignment"		"south-west"
 		"Command"			"select 8"
@@ -1603,7 +1603,7 @@
 		"ControlName"	"CTFPlayerModelPanel"
 		"fieldName"		"TFPlayerModel"
 		
-		"xpos"			"0"
+		"xpos"			"c-320"
 		"ypos"			"0"
 		"zpos"			"6"		
 		"wide"			"480"
@@ -1786,4 +1786,168 @@
 			}				
 		}
 	}		
+
+	// Key numbers, drawn above the class images
+	"keyscout" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keyscout"
+		"xpos"			"c-294"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"1"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keysoldier" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keysoldier"
+		"xpos"			"c-244"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"2"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keypyro" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keypyro"
+		"xpos"			"c-194"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"3"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keydemoman" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keydemoman"
+		"xpos"			"c-104"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"4"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keyheavyweapons" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keyheavyweapons"
+		"xpos"			"c-54"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"5"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keyengineer" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keyengineer"
+		"xpos"			"c-4"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"6"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keymedic" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keymedic"
+		"xpos"			"c84"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"7"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keysniper" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keysniper"
+		"xpos"			"c134"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"8"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
+	"keyspy" [$WIN32]
+	{
+		"ControlName"	"CExLabel"
+		"fieldName"		"keyspy"
+		"xpos"			"c184"
+		"ypos"			"-5"
+		"zpos"			"8"
+		"wide"			"44"
+		"tall"			"100"
+		"visible"		"1"
+		"enabled"		"1"
+		"mouseinputenabled"	"0"
+		"labelText"		"9"
+		"textAlignment"	"south-west"
+		"font"			"MenuKeys"
+		"fgcolor"		"TanLight"
+	}
+
 }
