@@ -48,7 +48,6 @@ ConVar	tf_clamp_back_speed( "tf_clamp_back_speed", "0.9", FCVAR_REPLICATED | FCV
 ConVar  tf_clamp_back_speed_min( "tf_clamp_back_speed_min", "100", FCVAR_REPLICATED | FCVAR_DEVELOPMENTONLY );
 ConVar  tf_clamp_airducks( "tf_clamp_airducks", "1", FCVAR_REPLICATED );
 ConVar  tf_resolve_stuck_players( "tf_resolve_stuck_players", "1", FCVAR_REPLICATED );
-ConVar  tf_scout_hype_mod( "tf_scout_hype_mod", "55", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 ConVar	tf_max_charge_speed( "tf_max_charge_speed", "750", FCVAR_NOTIFY | FCVAR_REPLICATED | FCVAR_CHEAT  | FCVAR_DEVELOPMENTONLY );
 
 ConVar  tf_halloween_kart_aircontrol( "tf_halloween_kart_aircontrol", "1.2f", FCVAR_CHEAT | FCVAR_REPLICATED, "Multiplier for how much air control players have when in Kart Mode" );
@@ -850,17 +849,6 @@ void CTFGameMovement::AirDash( void )
 	if ( pWpn )
 	{
 		CALL_ATTRIB_HOOK_FLOAT_ON_OTHER( pWpn, flJumpMod, mod_jump_height_from_weapon );
-	}
-
-	// Lose hype on airdash
-	int iHypeResetsOnJump = 0;
-	CALL_ATTRIB_HOOK_INT_ON_OTHER( m_pTFPlayer, iHypeResetsOnJump, hype_resets_on_jump );
-	if ( iHypeResetsOnJump != 0 )
-	{
-		// Loose x hype on jump
-		float flHype = m_pTFPlayer->m_Shared.GetScoutHypeMeter();
-		m_pTFPlayer->m_Shared.SetScoutHypeMeter( flHype - iHypeResetsOnJump );
-		m_pTFPlayer->TeamFortress_SetSpeed();
 	}
 
   	float flDashZ = 268.3281572999747f * flJumpMod;
@@ -2418,23 +2406,6 @@ void CTFGameMovement::FullWalkMove()
 
 	// Make sure velocity is valid.
 	CheckVelocity();
-
-// #ifdef GAME_DLL
-// 	if ( m_pTFPlayer->IsPlayerClass( TF_CLASS_SCOUT ) )
-// 	{
-// 		CTFWeaponBase* pWeapon = m_pTFPlayer->GetActiveTFWeapon();
-// 		if ( pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_SODA_POPPER )
-// 		{
-// 			float speed = VectorLength( mv->m_vecVelocity );
-// 			float fDist = speed*gpGlobals->frametime;
-// 			float fHype = m_pTFPlayer->m_Shared.GetScoutHypeMeter() + (fDist / tf_scout_hype_mod.GetFloat());
-// 			if ( fHype > 100.f )
-// 				fHype = 100.f;
-// 			m_pTFPlayer->m_Shared.SetScoutHypeMeter( fHype );
-// 		}
-// 	}
-// #endif
-
 }
 
 //-----------------------------------------------------------------------------

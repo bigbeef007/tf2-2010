@@ -379,7 +379,6 @@ BEGIN_RECV_TABLE_NOBASE( CTFPlayerShared, DT_TFPlayerShared )
 
 	//Scout
 	RecvPropFloat( RECVINFO( m_flEnergyDrinkMeter) ),
-	RecvPropFloat( RECVINFO( m_flHypeMeter) ),
 
 	// Demoman
 	RecvPropFloat( RECVINFO( m_flChargeMeter) ),
@@ -432,7 +431,6 @@ BEGIN_PREDICTION_DATA_NO_BASE( CTFPlayerShared )
 	DEFINE_PRED_FIELD( m_bRageDraining, FIELD_BOOLEAN, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_flNextRageEarnTime, FIELD_FLOAT, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_flEnergyDrinkMeter, FIELD_FLOAT, FTYPEDESC_INSENDTABLE ),
-	DEFINE_PRED_FIELD( m_flHypeMeter, FIELD_FLOAT, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_flChargeMeter, FIELD_FLOAT, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_bJumping, FIELD_BOOLEAN, FTYPEDESC_INSENDTABLE ),
 	DEFINE_PRED_FIELD( m_iAirDash, FIELD_INTEGER, FTYPEDESC_INSENDTABLE ),
@@ -546,7 +544,6 @@ BEGIN_SEND_TABLE_NOBASE( CTFPlayerShared, DT_TFPlayerShared )
 
 	//Scout
 	SendPropFloat( SENDINFO( m_flEnergyDrinkMeter ), 0, SPROP_NOSCALE, 0.0, 100.0 ),
-	SendPropFloat( SENDINFO( m_flHypeMeter ), 0, SPROP_NOSCALE, 0.0, 100.0 ),
 
 	// Demoman
 	SendPropFloat( SENDINFO( m_flChargeMeter ), 8, SPROP_NOSCALE, 0.0, 100.0 ),
@@ -831,7 +828,6 @@ CTFPlayerShared::CTFPlayerShared()
 
 	m_flChargeMeter = 100;
 	m_flEnergyDrinkMeter = 0;
-	m_flHypeMeter = 0;
 
 	m_bCarryingObject = false;
 	m_hCarriedObject = NULL;
@@ -948,7 +944,7 @@ void CTFPlayerShared::Spawn( void )
 	m_iStunIndex = -1;
 
 	// Reset our assist here incase something happens before we get killed
-	// again that checks this (getting slapped with a fish)
+	// again that checks this
 	SetAssist( NULL );
 }
 
@@ -1554,10 +1550,6 @@ void CTFPlayerShared::OnConditionAdded( ETFCond eCond )
 		OnAddCritBoost();
 		break;
 
-	case TF_COND_SODAPOPPER_HYPE:
-		OnAddSodaPopperHype();
-		break;
-
 	case TF_COND_DISGUISING:
 		OnAddDisguising();
 		break;
@@ -1808,10 +1800,6 @@ void CTFPlayerShared::OnConditionRemoved( ETFCond eCond )
 	case TF_COND_SNIPERCHARGE_RAGE_BUFF:
 	case TF_COND_CRITBOOSTED_CARD_EFFECT:
 		OnRemoveCritBoost();
-		break;
-
-	case TF_COND_SODAPOPPER_HYPE:
-		OnRemoveSodaPopperHype();
 		break;
 
 	case TF_COND_TMPDAMAGEBONUS:
@@ -6827,7 +6815,6 @@ void CTFPlayerShared::UpdateCritBoostEffect( ECritBoostUpdateType eUpdateType )
 {
 	bool bShouldDisplayCritBoostEffect = IsCritBoosted()
 									  || InCond( TF_COND_ENERGY_BUFF )
-									  //|| IsHypeBuffed()
 									  || InCond( TF_COND_SNIPERCHARGE_RAGE_BUFF );
 
 	if ( m_pOuter->GetActiveTFWeapon() )
@@ -6938,32 +6925,6 @@ void CTFPlayerShared::UpdateCritBoostEffect( ECritBoostUpdateType eUpdateType )
 }
 #endif
 
-//-----------------------------------------------------------------------------
-// Soda Popper Condition
-//-----------------------------------------------------------------------------
-void CTFPlayerShared::OnAddSodaPopperHype( void )
-{
-#ifdef CLIENT_DLL
-	if ( m_pOuter->IsLocalPlayer() )
-	{
-		m_pOuter->EmitSound( "DisciplineDevice.PowerUp" );
-	}
-#endif // CLIENT_DLL
-}
-//-----------------------------------------------------------------------------
-void CTFPlayerShared::OnRemoveSodaPopperHype( void )
-{
-#ifdef CLIENT_DLL
-	if ( m_pOuter->IsLocalPlayer() )
-	{
-		m_pOuter->EmitSound( "DisciplineDevice.PowerDown" );
-	}
-#endif // CLIENT_DLL
-}
-
-//-----------------------------------------------------------------------------
-// Soda Popper Condition
-//-----------------------------------------------------------------------------
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -10133,20 +10094,6 @@ float CTFPlayer::TeamFortress_CalculateMaxSpeed( bool bIgnoreSpecialAbility /*= 
 		}
 	}
 
-	if ( playerclass == TF_CLASS_SCOUT )
-	{
-		if ( Weapon_OwnsThisID( TF_WEAPON_PEP_BRAWLER_BLASTER ) )
-		{
-			// Make this change based on attrs, hardcode right now
-			maxfbspeed *= RemapValClamped( m_Shared.GetScoutHypeMeter(), 0.0f, 100.0f, 1.0f, 1.45f );
-		}
-		// Atomic Punch gives a move bonus while active
-// 		if ( m_Shared.InCond( TF_COND_PHASE ) )
-// 		{
-// 			maxfbspeed *= 1.25f;
-// 		}
-	}
-
 	// Mann Vs Machine mode has a speed penalty for carrying the flag
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
@@ -11734,14 +11681,6 @@ bool CTFPlayer::CanAirDash( void ) const
 	if ( !bScout )
 		return false;
 
-	if ( m_Shared.InCond( TF_COND_SODAPOPPER_HYPE ) )
-	{
-		if ( m_Shared.GetAirDash() < 5 )
-			return true;
-		else
- 			return false;
-	}
-
 	CTFWeaponBase *pTFActiveWeapon = GetActiveTFWeapon();
 	int iDashCount = tf_scout_air_dash_count.GetInt();
 	CALL_ATTRIB_HOOK_INT_ON_OTHER( pTFActiveWeapon, iDashCount, air_dash_count );
@@ -12932,15 +12871,6 @@ void CTFPlayerShared::UpdateEnergyDrinkMeter( void )
 
 	if ( bIsLocalPlayer )
 	{
-		if ( IsHypeBuffed() )
-		{
-			m_flHypeMeter -= gpGlobals->frametime * (m_fEnergyDrinkConsumeRate*0.75f);
-			if ( m_flHypeMeter <= 0.0f )
-			{
-				RemoveCond( TF_COND_SODAPOPPER_HYPE );
-			}
-		}
-
 		if ( InCond( TF_COND_PHASE ) || InCond( TF_COND_ENERGY_BUFF ) )
 		{
 			// Drain the meter
@@ -12983,25 +12913,6 @@ void CTFPlayerShared::UpdateEnergyDrinkMeter( void )
 			}
 		}
 	}
-}
-
-void CTFPlayerShared::SetScoutHypeMeter( float val )
-{
-	if ( IsHypeBuffed() )
-		return;
-
-	m_flHypeMeter = Clamp(val, 0.0f, 100.0f);
-	//if ( m_flHypeMeter >= 100.f )
-	//{
-	//	if ( m_pOuter->IsPlayerClass( TF_CLASS_SCOUT ) )
-	//	{
-	//		CTFWeaponBase* pWeapon = m_pOuter->GetActiveTFWeapon();
-	//		if ( pWeapon && pWeapon->GetWeaponID() == TF_WEAPON_SODA_POPPER )
-	//		{
-	//			AddCond( TF_COND_CRITBOOSTED_HYPE );
-	//		}
-	//	}
-	//}
 }
 
 //-----------------------------------------------------------------------------

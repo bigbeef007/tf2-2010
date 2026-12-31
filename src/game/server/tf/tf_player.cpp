@@ -597,9 +597,6 @@ BEGIN_ENT_SCRIPTDESC( CTFPlayer, CBaseMultiplayerPlayer , "Team Fortress 2 Playe
 	DEFINE_SCRIPTFUNC_NAMED( ScriptIsRageDraining, "IsRageDraining", "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptGetRageMeter, "GetRageMeter", "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptSetRageMeter, "SetRageMeter", "" )
-	DEFINE_SCRIPTFUNC_NAMED( ScriptGetScoutHypeMeter, "GetScoutHypeMeter", "" )
-	DEFINE_SCRIPTFUNC_NAMED( ScriptSetScoutHypeMeter, "SetScoutHypeMeter", "" )
-	DEFINE_SCRIPTFUNC_NAMED( ScriptIsHypeBuffed, "IsHypeBuffed", "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptIsJumping, "IsJumping", "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptIsAirDashing, "IsAirDashing", "" )
 	DEFINE_SCRIPTFUNC_NAMED( ScriptIsControlStunned, "IsControlStunned", "" )
@@ -1778,23 +1775,6 @@ void CTFPlayer::PreThink()
 			}
 		}
 	}
-
-	// Hype Decreases over time
-	if ( IsPlayerClass( TF_CLASS_SCOUT ) )
-	{
-		float flHypeDecays = 0;
-		CALL_ATTRIB_HOOK_FLOAT( flHypeDecays, hype_decays_over_time );
-
-		if ( flHypeDecays != 0 )
-		{
-			// Loose hype over time
-			float flHype = m_Shared.GetScoutHypeMeter();
-			flHype = flHype - flHypeDecays;
-			m_Shared.SetScoutHypeMeter( flHype );
-			TeamFortress_SetSpeed();
-		}
-	}
-
 }
 
 ConVar mp_idledealmethod( "mp_idledealmethod", "1", FCVAR_GAMEDLL, "Deals with Idle Players. 1 = Sends them into Spectator mode then kicks them if they're still idle, 2 = Kicks them out of the game;" );
@@ -2568,9 +2548,6 @@ void CTFPlayer::PrecacheTFPlayer()
 
 	PrecacheModel( "models/effects/resist_shield/resist_shield.mdl" );
 
-	PrecacheScriptSound( "General.banana_slip" ); // Used for SodaPopper Hype Jumps
-
-
 	// precache the EOTL bomb cart replacements
 	PrecacheModel( "models/props_trainyard/bomb_eotl_blue.mdl" );
 	PrecacheModel( "models/props_trainyard/bomb_eotl_red.mdl" );
@@ -3110,8 +3087,6 @@ void CTFPlayer::Spawn()
 
 	m_Shared.SetSpyCloakMeter( 100.0f );
 	m_Shared.SetScoutEnergyDrinkMeter( 100.0f );
-	m_Shared.SetScoutHypeMeter( 0.0f );
-	m_Shared.StopScoutHypeDrain();
 	m_Shared.SetRageMeter( 0.0f );
 	m_Shared.SetDemomanChargeMeter( 100.0f );
 
@@ -8686,40 +8661,6 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 		{
 			float flInverseRageGainScale = TFGameRules()->IsMannVsMachineMode() ? 12.f : 3.f;
 			HandleRageGain( pTFAttacker, kRageBuffFlag_OnBurnDamageDealt, info.GetDamage() * flRageScale, flInverseRageGainScale );
-		}
-	}
-
-	if ( pWeapon && ( ( pWeapon->GetWeaponID() == TF_WEAPON_BAT_FISH ) ) )
-	{
-		bool bDisguised = m_Shared.InCond( TF_COND_DISGUISED ) && pTFAttacker && ( m_Shared.GetDisguiseTeam() == pTFAttacker->GetTeamNumber() );
-		bool bFish = ( pWeapon->GetWeaponID() == TF_WEAPON_BAT_FISH );
-
-		if ( m_iHealth <= 0 )
-		{
-			info.SetDamageCustom( TF_DMG_CUSTOM_FISH_KILL );
-		}
-
-		if ( m_iHealth <= 0 || !bDisguised )
-		{
-			// Do you ever find yourself typing "fish damage override" into a million-lines-of-code project and
-			// wondering about the world? Because I do.
-			int iFishDamageOverride = 0;
-			CALL_ATTRIB_HOOK_INT_ON_OTHER( pWeapon, iFishDamageOverride, fish_damage_override );
-			TFGameRules()->DeathNotice( this, info, iFishDamageOverride ? "fish_notice__arm" : "fish_notice" );
-		}
-	}
-
-	if ( IsPlayerClass( TF_CLASS_SCOUT) )
-	{
-		// Lose hype on take damage
-		int iHypeResetsOnTakeDamage = 0;
-		CALL_ATTRIB_HOOK_INT( iHypeResetsOnTakeDamage, lose_hype_on_take_damage );
-		if ( iHypeResetsOnTakeDamage != 0 )
-		{
-			// Loose x hype on jump
-			float flHype = m_Shared.GetScoutHypeMeter();
-			m_Shared.SetScoutHypeMeter( flHype - iHypeResetsOnTakeDamage * info.GetDamage() );
-			TeamFortress_SetSpeed();
 		}
 	}
 

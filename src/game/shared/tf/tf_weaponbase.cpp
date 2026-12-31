@@ -74,9 +74,6 @@ extern CTFWeaponInfo *GetTFWeaponInfo( int iWeapon );
 #include "tier0/memdbgon.h"
 
 extern ConVar tf_useparticletracers;
-ConVar tf_scout_hype_pep_mod( "tf_scout_hype_pep_mod", "1.0", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
-ConVar tf_scout_hype_pep_max( "tf_scout_hype_pep_max", "99.0", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
-ConVar tf_scout_hype_pep_min_damage( "tf_scout_hype_pep_min_damage", "5.0", FCVAR_REPLICATED | FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 
 ConVar tf_weapon_criticals_nopred( "tf_weapon_criticals_nopred", "1.0", FCVAR_REPLICATED | FCVAR_CHEAT );
 
@@ -5022,17 +5019,6 @@ void CTFWeaponBase::ApplyOnHitAttributes( CBaseEntity *pVictimBaseEntity, CTFPla
 		int iRageOnHit = 0;
 		CALL_ATTRIB_HOOK_INT( iRageOnHit, rage_on_hit );
 		pAttacker->m_Shared.ModifyRage( iRageOnHit );
-	}
-
-	// Increase Boost on hit
-	int iBoostOnDamage = 0;
-	CALL_ATTRIB_HOOK_INT_ON_OTHER( pAttacker, iBoostOnDamage, boost_on_damage );
-
-	if ( iBoostOnDamage != 0 )
-	{
-		float fHype = MIN( tf_scout_hype_pep_max.GetFloat(), pAttacker->m_Shared.GetScoutHypeMeter() + ( MAX( tf_scout_hype_pep_min_damage.GetFloat(), info.GetDamage() ) / tf_scout_hype_pep_mod.GetFloat() ) );
-		pAttacker->m_Shared.SetScoutHypeMeter( fHype );
-		pAttacker->TeamFortress_SetSpeed();
 	}
 
 	// Procs!

@@ -3543,11 +3543,8 @@ bool CTFBot::IsHitScanWeapon( CTFWeaponBase *weapon ) const
 		case TF_WEAPON_SENTRY_BULLET:
 		case TF_WEAPON_SENTRY_ROCKET:
 		case TF_WEAPON_SENTRY_REVENGE:
-		case TF_WEAPON_HANDGUN_SCOUT_PRIMARY:
 		case TF_WEAPON_HANDGUN_SCOUT_SECONDARY:
-		case TF_WEAPON_SODA_POPPER:
 		case TF_WEAPON_SNIPERRIFLE_DECAP:
-		case TF_WEAPON_PEP_BRAWLER_BLASTER:
 		case TF_WEAPON_SNIPERRIFLE_CLASSIC:
 			return true;
 		};
@@ -4570,7 +4567,7 @@ Action< CTFBot > *CTFBot::OpportunisticallyUseWeaponAbilities( void )
 				}
 			}
 		}
-		else if ( ( weapon->GetWeaponID() == TF_WEAPON_BAT_WOOD ) || ( weapon->GetWeaponID() == TF_WEAPON_BAT_GIFTWRAP ) )
+		else if ( ( weapon->GetWeaponID() == TF_WEAPON_BAT_WOOD ) )
 		{
 			// sandman or wrap assassin
 			if ( GetAmmoCount( TF_AMMO_GRENADES1 ) > 0 )
