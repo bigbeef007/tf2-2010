@@ -406,8 +406,13 @@ public:
 		}
 
 		InvalidateLayout( true, true );
-		// Chalk the class name above the tips
-		SetDialogVariable("classname", g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]));
+		wchar_t wszClassName[64];
+		V_wcsncpy(wszClassName, g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]), sizeof(wszClassName));
+		for (wchar_t* pChar = wszClassName; *pChar; pChar++)
+		{
+			*pChar = towupper(*pChar);
+		}
+		SetDialogVariable("classname", wszClassName);
 	}
 
 private:

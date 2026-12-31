@@ -6,7 +6,7 @@
 		"fieldName"				"ClassTipsListPanel"
 		"xpos"					"0"
 		"ypos"					"38"
-		"wide"					"235"
+		"wide"					"265"
 		"tall"					"127"
 		"autoResize"			"3"
 		"pinCorner"				"0"
@@ -30,6 +30,6 @@
 		"labelText"		"%classname%"
 		"textAlignment"	"west"
 		"font"			"ChalkboardTitle"
-		"fgcolor"		"TanLight"
+		"fgcolor"		"White"
 	}
 }
