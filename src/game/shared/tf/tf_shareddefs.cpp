@@ -646,7 +646,6 @@ const char *g_aWeaponNames[] =
 	"TF_WEAPON_GRENADE_CLEAVER",
 	"TF_WEAPON_STICKY_BALL_LAUNCHER",
 	"TF_WEAPON_GRENADE_STICKY_BALL",
-	"TF_WEAPON_SHOTGUN_BUILDING_RESCUE",
 	"TF_WEAPON_CANNON",
 	"TF_WEAPON_THROWABLE",
 	"TF_WEAPON_GRENADE_THROWABLE",
@@ -743,7 +742,6 @@ int g_aWeaponDamageTypes[] =
 	DMG_SLASH,		// TF_WEAPON_GRENADE_CLEAVER
 	DMG_GENERIC,	// TF_WEAPON_STICKY_BALL_LAUNCHER,
 	DMG_GENERIC,	// TF_WEAPON_GRENADE_STICKY_BALL,
-	DMG_BUCKSHOT | DMG_USEDISTANCEMOD,	// TF_WEAPON_SHOTGUN_BUILDING_RESCUE,
 	DMG_BLAST | DMG_HALF_FALLOFF,	// TF_WEAPON_CANNON
 	DMG_BULLET,		// TF_WEAPON_THROWABLE
 	DMG_BULLET,		// TF_WEAPON_GRENADE_THROWABLE
@@ -885,7 +883,6 @@ const char *g_szProjectileNames[] =
 	"projectile_cleaver",
 	"projectile_sticky_ball",
 	"projectile_cannonball",
-	"projectile_building_repair_bolt",
 	"projectile_festive_arrow",
 	"projectile_throwable",
 	"projectile_spellfireball",
@@ -918,7 +915,6 @@ int g_iProjectileWeapons[] =
 	TF_WEAPON_CLEAVER,
 	TF_WEAPON_STICKY_BALL_LAUNCHER,
 	TF_WEAPON_CANNON,
-	TF_WEAPON_SHOTGUN_BUILDING_RESCUE,
 	TF_WEAPON_COMPOUND_BOW,
 	TF_WEAPON_THROWABLE,
 	TF_WEAPON_SPELLBOOK,
@@ -1058,7 +1054,6 @@ const char *g_pszHintMessages[] =
 const char *g_pszArrowModels[] = 
 {
 	"models/weapons/w_models/w_arrow.mdl",
-	"models/weapons/w_models/w_repair_claw.mdl",
 	"models/weapons/w_models/w_baseball.mdl",
 	"models/weapons/w_models/w_arrow_xmas.mdl",
 	"models/weapons/w_models/w_syringe_proj.mdl",

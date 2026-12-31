@@ -19,7 +19,6 @@
 #define CTFShotgun_Pyro C_TFShotgun_Pyro
 #define CTFScatterGun C_TFScatterGun
 #define CTFShotgun_Revenge C_TFShotgun_Revenge
-#define CTFShotgunBuildingRescue C_TFShotgunBuildingRescue
 #define CTFLeech C_TFLeech
 #endif
 
@@ -147,19 +146,6 @@ public:
 	DECLARE_PREDICTABLE();
 
 	virtual int		GetWeaponID( void ) const			{ return TF_WEAPON_SHOTGUN_PYRO; }
-};
-
-class CTFShotgunBuildingRescue : public CTFShotgun
-{
-public:
-	DECLARE_CLASS( CTFShotgunBuildingRescue, CTFShotgun );
-	DECLARE_NETWORKCLASS(); 
-	DECLARE_PREDICTABLE();
-
-	virtual int		GetWeaponID( void ) const			{ return TF_WEAPON_SHOTGUN_BUILDING_RESCUE; }
-	virtual float	GetProjectileSpeed( void );
-	virtual float   GetProjectileGravity( void );
-	virtual bool	IsViewModelFlipped( void );
 };
 
 #endif // TF_WEAPON_SHOTGUN_H
