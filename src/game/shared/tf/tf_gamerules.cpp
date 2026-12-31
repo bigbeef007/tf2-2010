@@ -17384,7 +17384,6 @@ void CTFGameRules::CollectCapturePoints( CBasePlayer *player, CUtlVector< CTeamC
 	if ( pMaster )
 	{
 		// special case hack for KotH mode to use control points that are locked at the start of the round
-		TFPlayer* pPlayer = ToTFPlayer(player);
 		if ((IsInKothMode() || IsInArenaMode() && pPlayer && pPlayer->GetPlayerClass()->GetClassIndex() == TF_CLASS_ENGINEER) && pMaster->GetNumPoints() == 1)
 		{
 			captureVector->AddToTail( pMaster->GetControlPoint( 0 ) );
