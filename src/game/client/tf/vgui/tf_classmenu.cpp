@@ -406,6 +406,13 @@ public:
 		}
 
 		InvalidateLayout( true, true );
+		wchar_t wszClassName[64];
+		V_wcsncpy(wszClassName, g_pVGuiLocalize->Find(g_aPlayerClassNames[iClass]), sizeof(wszClassName));
+		for (wchar_t* pChar = wszClassName; *pChar; pChar++)
+		{
+			*pChar = towupper(*pChar);
+		}
+		SetDialogVariable("classname", wszClassName);
 	}
 
 private:
@@ -706,6 +713,8 @@ void CTFClassMenu::SelectClass( int iClass )
 
 	if ( !m_pClassTipsPanel )
 		return;
+
+	m_pTFPlayerModelPanel->SetPlayAnimationSounds( true );
 
 	if ( !m_pEditLoadoutButton )
 		return;

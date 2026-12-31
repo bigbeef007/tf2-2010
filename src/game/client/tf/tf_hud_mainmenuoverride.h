@@ -97,7 +97,6 @@ public:
 	//but the code is written by a human, enjoy :)
 	void UpdateWelcome(void);
 	void UpdateChallenge(void);
-	void UpdateAchievements(void);
 	bool m_bMainMenuInitialized;
 
 	void OnCommand( const char *command );

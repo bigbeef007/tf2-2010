@@ -36,7 +36,7 @@ END_DATADESC()
 #endif
 
 #ifdef GAME_DLL
-const float tf_flaregun_afterburn_rate = 7.5f; // hoovy: used to be 10 seconds, need to decrease tick damage down to 3
+const float tf_flaregun_afterburn_rate = 10.f;
 #endif // GAME_DLL
 
 //=============================================================================

@@ -917,7 +917,7 @@ bool CTFBot::GetWeightDesiredClassToSpawn( CUtlVector< ETFClass > &vecClassToSpa
 	}
 	else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
 	{
-		if ( GetTeamNumber() == TF_TEAM_RED )
+		if ( !TFGameRules()->HasMultipleTrains() && GetTeamNumber() == TF_TEAM_RED )
 		{
 			desiredRoster = defenseRoster;
 		}
@@ -1118,7 +1118,7 @@ ETFClass CTFBot::GetPresetClassToSpawn() const
 	}
 	else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
 	{
-		if ( GetTeamNumber() == TF_TEAM_RED )
+		if ( !TFGameRules()->HasMultipleTrains() && GetTeamNumber() == TF_TEAM_RED )
 		{
 			desiredRoster = defenseRoster;
 		}
@@ -1449,7 +1449,7 @@ void CTFBot::Touch( CBaseEntity *pOther )
 	CTFPlayer *them = ToTFPlayer( pOther );
 	if ( them && IsEnemy( them ) )
 	{
-		if ( them->m_Shared.IsStealthed() || them->m_Shared.InCond( TF_COND_DISGUISED ) )
+		if ( them->m_Shared.IsStealthed() || ( them->m_Shared.InCond( TF_COND_DISGUISED ) && them->m_Shared.GetDisguiseTeam() == GetTeamNumber() ) )
 		{
 			// bumped a spy - they are discovered!
 			if ( TFGameRules()->IsMannVsMachineMode() )	// we have to build up to knowing that they are a spy in MvM
@@ -2301,11 +2301,11 @@ void CTFBot::SetupSniperSpotAccumulation( void )
 	if ( TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
 	{
 		// try to find a payload cart to guard
-		CTeamTrainWatcher *trainWatcher = TFGameRules()->GetPayloadToPush( GetTeamNumber() );
+		CTeamTrainWatcher *trainWatcher = TFGameRules()->GetPayloadToBlock( GetTeamNumber() );
 
 		if ( !trainWatcher )
 		{
-			trainWatcher = TFGameRules()->GetPayloadToBlock( GetTeamNumber() );
+			trainWatcher = TFGameRules()->GetPayloadToPush( GetTeamNumber() );
 		}
 
 		if ( trainWatcher )

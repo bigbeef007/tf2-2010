@@ -306,8 +306,6 @@ void CHudMainMenuOverride::OnTick()
 			engine->ExecuteClientCmd( CFmtStr( "connect %s -%s\n", szConnectAdr, "ConnectStringOnCommandline" ) );
 		}
 	}
-
-
 }
 
 //-----------------------------------------------------------------------------
@@ -562,67 +560,6 @@ void CHudMainMenuOverride::UpdateChallenge(void)
 
 //-----------------------------------------------------------------------------
 // Purpose:
-//-----------------------------------------------------------------------------
-void CHudMainMenuOverride::UpdateAchievements(void)
-{
-	IAchievementMgr* pAchievementMgr = engine->GetAchievementMgr();
-	if (!pAchievementMgr)
-		return;
-
-	int iTotalAchievements = pAchievementMgr->GetAchievementCount();
-	int iEarnedAchievements = 0;
-
-	for (int i = 0; i < iTotalAchievements; i++)
-	{
-		IAchievement* pAchievement = pAchievementMgr->GetAchievementByIndex(i);
-		if (pAchievement && pAchievement->IsAchieved())
-		{
-			iEarnedAchievements++;
-		}
-	}
-
-	//pAchievementsLabel = dynamic_cast<CExLabel*>(FindChildByName("RecentAchievementsLabel"));
-	if (!m_pAchievementsLabel)
-		return;
-
-	const wchar_t* pszBase = g_pVGuiLocalize->Find("#MMenu_NoRecentAchievements");
-	if (!pszBase)
-	{
-		m_pAchievementsLabel->SetText(L"");
-		return;
-	}
-
-	wchar_t wszResult[512];
-	wcsncpy(wszResult, pszBase, ARRAYSIZE(wszResult));
-	wszResult[ARRAYSIZE(wszResult) - 1] = L'\0';
-
-	wchar_t* pToken = wcsstr(wszResult, L"%currentachievements%");
-	if (pToken)
-	{
-		wchar_t wszTemp[512];
-		wchar_t wszCount[16];
-		_snwprintf(wszCount, ARRAYSIZE(wszCount), L"%d", iEarnedAchievements);
-		wcsncpy(wszTemp, pToken + wcslen(L"%currentachievements%"), ARRAYSIZE(wszTemp));
-		wszTemp[ARRAYSIZE(wszTemp) - 1] = L'\0';
-		wcsncpy(pToken, wszCount, ARRAYSIZE(wszResult) - (pToken - wszResult));
-		wcsncat(wszResult, wszTemp, ARRAYSIZE(wszResult) - wcslen(wszResult) - 1);
-	}
-
-	pToken = wcsstr(wszResult, L"%totalachievements%");
-	if (pToken)
-	{
-		wchar_t wszTemp[512];
-		wchar_t wszCount[16];
-		_snwprintf(wszCount, ARRAYSIZE(wszCount), L"%d", iTotalAchievements);
-		wcsncpy(wszTemp, pToken + wcslen(L"%totalachievements%"), ARRAYSIZE(wszTemp));
-		wszTemp[ARRAYSIZE(wszTemp) - 1] = L'\0';
-		wcsncpy(pToken, wszCount, ARRAYSIZE(wszResult) - (pToken - wszResult));
-		wcsncat(wszResult, wszTemp, ARRAYSIZE(wszResult) - wcslen(wszResult) - 1);
-	}
-
-	m_pAchievementsLabel->SetText(wszResult);
-}
-
 //-----------------------------------------------------------------------------
 // Purpose:
 //-----------------------------------------------------------------------------
@@ -962,7 +899,6 @@ void CHudMainMenuOverride::ApplySchemeSettings( IScheme *scheme )
 		m_bMainMenuInitialized = true;
 	}
 
-	UpdateAchievements();
 }
 
 //-----------------------------------------------------------------------------

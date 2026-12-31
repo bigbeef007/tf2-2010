@@ -2713,6 +2713,12 @@ void CTFPlayerShared::ConditionGameRulesThink( void )
 
 				if ( m_hBurnWeapon )
 				{
+					// 3 damage per tick
+					if ( m_hBurnWeapon.Get()->GetWeaponID() == TF_WEAPON_FLAREGUN )
+					{
+						flBurnDamage = 3;
+					}
+
 					CALL_ATTRIB_HOOK_FLOAT_ON_OTHER( m_hBurnWeapon, flBurnDamage, mult_wpn_burndmg );
 
 					if ( m_hBurnWeapon.Get()->GetWeaponID() == TF_WEAPON_FLAREGUN )

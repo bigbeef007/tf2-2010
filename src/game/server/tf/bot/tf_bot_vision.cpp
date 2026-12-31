@@ -87,6 +87,10 @@ void CTFBotVision::CollectPotentiallyVisibleEntities( CUtlVector< CBaseEntity * 
 		if ( !player->IsAlive() )
 			continue;
 
+		CTFPlayer *pPlayer = static_cast< CTFPlayer * >( player );
+		if ( pPlayer && pPlayer->m_Shared.InCond( TF_COND_HALLOWEEN_GHOST_MODE ) )
+			continue;
+
 		potentiallyVisible->AddToTail( player );
 	}
 
@@ -277,7 +281,7 @@ bool CTFBotVision::IsIgnored( CBaseEntity *subject ) const
 			return true;
 		}
 
-		if ( enemy->m_Shared.IsStealthed() )
+		if ( !enemy->m_Shared.IsFullyVisible() )
 		{
 			if ( enemy->m_Shared.GetPercentInvisible() < 0.75f )
 			{
@@ -372,7 +376,7 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 			return false;
 		}
 
-		if ( player->m_Shared.IsStealthed() )
+		if ( !player->m_Shared.IsFullyVisible() )
 		{
 			if ( player->m_Shared.GetPercentInvisible() < 0.75f )
 			{

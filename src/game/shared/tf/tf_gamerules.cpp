@@ -16864,7 +16864,7 @@ void CTFGameRules::CollectCapturePoints( CBasePlayer *player, CUtlVector< CTeamC
 	if ( pMaster )
 	{
 		// special case hack for KotH mode to use control points that are locked at the start of the round
-		if ( IsInKothMode() && pMaster->GetNumPoints() == 1 )
+		if ((IsInKothMode() || IsInArenaMode() && ToTFPlayer(player) && ToTFPlayer(player)->GetPlayerClass()->GetClassIndex() == TF_CLASS_ENGINEER) && pMaster->GetNumPoints() == 1)
 		{
 			captureVector->AddToTail( pMaster->GetControlPoint( 0 ) );
 			return;
@@ -19794,6 +19794,15 @@ CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToPush( int pushingTeam ) c
 			if ( TFGameRules()->HasMultipleTrains() )
 			{
 				// find the red cart
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() && watcher->GetTeamNumber() == TF_TEAM_RED )
+					{
+						m_redPayloadToPush = watcher;
+						break;
+					}
+				}
 			}
 			else
 			{
@@ -19812,6 +19821,15 @@ CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToPush( int pushingTeam ) c
 			if ( TFGameRules()->HasMultipleTrains() )
 			{
 				// find the blue cart
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() && watcher->GetTeamNumber() == TF_TEAM_BLUE )
+					{
+						m_bluePayloadToPush = watcher;
+						break;
+					}
+				}
 			}
 			else
 			{
@@ -19850,7 +19868,16 @@ CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToBlock( int blockingTeam )
 			// find our cart!
 			if ( TFGameRules()->HasMultipleTrains() )
 			{
-				// find the red cart
+				// find the blue cart
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() && watcher->GetTeamNumber() == TF_TEAM_BLUE )
+					{
+						m_redPayloadToBlock = watcher;
+						break;
+					}
+				}
 			}
 			else
 			{
@@ -19876,7 +19903,16 @@ CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToBlock( int blockingTeam )
 		{
 			if ( TFGameRules()->HasMultipleTrains() )
 			{
-				// find the blue cart
+				// find the red cart
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() && watcher->GetTeamNumber() == TF_TEAM_RED )
+					{
+						m_bluePayloadToBlock = watcher;
+						break;
+					}
+				}
 			}
 			else
 			{

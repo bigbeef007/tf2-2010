@@ -252,7 +252,7 @@ Action< CTFBot > *CTFBotScenarioMonitor::DesiredScenarioAndClassAction( CTFBot *
 	else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
 	{
 		// push the cart
-		if ( me->GetTeamNumber() == TF_TEAM_BLUE )
+		if ( TFGameRules()->HasMultipleTrains() || me->GetTeamNumber() == TF_TEAM_BLUE )
 		{
 			// blu is pushing
 			return new CTFBotPayloadPush;
@@ -285,6 +285,10 @@ Action< CTFBot > *CTFBotScenarioMonitor::DesiredScenarioAndClassAction( CTFBot *
 
 		// likely KotH mode and/or all points are locked - assume capture
 		DevMsg( "%3.2f: %s: Gametype is CP, but I can't find a point to capture or defend!\n", gpGlobals->curtime, me->GetDebugIdentifier() );
+		return new CTFBotCapturePoint;
+	}
+	else if (TFGameRules()->IsInArenaMode())
+	{
 		return new CTFBotCapturePoint;
 	}
 	else
