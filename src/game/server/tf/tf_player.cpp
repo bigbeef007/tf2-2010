@@ -9509,7 +9509,7 @@ int CTFPlayer::OnTakeDamage_Alive( const CTakeDamageInfo &info )
 			CTFLunchBox *pLunchBox = dynamic_cast <CTFLunchBox *> ( m_Shared.GetActiveTFWeapon() );
 			if ( pLunchBox )
 			{
-				if ( ( pLunchBox->GetLunchboxType() != LUNCHBOX_CHOCOLATE_BAR ) && ( pLunchBox->GetLunchboxType() != LUNCHBOX_FISHCAKE ) )
+				if ( ( pLunchBox->GetLunchboxType() != LUNCHBOX_CHOCOLATE_BAR ) )
 				{
 					pLunchBox->DrainAmmo( true );
 				}
@@ -16140,7 +16140,7 @@ void CTFPlayer::Taunt( taunts_t iTauntIndex, int iTauntConcept )
 
 				// Only count sandviches for "eat 100 sandviches" achievement
 				CTFLunchBox *pLunchbox = (CTFLunchBox*)pActiveWeapon;
-				if ( ( pLunchbox->GetLunchboxType() == LUNCHBOX_STANDARD ) || ( pLunchbox->GetLunchboxType() == LUNCHBOX_STANDARD_ROBO ) || ( pLunchbox->GetLunchboxType() == LUNCHBOX_STANDARD_FESTIVE ) )
+				if  ( ( pLunchbox->GetLunchboxType() == LUNCHBOX_STANDARD ) )
 				{
 					AwardAchievement( ACHIEVEMENT_TF_HEAVY_EAT_SANDWICHES );
 				}
@@ -16821,29 +16821,21 @@ void CTFPlayer::DoTauntAttack( void )
 			{
 				float flDropDeadTime = ( 100.f / tf_scout_energydrink_consume_rate.GetFloat() ) + 1.f;	// Just in case.  Normally over in 8 seconds.
 
-				CTFLunchBox *pLunchbox = static_cast< CTFLunchBox* >( pActiveWeapon );
-				if ( pLunchbox && pLunchbox->GetLunchboxType() == LUNCHBOX_ADDS_MINICRITS )
-				{
-					m_Shared.AddCond( TF_COND_ENERGY_BUFF, flDropDeadTime );
-				}
-				else
-				{
-					m_Shared.AddCond( TF_COND_PHASE, flDropDeadTime );
+				m_Shared.AddCond( TF_COND_PHASE, flDropDeadTime );
 
-					if ( HasTheFlag() )
+				if ( HasTheFlag() )
+				{
+					bool bShouldDrop = true;
+
+					// Always allow teams to hear each other in TD mode
+					if ( TFGameRules()->IsMannVsMachineMode() && GetTeamNumber() == TF_TEAM_PVE_INVADERS )
 					{
-						bool bShouldDrop = true;
+						bShouldDrop = false;
+					}
 
-						// Always allow teams to hear each other in TD mode
-						if ( TFGameRules()->IsMannVsMachineMode() && GetTeamNumber() == TF_TEAM_PVE_INVADERS )
-						{
-							bShouldDrop = false;
-						}
-
-						if ( bShouldDrop )
-						{
-							DropFlag();
-						}
+					if ( bShouldDrop )
+					{
+						DropFlag();
 					}
 				}
 
