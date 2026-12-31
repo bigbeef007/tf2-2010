@@ -1,5 +1,7 @@
 # Team Fortress 2: Pre-Conomy
 
+Special thanks to ummu for creating the tf2 2010 mainmenu code that we're still basing off
+
 Source repository for Team Fortress 2: Pre-Conomy, rebuilt on top of the Team Fortress 2 code from Source SDK 2013 Multiplayer.
 
 Note: This is in very early stages!!! Expect crashes or missing weapon reverts.
