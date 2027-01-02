@@ -282,9 +282,7 @@ void CHudItemEffectMeter::CreateHudElementsForClass( C_TFPlayer* pPlayer, CUtlVe
 	case TF_CLASS_SNIPER:
 	{
 		DECLARE_ITEM_EFFECT_METER( CTFJar, TF_WEAPON_JAR, true, NULL );
-		DECLARE_ITEM_EFFECT_METER( CTFSniperRifleDecap, TF_WEAPON_SNIPERRIFLE_DECAP, false, "resource/UI/HudItemEffectMeter_Sniper.res" );
 		DECLARE_ITEM_EFFECT_METER( CTFSniperRifle, TF_WEAPON_SNIPERRIFLE, true, "resource/UI/HudItemEffectMeter_SniperFocus.res" );
-		DECLARE_ITEM_EFFECT_METER( CTFChargedSMG, TF_WEAPON_CHARGED_SMG, false, NULL );
 		break;
 	}
 	case TF_CLASS_DEMOMAN:
@@ -834,23 +832,6 @@ bool CHudItemEffectMeter_Weapon<CTFFlameThrower>::ShouldFlash( void )
 		return false;
 	}
 }
-
-//-----------------------------------------------------------------------------
-// Charged SMG Flash
-//-----------------------------------------------------------------------------
-template <>
-bool CHudItemEffectMeter_Weapon<CTFChargedSMG>::ShouldFlash( void )
-{
-	if ( !m_pPlayer )
-		return false;
-
-	CTFChargedSMG* pWeapon = GetWeapon();
-	if ( !pWeapon )
-		return false;
-
-	return pWeapon->ShouldFlashChargeBar();
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: Heavy rage bar in MvM
 //-----------------------------------------------------------------------------
@@ -963,23 +944,6 @@ template <>
 int CHudItemEffectMeter_Weapon<CTFShotgun_Revenge>::GetCount( void )
 {
 	CTFShotgun_Revenge *pWeapon = GetWeapon();
-	if ( pWeapon )
-	{
-		return pWeapon->GetCount();
-	}
-	else
-	{
-		return 0.f;
-	}
-}
-
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
-template <>
-int CHudItemEffectMeter_Weapon<CTFSniperRifleDecap>::GetCount( void )
-{
-	CTFSniperRifleDecap *pWeapon = GetWeapon();
 	if ( pWeapon )
 	{
 		return pWeapon->GetCount();
